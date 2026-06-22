@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EstiaTuition | Parent Portal + Thea Diagnostic Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">EstiaTuition product prototype</p>
+      <h1>Parent Portal → Child Set-Up → Thea Diagnostic → Learning Path</h1>
+    </div>
+    <div class="demo-pill">Brian demo mode</div>
+  </header>
+
+  <main class="shell">
+    <aside class="journey-card" aria-label="Product journey">
+      <div class="brand-mark">E</div>
+      <h2>Show flow</h2>
+      <p class="muted">The parent sees proof, the child gets a guided diagnostic, and Thea turns results into a video + MCQ learning plan.</p>
+      <nav id="journeyNav" class="steps"></nav>
+      <button id="resetDemo" class="secondary full">Reset demo data</button>
+    </aside>
+
+    <section id="app" class="panel" aria-live="polite"></section>
+  </main>
+
+  <template id="parentPortalTpl">
+    <div class="screen-grid">
+      <div>
+        <p class="eyebrow">Step 1</p>
+        <h2>Parent Portal</h2>
+        <p class="lead">Give parents immediate confidence: who is learning, what is happening this week, and where progress is visible.</p>
+        <div class="cta-row">
+          <button data-action="next">Set up child profile</button>
+          <button class="secondary" data-action="jump" data-target="learningPath">Skip to learning path</button>
+        </div>
+      </div>
+      <div class="portal-preview">
+        <div class="parent-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Parent account</strong>
+            <p>Sarah Williams · GCSE Maths support</p>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div><strong>7</strong><span>day streak</span></div>
+          <div><strong>82%</strong><span>this week</span></div>
+          <div><strong>2</strong><span>shields left</span></div>
+        </div>
+        <div class="insight-card">
+          <strong>This week’s parent proof</strong>
+          <p>Amelia completed 4 short practices and improved fractions accuracy from 48% to 68%.</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="childSetupTpl">
+    <div>
+      <p class="eyebrow">Step 2</p>
+      <h2>Child Set-Up</h2>
+      <p class="lead">Capture just enough detail to personalise the diagnostic without creating friction.</p>
+      <form id="childForm" class="form-grid">
+        <label>Child first name<input name="name" value="Amelia" required /></label>
+        <label>Year group<select name="year"><option>Year 5</option><option selected>Year 7</option><option>Year 9</option><option>GCSE Year 10</option><option>GCSE Year 11</option></select></label>
+        <label>Subject focus<select name="subject"><option selected>Maths</option><option>English</option><option>11+</option></select></label>
+        <label>Main parent concern<select name="concern"><option selected>Confidence has dropped</option><option>Falling behind at school</option><option>Exam preparation</option><option>Homework battles</option></select></label>
+        <label class="span-2">Goal for next 30 days<textarea name="goal">Build confidence with fractions, percentages and word problems.</textarea></label>
+        <div class="span-2 cta-row"><button type="submit">Start Thea Diagnostic</button><button type="button" class="secondary" data-action="back">Back</button></div>
+      </form>
+    </div>
+  </template>
+
+  <template id="diagnosticTpl">
+    <div class="diagnostic-layout">
+      <section>
+        <p class="eyebrow">Step 3</p>
+        <h2>Thea Diagnostic</h2>
+        <p class="lead">Thea introduces the task, shows a short teaching video, then asks multiple-choice questions to identify gaps.</p>
+        <div class="thea-card">
+          <div class="thea-avatar">Thea</div>
+          <div>
+            <strong>Hi Amelia — let’s find your best starting point.</strong>
+            <p>This is not a test. I’ll show one quick video first, then ask 5 questions. Your parent will see strengths and next steps, not pressure.</p>
+          </div>
+        </div>
+        <div class="video-box">
+          <div class="play">▶</div>
+          <div>
+            <strong>Video 1: Fractions as parts of a whole</strong>
+            <p>90-second placeholder lesson. In the live product this becomes Estia video content.</p>
+          </div>
+        </div>
+      </section>
+      <section class="quiz-card">
+        <div id="quizMount"></div>
+      </section>
+    </div>
+  </template>
+
+  <template id="resultsTpl">
+    <div>
+      <p class="eyebrow">Diagnostic complete</p>
+      <h2>Thea has built Amelia’s starting plan</h2>
+      <p class="lead">The result is translated into parent language: clear, reassuring, and tied to visible progress.</p>
+      <div class="results-grid">
+        <div class="score-ring"><span id="scorePct">0%</span><small>diagnostic score</small></div>
+        <div class="insight-card"><strong>Strength</strong><p id="strengthText"></p></div>
+        <div class="insight-card warning"><strong>Development area</strong><p id="gapText"></p></div>
+      </div>
+      <div class="cta-row"><button data-action="next">Open Learning Path</button><button class="secondary" data-action="jump" data-target="diagnostic">Redo diagnostic</button></div>
+    </div>
+  </template>
+
+  <template id="learningPathTpl">
+    <div>
+      <p class="eyebrow">Step 4</p>
+      <h2>Video + Multiple Choice Learning Path</h2>
+      <p class="lead">The post-diagnostic experience becomes a sequence of short videos, MCQs, streaks, tutor signals, and parent proof.</p>
+      <div class="path-grid" id="pathGrid"></div>
+      <section class="parent-report">
+        <h3>Parent-visible weekly summary</h3>
+        <ul>
+          <li><strong>Completed:</strong> 3 of 5 recommended micro-lessons</li>
+          <li><strong>Confidence signal:</strong> Amelia answered two-step questions more calmly after video 2</li>
+          <li><strong>Thea recommendation:</strong> Continue percentages, then move to ratio basics</li>
+          <li><strong>Commercial CTA:</strong> Book one focused tutor session on word problems</li>
+        </ul>
+      </section>
+      <div class="cta-row"><button data-action="jump" data-target="parentPortal">Return to Parent Portal</button></div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EstiaTuition | Parent Portal + Thea Diagnostic Demo</title>
+  <style>
+:root {
+  --ink: #172033;
+  --muted: #687186;
+  --bg: #f6f3ec;
+  --panel: #fffdf8;
+  --brand: #f06d42;
+  --brand-dark: #b84627;
+  --blue: #253c78;
+  --green: #1d8b62;
+  --amber: #f4b942;
+  --line: #e5ded1;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at top left, #fff7e8 0, var(--bg) 45%, #edf2ff 100%); color: var(--ink); min-height: 100vh; }
+.topbar { display: flex; justify-content: space-between; gap: 24px; align-items: center; padding: 28px clamp(18px, 4vw, 56px); }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(28px, 4vw, 52px); line-height: 1.02; max-width: 980px; letter-spacing: -0.05em; }
+h2 { font-size: clamp(26px, 3vw, 42px); margin-bottom: 12px; letter-spacing: -0.04em; }
+h3 { font-size: 22px; margin-bottom: 12px; }
+.eyebrow { color: var(--brand-dark); text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; font-size: 12px; margin-bottom: 10px; }
+.lead { font-size: 19px; line-height: 1.55; color: #394257; max-width: 760px; }
+.muted { color: var(--muted); line-height: 1.45; }
+.demo-pill { background: var(--ink); color: white; border-radius: 999px; padding: 12px 18px; font-weight: 800; white-space: nowrap; box-shadow: 0 12px 28px #17203324; }
+.shell { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; padding: 0 clamp(18px, 4vw, 56px) 56px; }
+.journey-card, .panel { background: color-mix(in srgb, var(--panel) 92%, white); border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 24px 70px #17203318; }
+.journey-card { padding: 24px; align-self: start; position: sticky; top: 18px; }
+.panel { min-height: 620px; padding: clamp(24px, 4vw, 48px); overflow: hidden; }
+.brand-mark { width: 52px; height: 52px; display: grid; place-items: center; background: var(--brand); color: white; font-weight: 900; border-radius: 16px; font-size: 28px; margin-bottom: 22px; }
+.steps { display: grid; gap: 10px; margin: 24px 0; }
+.step-btn { border: 1px solid var(--line); background: white; color: var(--ink); display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 16px; text-align: left; cursor: pointer; font-weight: 800; transition: 0.18s ease; }
+.step-btn span { width: 28px; height: 28px; border-radius: 50%; background: #ede7da; display: grid; place-items: center; color: var(--muted); }
+.step-btn.active { background: #172033; color: white; transform: translateX(4px); }
+.step-btn.active span { background: var(--brand); color: white; }
+button { border: 0; background: var(--brand); color: white; border-radius: 14px; padding: 14px 18px; font-weight: 900; font-size: 15px; cursor: pointer; box-shadow: 0 12px 24px #f06d4230; }
+button:hover { filter: brightness(0.98); transform: translateY(-1px); }
+button.secondary { background: white; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+button.full { width: 100%; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.screen-grid { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 36px; align-items: center; }
+.portal-preview { display: grid; gap: 16px; background: linear-gradient(145deg, #182036, #253c78); padding: 22px; border-radius: 28px; color: white; box-shadow: 0 30px 90px #253c7840; }
+.parent-card, .thea-card { display: flex; gap: 14px; align-items: center; background: #ffffff14; border: 1px solid #ffffff22; border-radius: 18px; padding: 16px; }
+.parent-card p, .thea-card p { margin: 4px 0 0; color: #ffffffcc; }
+.status-dot { width: 14px; height: 14px; background: #66e3a4; border-radius: 50%; box-shadow: 0 0 0 6px #66e3a42a; }
+.metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.metric-row div { background: #ffffff12; border: 1px solid #ffffff20; border-radius: 18px; padding: 18px; }
+.metric-row strong { display: block; font-size: 30px; }
+.metric-row span { color: #ffffffb8; font-size: 13px; }
+.insight-card { border: 1px solid var(--line); background: white; border-radius: 20px; padding: 18px; color: var(--ink); }
+.portal-preview .insight-card { background: white; color: var(--ink); }
+.insight-card p { margin: 8px 0 0; color: #4c566d; line-height: 1.5; }
+.insight-card.warning { border-color: #f3c779; background: #fff9eb; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; }
+label { color: var(--muted); font-weight: 800; font-size: 13px; display: grid; gap: 7px; }
+input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font: inherit; background: white; color: var(--ink); }
+textarea { min-height: 110px; resize: vertical; }
+.span-2 { grid-column: 1 / -1; }
+.diagnostic-layout { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 30px; align-items: start; }
+.thea-card { background: #253c78; color: white; margin: 24px 0; }
+.thea-avatar { width: 64px; height: 64px; border-radius: 20px; background: var(--brand); display: grid; place-items: center; font-weight: 900; }
+.video-box { min-height: 250px; background: linear-gradient(135deg, #101a31, #445fa5); border-radius: 28px; display: grid; place-items: center; text-align: center; color: white; padding: 30px; }
+.play { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: #ffffff22; margin: 0 auto 18px; font-size: 28px; }
+.quiz-card { background: white; border: 1px solid var(--line); border-radius: 28px; padding: 22px; box-shadow: 0 18px 44px #17203312; }
+.option { display: block; width: 100%; text-align: left; margin: 10px 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fbfaf7; color: var(--ink); box-shadow: none; }
+.option.selected { background: #fff1e9; border-color: var(--brand); }
+.quiz-progress { color: var(--muted); font-weight: 800; margin-bottom: 12px; }
+.results-grid { display: grid; grid-template-columns: 220px repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; margin: 28px 0; }
+.score-ring { min-height: 190px; border-radius: 28px; background: conic-gradient(var(--green) calc(var(--score, 72) * 1%), #e7eadf 0); display: grid; place-items: center; position: relative; color: var(--ink); }
+.score-ring::after { content: ""; position: absolute; inset: 22px; border-radius: 22px; background: var(--panel); }
+.score-ring span, .score-ring small { position: relative; z-index: 1; display: block; text-align: center; }
+.score-ring span { font-size: 42px; font-weight: 950; align-self: end; }
+.score-ring small { align-self: start; color: var(--muted); font-weight: 800; }
+.path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.lesson-card { background: white; border: 1px solid var(--line); border-radius: 22px; padding: 18px; display: grid; gap: 12px; }
+.lesson-top { height: 130px; border-radius: 18px; background: linear-gradient(135deg, #253c78, #f06d42); color: white; display: grid; place-items: center; font-weight: 950; }
+.badge { display: inline-flex; width: fit-content; padding: 7px 10px; border-radius: 999px; background: #edf2ff; color: var(--blue); font-size: 12px; font-weight: 900; }
+.parent-report { margin-top: 26px; background: #172033; color: white; border-radius: 24px; padding: 24px; }
+.parent-report li { margin: 10px 0; color: #ffffffd8; }
+@media (max-width: 980px) {
+  .shell, .screen-grid, .diagnostic-layout { grid-template-columns: 1fr; }
+  .journey-card { position: static; }
+  .path-grid, .results-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">EstiaTuition product prototype</p>
+      <h1>Parent Portal → Child Set-Up → Thea Diagnostic → Learning Path</h1>
+    </div>
+    <div class="demo-pill">Brian demo mode</div>
+  </header>
+
+  <main class="shell">
+    <aside class="journey-card" aria-label="Product journey">
+      <div class="brand-mark">E</div>
+      <h2>Show flow</h2>
+      <p class="muted">The parent sees proof, the child gets a guided diagnostic, and Thea turns results into a video + MCQ learning plan.</p>
+      <nav id="journeyNav" class="steps"></nav>
+      <button id="resetDemo" class="secondary full">Reset demo data</button>
+    </aside>
+
+    <section id="app" class="panel" aria-live="polite"></section>
+  </main>
+
+  <template id="parentPortalTpl">
+    <div class="screen-grid">
+      <div>
+        <p class="eyebrow">Step 1</p>
+        <h2>Parent Portal</h2>
+        <p class="lead">Give parents immediate confidence: who is learning, what is happening this week, and where progress is visible.</p>
+        <div class="cta-row">
+          <button data-action="next">Set up child profile</button>
+          <button class="secondary" data-action="jump" data-target="learningPath">Skip to learning path</button>
+        </div>
+      </div>
+      <div class="portal-preview">
+        <div class="parent-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong>Parent account</strong>
+            <p>Sarah Williams · GCSE Maths support</p>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div><strong>7</strong><span>day streak</span></div>
+          <div><strong>82%</strong><span>this week</span></div>
+          <div><strong>2</strong><span>shields left</span></div>
+        </div>
+        <div class="insight-card">
+          <strong>This week’s parent proof</strong>
+          <p>Amelia completed 4 short practices and improved fractions accuracy from 48% to 68%.</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="childSetupTpl">
+    <div>
+      <p class="eyebrow">Step 2</p>
+      <h2>Child Set-Up</h2>
+      <p class="lead">Capture just enough detail to personalise the diagnostic without creating friction.</p>
+      <form id="childForm" class="form-grid">
+        <label>Child first name<input name="name" value="Amelia" required /></label>
+        <label>Year group<select name="year"><option>Year 5</option><option selected>Year 7</option><option>Year 9</option><option>GCSE Year 10</option><option>GCSE Year 11</option></select></label>
+        <label>Subject focus<select name="subject"><option selected>Maths</option><option>English</option><option>11+</option></select></label>
+        <label>Main parent concern<select name="concern"><option selected>Confidence has dropped</option><option>Falling behind at school</option><option>Exam preparation</option><option>Homework battles</option></select></label>
+        <label class="span-2">Goal for next 30 days<textarea name="goal">Build confidence with fractions, percentages and word problems.</textarea></label>
+        <div class="span-2 cta-row"><button type="submit">Start Thea Diagnostic</button><button type="button" class="secondary" data-action="back">Back</button></div>
+      </form>
+    </div>
+  </template>
+
+  <template id="diagnosticTpl">
+    <div class="diagnostic-layout">
+      <section>
+        <p class="eyebrow">Step 3</p>
+        <h2>Thea Diagnostic</h2>
+        <p class="lead">Thea introduces the task, shows a short teaching video, then asks multiple-choice questions to identify gaps.</p>
+        <div class="thea-card">
+          <div class="thea-avatar">Thea</div>
+          <div>
+            <strong>Hi Amelia — let’s find your best starting point.</strong>
+            <p>This is not a test. I’ll show one quick video first, then ask 5 questions. Your parent will see strengths and next steps, not pressure.</p>
+          </div>
+        </div>
+        <div class="video-box">
+          <div class="play">▶</div>
+          <div>
+            <strong>Video 1: Fractions as parts of a whole</strong>
+            <p>90-second placeholder lesson. In the live product this becomes Estia video content.</p>
+          </div>
+        </div>
+      </section>
+      <section class="quiz-card">
+        <div id="quizMount"></div>
+      </section>
+    </div>
+  </template>
+
+  <template id="resultsTpl">
+    <div>
+      <p class="eyebrow">Diagnostic complete</p>
+      <h2>Thea has built Amelia’s starting plan</h2>
+      <p class="lead">The result is translated into parent language: clear, reassuring, and tied to visible progress.</p>
+      <div class="results-grid">
+        <div class="score-ring"><span id="scorePct">0%</span><small>diagnostic score</small></div>
+        <div class="insight-card"><strong>Strength</strong><p id="strengthText"></p></div>
+        <div class="insight-card warning"><strong>Development area</strong><p id="gapText"></p></div>
+      </div>
+      <div class="cta-row"><button data-action="next">Open Learning Path</button><button class="secondary" data-action="jump" data-target="diagnostic">Redo diagnostic</button></div>
+    </div>
+  </template>
+
+  <template id="learningPathTpl">
+    <div>
+      <p class="eyebrow">Step 4</p>
+      <h2>Video + Multiple Choice Learning Path</h2>
+      <p class="lead">The post-diagnostic experience becomes a sequence of short videos, MCQs, streaks, tutor signals, and parent proof.</p>
+      <div class="path-grid" id="pathGrid"></div>
+      <section class="parent-report">
+        <h3>Parent-visible weekly summary</h3>
+        <ul>
+          <li><strong>Completed:</strong> 3 of 5 recommended micro-lessons</li>
+          <li><strong>Confidence signal:</strong> Amelia answered two-step questions more calmly after video 2</li>
+          <li><strong>Thea recommendation:</strong> Continue percentages, then move to ratio basics</li>
+          <li><strong>Commercial CTA:</strong> Book one focused tutor session on word problems</li>
+        </ul>
+      </section>
+      <div class="cta-row"><button data-action="jump" data-target="parentPortal">Return to Parent Portal</button></div>
+    </div>
+  </template>
+
+  <script>
+const steps = [
+  { id: 'parentPortal', label: 'Parent portal' },
+  { id: 'childSetup', label: 'Child set-up' },
+  { id: 'diagnostic', label: 'Thea diagnostic' },
+  { id: 'results', label: 'Diagnostic report' },
+  { id: 'learningPath', label: 'Videos + MCQs' }
+];
+
+const questions = [
+  { q: 'What is 1/2 of 18?', options: ['6', '8', '9', '12'], answer: '9', topic: 'Fractions of quantities' },
+  { q: 'Which fraction is equivalent to 2/4?', options: ['1/4', '1/2', '3/4', '4/8 only'], answer: '1/2', topic: 'Equivalent fractions' },
+  { q: '25% is the same as...', options: ['1/2', '1/3', '1/4', '3/4'], answer: '1/4', topic: 'Percentage basics' },
+  { q: 'A shirt costs £20 and has 10% off. What is the sale price?', options: ['£10', '£18', '£19', '£22'], answer: '£18', topic: 'Percentages in context' },
+  { q: 'A recipe uses 2 cups of flour for 4 cakes. How many cups for 8 cakes?', options: ['2', '3', '4', '8'], answer: '4', topic: 'Ratio and scaling' }
+];
+
+const lessons = [
+  { title: 'Fractions foundation', type: 'Video + 4 MCQs', status: 'Recommended first', focus: 'Parts of a whole and fractions of quantities' },
+  { title: 'Percentages starter', type: 'Video + 5 MCQs', status: 'Next gap', focus: '25%, 50%, 10% and simple discounts' },
+  { title: 'Word problem confidence', type: 'Video + 6 MCQs', status: 'Tutor support', focus: 'Spot the operation before calculating' },
+  { title: 'Ratio basics', type: 'Video + 5 MCQs', status: 'Unlock after percentages', focus: 'Scaling recipes and drawings' },
+  { title: 'Mixed confidence sprint', type: 'Timed MCQ set', status: 'Streak task', focus: '10-minute mixed practice' },
+  { title: 'Parent proof checkpoint', type: 'Report', status: 'Weekly', focus: 'Translate progress into parent language' }
+];
+
+const defaultState = {
+  current: 'parentPortal',
+  child: { name: 'Amelia', year: 'Year 7', subject: 'Maths', concern: 'Confidence has dropped', goal: 'Build confidence with fractions, percentages and word problems.' },
+  quizIndex: 0,
+  answers: [],
+  completedLessons: 1
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    return { ...defaultState, ...(JSON.parse(localStorage.getItem('estiaTheaDemo')) || {}) };
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+function saveState() { localStorage.setItem('estiaTheaDemo', JSON.stringify(state)); }
+
+function renderNav() {
+  const nav = document.getElementById('journeyNav');
+  nav.innerHTML = steps.map((step, i) => `
+    <button class="step-btn ${state.current === step.id ? 'active' : ''}" data-step="${step.id}">
+      <span>${i + 1}</span>${step.label}
+    </button>`).join('');
+  nav.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => go(btn.dataset.step)));
+}
+
+function template(id) {
+  return document.getElementById(`${id}Tpl`).content.cloneNode(true);
+}
+
+function render() {
+  renderNav();
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(template(state.current));
+  bindActions(app);
+  if (state.current === 'childSetup') bindChildForm();
+  if (state.current === 'diagnostic') renderQuiz();
+  if (state.current === 'results') renderResults();
+  if (state.current === 'learningPath') renderLearningPath();
+  saveState();
+}
+
+function bindActions(root) {
+  root.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', () => {
+      const action = el.dataset.action;
+      if (action === 'next') nextStep();
+      if (action === 'back') prevStep();
+      if (action === 'jump') go(el.dataset.target);
+    });
+  });
+}
+
+function go(step) {
+  state.current = step;
+  if (step === 'diagnostic' && state.quizIndex >= questions.length) state.quizIndex = 0;
+  render();
+}
+function nextStep() {
+  const i = steps.findIndex(s => s.id === state.current);
+  go(steps[Math.min(i + 1, steps.length - 1)].id);
+}
+function prevStep() {
+  const i = steps.findIndex(s => s.id === state.current);
+  go(steps[Math.max(i - 1, 0)].id);
+}
+
+function bindChildForm() {
+  const form = document.getElementById('childForm');
+  Object.entries(state.child).forEach(([key, value]) => { if (form.elements[key]) form.elements[key].value = value; });
+  form.addEventListener('submit', evt => {
+    evt.preventDefault();
+    state.child = Object.fromEntries(new FormData(form).entries());
+    state.quizIndex = 0;
+    state.answers = [];
+    go('diagnostic');
+  });
+}
+
+function renderQuiz() {
+  const mount = document.getElementById('quizMount');
+  const q = questions[state.quizIndex];
+  const selected = state.answers[state.quizIndex];
+  mount.innerHTML = `
+    <div class="quiz-progress">Question ${state.quizIndex + 1} of ${questions.length}</div>
+    <h3>${q.q}</h3>
+    <p class="muted">Topic: ${q.topic}</p>
+    ${q.options.map(opt => `<button class="option ${selected === opt ? 'selected' : ''}" data-answer="${opt}">${opt}</button>`).join('')}
+    <div class="cta-row">
+      <button id="quizNext" ${selected ? '' : 'disabled'}>${state.quizIndex === questions.length - 1 ? 'Finish diagnostic' : 'Next question'}</button>
+      <button class="secondary" id="quizBack" ${state.quizIndex === 0 ? 'disabled' : ''}>Previous</button>
+    </div>`;
+  mount.querySelectorAll('[data-answer]').forEach(btn => btn.addEventListener('click', () => {
+    state.answers[state.quizIndex] = btn.dataset.answer;
+    renderQuiz();
+  }));
+  mount.querySelector('#quizNext').addEventListener('click', () => {
+    if (state.quizIndex < questions.length - 1) {
+      state.quizIndex += 1;
+      renderQuiz();
+    } else {
+      state.current = 'results';
+      render();
+    }
+  });
+  mount.querySelector('#quizBack').addEventListener('click', () => {
+    state.quizIndex = Math.max(0, state.quizIndex - 1);
+    renderQuiz();
+  });
+}
+
+function calculateScore() {
+  const correct = questions.reduce((sum, q, i) => sum + (state.answers[i] === q.answer ? 1 : 0), 0);
+  return { correct, pct: Math.round((correct / questions.length) * 100) };
+}
+
+function renderResults() {
+  const { correct, pct } = calculateScore();
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  document.querySelector('.score-ring').style.setProperty('--score', pct);
+  document.getElementById('strengthText').textContent = correct >= 3 ? `${state.child.name} has a workable foundation and responds well to short guided questions.` : `${state.child.name} completed the diagnostic calmly, giving us a clear starting point.`;
+  document.getElementById('gapText').textContent = correct >= 4 ? 'Next priority: increase speed and accuracy through mixed word problems.' : 'Next priority: rebuild fractions and percentages using short videos before independent practice.';
+}
+
+function renderLearningPath() {
+  const grid = document.getElementById('pathGrid');
+  grid.innerHTML = lessons.map((lesson, i) => `
+    <article class="lesson-card">
+      <div class="lesson-top">${i + 1}</div>
+      <span class="badge">${lesson.status}</span>
+      <h3>${lesson.title}</h3>
+      <p class="muted">${lesson.focus}</p>
+      <strong>${lesson.type}</strong>
+    </article>`).join('');
+}
+
+document.getElementById('resetDemo').addEventListener('click', () => {
+  localStorage.removeItem('estiaTheaDemo');
+  state = structuredClone(defaultState);
+  render();
+});
+
+render();
+
+  </script>
+</body>
+</html>
