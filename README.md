@@ -26,6 +26,24 @@ from this folder and visit `http://127.0.0.1:4177`.
 - Diagnostic results translate performance into strengths, gaps, and next steps.
 - The learning path sequences videos, MCQs, streak practice, tutor support, and parent-visible reporting.
 
+## Live deployment
+
+This prototype is ready for GitHub Pages.
+
+Recommended repo name:
+
+```text
+estia-thea-prototype
+```
+
+Once pushed to GitHub, the included workflow deploys the static site from `main` to GitHub Pages.
+
+Expected public URL format:
+
+```text
+https://<github-username>.github.io/estia-thea-prototype/
+```
+
 ## Next feature candidates
 
 - Real Estia video thumbnails and topic taxonomy.
