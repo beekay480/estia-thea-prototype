@@ -36,6 +36,7 @@
         <div class="cta-row">
           <button data-action="next">Set up child profile</button>
           <button class="secondary" data-action="jump" data-target="learningPath">Skip to learning path</button>
+          <button class="secondary" data-action="jump" data-target="studySkills">Open Study Skills MVP</button>
         </div>
       </div>
       <div class="portal-preview">
@@ -131,7 +132,83 @@
           <li><strong>Commercial CTA:</strong> Book one focused tutor session on word problems</li>
         </ul>
       </section>
-      <div class="cta-row"><button data-action="jump" data-target="parentPortal">Return to Parent Portal</button></div>
+      <div class="cta-row"><button data-action="jump" data-target="studySkills">Open Study Skills MVP</button><button class="secondary" data-action="jump" data-target="parentPortal">Return to Parent Portal</button></div>
+    </div>
+  </template>
+
+  <template id="studySkillsTpl">
+    <div class="study-skills-screen">
+      <div class="study-hero">
+        <div>
+          <p class="eyebrow">New Study Hub MVP</p>
+          <h2>Estia Study Skills Course</h2>
+          <p class="lead">A child-facing learning loop that turns study skills into weekly videos, MCQs, artefacts, Thea behaviour checks and parent-visible progress.</p>
+          <div class="method-strip" aria-label="Estia study method">
+            <span>Understand it</span><span>Shrink it</span><span>Test it</span><span>Explain it</span><span>Fix it</span><span>Repeat it</span>
+          </div>
+          <div class="cta-row">
+            <button id="markStudyComplete">Mark this week complete</button>
+            <a class="button-link secondary" href="docs/study-skills/Estia_Study_Skills_Full_Video_Scripts_and_MCQ_Bank.pdf" target="_blank" rel="noopener">Open full PDF</a>
+          </div>
+        </div>
+        <aside class="study-proof-card">
+          <span class="badge">36-week course</span>
+          <strong id="studyProgressPct">0%</strong>
+          <p>course progress</p>
+          <div class="mini-bars" id="miniBars"></div>
+        </aside>
+      </div>
+
+      <section class="term-grid" id="termGrid"></section>
+
+      <section class="sprint-panel">
+        <div>
+          <p class="eyebrow">Fast sales product</p>
+          <h3>6-week Study Skills Sprint</h3>
+          <p>Use the first six Foundation weeks as a rapid confidence product for new leads, exam-season parents and reactivation campaigns.</p>
+        </div>
+        <div class="sprint-stats">
+          <span><strong>6</strong> videos</span>
+          <span><strong>12</strong> MVP MCQs</span>
+          <span><strong>6</strong> artefacts</span>
+        </div>
+      </section>
+
+      <section class="lesson-player">
+        <aside class="week-list" id="studyWeekList" aria-label="Study skills weeks"></aside>
+        <article class="week-detail">
+          <div class="video-module">
+            <div class="video-module-top">
+              <span class="play">▶</span>
+              <div>
+                <p class="eyebrow" id="studyWeekMeta"></p>
+                <h3 id="studyWeekTitle"></h3>
+                <p id="studyWeekConcept" class="muted"></p>
+              </div>
+            </div>
+            <p id="studyScript" class="script-copy"></p>
+          </div>
+          <div class="task-grid">
+            <div class="insight-card"><strong>Student task</strong><p id="studyActivity"></p></div>
+            <div class="insight-card"><strong>Artefact to save</strong><p id="studyArtefact"></p></div>
+            <div class="insight-card"><strong>Thea check-in</strong><p id="studyThea"></p></div>
+          </div>
+          <section class="study-quiz-card">
+            <div class="quiz-head"><h3>MCQ check</h3><span id="studyQuizScore" class="badge">Not attempted</span></div>
+            <div id="studyQuizMount"></div>
+          </section>
+        </article>
+      </section>
+
+      <section class="parent-report study-parent-report">
+        <h3>Parent-visible progress signal</h3>
+        <div class="parent-proof-grid">
+          <p><strong>Confidence:</strong> <span id="parentConfidence"></span></p>
+          <p><strong>Completed artefacts:</strong> <span id="parentArtefacts"></span></p>
+          <p><strong>Thea recommendation:</strong> Repeat the current skill once this week, then book one focused tutor session if the learner cannot explain their artefact aloud.</p>
+          <p><strong>Commercial CTA:</strong> Book a Study Skills tutor session to turn the artefact into subject progress.</p>
+        </div>
+      </section>
     </div>
   </template>
 
