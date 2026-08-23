@@ -23,16 +23,18 @@ will not work.
 the three demo tenants — in one 407 KB file with no external requests. Serve it over
 HTTP and open it; nothing else is needed.
 
-Rebuild it after changing any source file:
+Rebuild after changing any source file:
 
 ```bash
 npm i esbuild        # build-time only; the shipped page has no dependencies
-node geronimo/build-standalone.mjs
+node geronimo/build.mjs
 ```
 
-That writes two files: `dist/geronimo-standalone.html` (a complete document) and
-`dist/geronimo-artifact.html` (the same page without the document skeleton, for a
-host that supplies its own).
+That runs three steps in dependency order: icons, then the web app manifest and
+service worker (whose cache version is derived from the content of everything it
+precaches), then the single-file distribution — `dist/geronimo-standalone.html`
+(a complete document) and `dist/geronimo-artifact.html` (the same page without the
+document skeleton, for a host that supplies its own).
 
 Exports behave differently depending on where the page is running. At the top level
 they download. Published as an Artifact they go through the host's save surface, and
@@ -58,6 +60,17 @@ The admin console adapts rather than shrinking: below 900px the sidebar collapse
 behind a sticky bar carrying the current section and club, so content starts at the
 top of every screen instead of below a full page of navigation. Tapping a section
 navigates and closes the drawer. Sign out lives inside it.
+
+## Offline
+
+Served over HTTPS, the app installs as a PWA and precaches its whole shell, so it
+opens and navigates with no connection — which is the state a supporter is most
+likely to be in on match day. When the connection drops the app says so and keeps
+working from the device; live match updates resume when it returns.
+
+The single-file build and the published artifact deliberately do not register a
+service worker: neither can serve one, and attempting it would only produce a
+failed request.
 
 ## Where to start
 

@@ -214,3 +214,148 @@ export function readingMinutes(body) {
   const words = stripTags(body).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
 }
+
+
+// ------------------------------------------------------------------ video
+
+/**
+ * Video embeds and their rights record.
+ *
+ * The rights gate is enforced at playback by the video adapter, which refuses to
+ * build a player without evidence. Authoring is deliberately permissive about
+ * *saving* an incomplete record — a club often has the link before the paperwork —
+ * but it never lets an incomplete record look publishable: `rightsState` reports
+ * exactly what is missing, and the console shows that instead of a green tick.
+ *
+ * What authoring will not accept is a provider outside the approved list, or a
+ * rights record that claims a window ending before it starts.
+ */
+export function addVideoEmbed(store, session, tenantId, draft, approvedProviders) {
+  const scope = store.scoped(session, tenantId);
+  scope.assert('content.publish');
+
+  if (!draft.title || draft.title.trim().length < 3) {
+    throw new ContentWorkflowError('A video needs a title of at least 3 characters.');
+  }
+  if (!approvedProviders.some((p) => p.key === draft.provider)) {
+    throw new ContentWorkflowError(`"${draft.provider}" is not an approved provider. Geronimo embeds approved providers only.`);
+  }
+  const providerRef = extractProviderRef(draft.provider, draft.providerRef);
+  if (!providerRef) {
+    throw new ContentWorkflowError('Paste the video link or its id.');
+  }
+
+  const rights = buildRights(draft);
+  const record = scope.insert('videoEmbeds', {
+    title: draft.title.trim(),
+    provider: draft.provider,
+    providerRef,
+    rights
+  });
+  scope.audit('video.added', {
+    embedId: record.id, provider: record.provider,
+    rightsEvidence: rights?.evidenceRef ?? null,
+    rightsComplete: rightsState(record).complete
+  });
+  return record;
+}
+
+export function updateVideoRights(store, session, tenantId, embedId, draft) {
+  const scope = store.scoped(session, tenantId);
+  scope.assert('content.publish');
+  const embed = scope.require('videoEmbeds', embedId);
+  if (!embed) throw new ContentWorkflowError('Video not found');
+  const rights = buildRights(draft);
+  const updated = scope.update('videoEmbeds', embedId, { rights });
+  scope.audit('video.rights_updated', {
+    embedId, evidenceRef: rights?.evidenceRef ?? null, complete: rightsState(updated).complete
+  });
+  return updated;
+}
+
+export function removeVideoEmbed(store, session, tenantId, embedId) {
+  const scope = store.scoped(session, tenantId);
+  scope.assert('content.publish');
+  const embed = scope.require('videoEmbeds', embedId);
+  if (!embed) return false;
+  scope.remove('videoEmbeds', embedId);
+  scope.audit('video.removed', { embedId, title: embed.title });
+  return true;
+}
+
+function buildRights(draft) {
+  const evidenceRef = String(draft.evidenceRef ?? '').trim();
+  const holder = String(draft.holder ?? '').trim();
+  const territories = splitList(draft.territories);
+  const blackoutTerritories = splitList(draft.blackoutTerritories);
+  const availableFrom = draft.availableFrom ? new Date(draft.availableFrom).toISOString() : null;
+  const availableUntil = draft.availableUntil ? new Date(draft.availableUntil).toISOString() : null;
+
+  if (availableFrom && availableUntil && Date.parse(availableUntil) <= Date.parse(availableFrom)) {
+    throw new ContentWorkflowError('The rights window must end after it starts.');
+  }
+  for (const code of [...territories, ...blackoutTerritories]) {
+    if (!/^[A-Z]{2}$|^WORLD$/.test(code)) {
+      throw new ContentWorkflowError(`"${code}" is not a two-letter territory code or WORLD.`);
+    }
+  }
+  const overlap = territories.filter((t) => blackoutTerritories.includes(t));
+  if (overlap.length) {
+    throw new ContentWorkflowError(`${overlap.join(', ')} is both licensed and blacked out — pick one.`);
+  }
+
+  // No fields at all means no rights record, which the adapter refuses to play.
+  if (!evidenceRef && !holder && !territories.length && !availableFrom && !availableUntil) return null;
+
+  return {
+    evidenceRef,
+    holder,
+    territories,
+    blackoutTerritories,
+    availableFrom,
+    availableUntil,
+    minimumAge: Number(draft.minimumAge ?? 0) || 0,
+    entitlement: String(draft.entitlement ?? '').trim() || null
+  };
+}
+
+/** What is still missing before this video could lawfully play anywhere. */
+export function rightsState(embed) {
+  const missing = [];
+  const rights = embed?.rights;
+  if (!rights) return { complete: false, missing: ['a rights record'], rights: null };
+  if (!rights.evidenceRef) missing.push('a rights evidence reference');
+  if (!rights.holder) missing.push('the rights holder');
+  if (!rights.territories?.length) missing.push('at least one licensed territory');
+  if (!rights.availableFrom || !rights.availableUntil) missing.push('an availability window');
+  return { complete: missing.length === 0, missing, rights };
+}
+
+/** Accepts a full watch URL or a bare id, because operators paste whichever they have. */
+export function extractProviderRef(provider, input) {
+  const raw = String(input ?? '').trim();
+  if (!raw) return null;
+  if (!/^https?:\/\//i.test(raw)) return raw;
+
+  try {
+    const url = new URL(raw);
+    if (provider === 'youtube') {
+      if (url.hostname.includes('youtu.be')) return url.pathname.slice(1) || null;
+      return url.searchParams.get('v') ?? url.pathname.split('/').filter(Boolean).pop() ?? null;
+    }
+    if (provider === 'vimeo' || provider === 'dailymotion') {
+      return url.pathname.split('/').filter(Boolean).pop() ?? null;
+    }
+    return url.pathname.split('/').filter(Boolean).pop() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function splitList(value) {
+  if (Array.isArray(value)) return value.map((v) => String(v).trim().toUpperCase()).filter(Boolean);
+  return String(value ?? '')
+    .split(/[,\s]+/)
+    .map((v) => v.trim().toUpperCase())
+    .filter(Boolean);
+}

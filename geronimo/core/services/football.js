@@ -269,3 +269,165 @@ export function fixtureCompliance(scope) {
 }
 
 export { LIVE_LATENCY_TARGET_MS };
+
+// ------------------------------------------------------- calendar import
+
+/**
+ * Parse a pasted or uploaded fixture calendar.
+ *
+ * Clubs supply their season as a spreadsheet export, so the format is one fixture
+ * per line: `kick-off, opponent, home|away, competition, venue`. Everything after
+ * the opponent is optional. A header row is tolerated and skipped.
+ *
+ * Parsing is separated from importing so the console can show the operator exactly
+ * what will be created — and exactly which lines it could not read — before
+ * anything is written.
+ */
+export function parseFixtureCalendar(text) {
+  const rows = [];
+  const errors = [];
+  const lines = String(text ?? '').split(/\r?\n/);
+
+  lines.forEach((rawLine, index) => {
+    const line = rawLine.trim();
+    if (!line) return;
+    if (index === 0 && /kick.?off|opponent|date/i.test(line) && !/\d{4}/.test(line)) return; // header
+
+    const parts = splitRow(line);
+    const [when, opponent, homeAway = 'home', competition = '', venue = ''] = parts;
+    const lineNumber = index + 1;
+
+    if (!when || !opponent) {
+      errors.push({ line: lineNumber, text: line, reason: 'Needs at least a kick-off time and an opponent.' });
+      return;
+    }
+    const kickOff = parseKickOff(when);
+    if (!kickOff) {
+      errors.push({ line: lineNumber, text: line, reason: `Could not read "${when}" as a date and time.` });
+      return;
+    }
+    const side = String(homeAway).trim().toLowerCase();
+    if (side && !['home', 'away', 'h', 'a'].includes(side)) {
+      errors.push({ line: lineNumber, text: line, reason: `"${homeAway}" is not home or away.` });
+      return;
+    }
+    rows.push({
+      line: lineNumber,
+      kickOff,
+      opponentName: opponent.trim(),
+      homeAway: side.startsWith('a') ? 'away' : 'home',
+      competitionName: competition.trim(),
+      venueName: venue.trim()
+    });
+  });
+
+  return { rows, errors };
+}
+
+/** Split on commas or tabs, respecting quoted fields from a spreadsheet export. */
+function splitRow(line) {
+  if (line.includes('\t')) return line.split('\t').map((p) => p.trim());
+  const out = [];
+  let current = '';
+  let quoted = false;
+  for (const char of line) {
+    if (char === '"') quoted = !quoted;
+    else if (char === ',' && !quoted) { out.push(current.trim()); current = ''; }
+    else current += char;
+  }
+  out.push(current.trim());
+  return out;
+}
+
+/**
+ * Accepts `2026-09-13 15:00`, `2026-09-13T15:00`, `13/09/2026 15:00` and a bare
+ * date (kick-off defaults to 15:00, the usual weekend slot).
+ */
+export function parseKickOff(value) {
+  const raw = String(value).trim();
+
+  const dmy = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(raw);
+  if (dmy) {
+    const [, d, m, y, hh = '15', mm = '00'] = dmy;
+    return isoFrom(Number(y), Number(m), Number(d), Number(hh), Number(mm));
+  }
+
+  const ymd = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(raw);
+  if (ymd) {
+    const [, y, m, d, hh = '15', mm = '00'] = ymd;
+    return isoFrom(Number(y), Number(m), Number(d), Number(hh), Number(mm));
+  }
+
+  const parsed = Date.parse(raw);
+  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
+}
+
+function isoFrom(y, m, d, hh, mm) {
+  if (m < 1 || m > 12 || d < 1 || d > 31 || hh > 23 || mm > 59) return null;
+  const date = new Date(Date.UTC(y, m - 1, d, hh, mm));
+  if (date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null; // rejects 31 February
+  return date.toISOString();
+}
+
+/**
+ * Import a parsed calendar. Opponents, competitions and venues named in the file
+ * are matched case-insensitively and created when absent, because a club's
+ * spreadsheet is the source of those names.
+ *
+ * A fixture already on the calendar for the same opponent and kick-off is skipped
+ * rather than duplicated — operators re-import a corrected file more often than
+ * they import a clean one.
+ */
+export function importFixtureCalendar(store, session, tenantId, text) {
+  const scope = store.scoped(session, tenantId);
+  scope.assert('squad.manage');
+  const { rows, errors } = parseFixtureCalendar(text);
+
+  const season = scope.find('seasons', (s) => s.current);
+  const created = [];
+  const skipped = [];
+
+  for (const row of rows) {
+    const opponent = findOrCreate(scope, 'opponents', (o) => sameName(o.name, row.opponentName), () => ({
+      name: row.opponentName,
+      shortName: row.opponentName.split(/\s+/)[0],
+      crest: row.opponentName.split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase()
+    }));
+
+    const competition = row.competitionName
+      ? findOrCreate(scope, 'competitions', (c) => sameName(c.name, row.competitionName), () => ({ name: row.competitionName, kind: 'league' }))
+      : scope.list('competitions')[0] ?? null;
+
+    const venue = row.venueName
+      ? findOrCreate(scope, 'venues', (v) => sameName(v.name, row.venueName), () => ({ name: row.venueName }))
+      : scope.list('venues')[0] ?? null;
+
+    const duplicate = scope.find('fixtures', (f) => f.opponentId === opponent.id && f.kickOff === row.kickOff);
+    if (duplicate) {
+      skipped.push({ ...row, reason: 'Already on the calendar.' });
+      continue;
+    }
+
+    created.push(createFixture(store, session, tenantId, {
+      seasonId: season?.id ?? null,
+      competitionId: competition?.id ?? null,
+      venueId: venue?.id ?? null,
+      opponentId: opponent.id,
+      homeAway: row.homeAway,
+      kickOff: row.kickOff
+    }));
+  }
+
+  scope.audit('fixture.calendar_imported', {
+    imported: created.length, skipped: skipped.length, unreadable: errors.length
+  });
+  return { created, skipped, errors };
+}
+
+function findOrCreate(scope, collection, match, build) {
+  return scope.find(collection, match) ?? scope.insert(collection, build());
+}
+
+function sameName(a, b) {
+  return String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
+}

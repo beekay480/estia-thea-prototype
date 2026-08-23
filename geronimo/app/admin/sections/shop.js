@@ -22,7 +22,8 @@ export function shopSection(ctx, scope, tenant) {
 
   return html`
     ${pageHeader('Shop & orders',
-      `${tenant.name} or its named partner is merchant and fulfiller. Geronimo holds the catalogue, the order state and the fee — never the card.`)}
+      `${tenant.name} or its named partner is merchant and fulfiller. Geronimo holds the catalogue, the order state and the fee — never the card.`,
+      scope.can('report.export') ? html`<button class="btn--ghost btn--sm" data-action="export-stock">Export stock</button>` : null)}
 
     <div class="stat-grid" style="margin-bottom:18px">
       ${statCard('Orders', formatNumber(summary.orders), summary.conversionPct === null ? 'No checkouts yet' : `${summary.conversionPct}% of checkouts`)}
@@ -147,8 +148,8 @@ export function shopSection(ctx, scope, tenant) {
                 <span>${s.name}</span>${pill(s.kind, 'ghost')}
               </div>`)}
             <p class="tiny muted" style="margin:10px 0 0">
-              Stock is exported to the source in ${scope.list('inventorySources')[0]?.exportFormat ?? 'CSV'}.
-              Geronimo does not hold inventory or become merchant of record.
+              Export stock as ${(scope.list('inventorySources')[0]?.exportFormat ?? 'csv').toUpperCase()} for the fulfilment
+              source using the button above. Geronimo does not hold inventory or become merchant of record.
             </p>
           </div>
         </div>

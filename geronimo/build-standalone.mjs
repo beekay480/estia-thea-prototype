@@ -19,6 +19,7 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, 'dist');
 
+export async function buildStandalone() {
 const result = await build({
   entryPoints: [join(here, 'app/main.js')],
   bundle: true,
@@ -100,3 +101,8 @@ const kb = (n) => `${Math.round(n / 1024)} KB`;
 console.log(`Wrote ${standalonePath}  (${kb(Buffer.byteLength(html))}) — open directly over HTTP`);
 console.log(`Wrote ${artifactPath}  (${kb(Buffer.byteLength(artifact))}) — for publishing as an Artifact`);
 console.log(`  script ${kb(Buffer.byteLength(script))} · styles ${kb(Buffer.byteLength(css))}`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  await buildStandalone();
+}

@@ -13,6 +13,7 @@ import {
   MATCH_EVENT_TYPES, timeline, scoreline, fixtureCompliance,
   upcomingFixtures, liveFixture
 } from '../../../core/services/football.js';
+import { formatDate as fmtDate } from '../../dom.js';
 import { LIVE_LATENCY_TARGET_MS } from '../../../core/realtime.js';
 import { percentile } from '../../../core/events.js';
 
@@ -61,6 +62,8 @@ export function footballSection(ctx, scope, tenant) {
             </table>
           </div>
         </div>
+
+        ${calendarImportCard(ctx, scope, tenant)}
 
         <form class="card" data-form="create-fixture">
           <div class="card__head"><h2>Add a fixture</h2></div>
@@ -337,4 +340,79 @@ function fixtureStateBadge(fixture) {
   };
   const [label, kind] = map[fixture.state] ?? [fixture.state, 'ghost'];
   return pill(label, kind);
+}
+
+
+/**
+ * Fixture calendar import.
+ *
+ * Two steps on purpose. A club's season arrives as a spreadsheet export with its
+ * own spelling of opponent names and at least one line that will not parse, so the
+ * operator sees exactly what would be created — and exactly which lines could not
+ * be read — before anything is written. Re-importing a corrected file is the normal
+ * case, and a fixture already on the calendar is skipped rather than duplicated.
+ */
+function calendarImportCard(ctx, scope, tenant) {
+  const preview = ctx.calendarPreview?.[tenant.id] ?? null;
+
+  return html`
+    <div class="card">
+      <div class="card__head"><h2>Import fixture calendar</h2></div>
+      <div class="card__body stack">
+        ${preview ? html`
+          ${preview.rows.length
+            ? notice('ok', `${preview.rows.length} fixture${preview.rows.length === 1 ? '' : 's'} ready to import`,
+                'Opponents, competitions and venues named below are matched to existing records, or created if the club has not played them before.')
+            : notice('warn', 'Nothing to import', 'No line in that calendar could be read as a fixture.')}
+
+          ${preview.rows.length ? html`
+            <div class="table-wrap">
+              <table class="table--compact">
+                <thead><tr><th>Kick-off</th><th>Opponent</th><th>H/A</th><th>Competition</th><th>Venue</th></tr></thead>
+                <tbody>
+                  ${preview.rows.map((row) => html`
+                    <tr>
+                      <td>${fmtDate(row.kickOff, { withTime: true, timezone: tenant.timezone })}</td>
+                      <td>${row.opponentName}${scope.find('opponents', (o) => o.name.toLowerCase() === row.opponentName.toLowerCase())
+                        ? '' : html` ${pill('new', 'info')}`}</td>
+                      <td>${row.homeAway === 'home' ? 'H' : 'A'}</td>
+                      <td>${row.competitionName || '—'}</td>
+                      <td>${row.venueName || '—'}</td>
+                    </tr>`)}
+                </tbody>
+              </table>
+            </div>` : ''}
+
+          ${preview.errors.length ? html`
+            <div class="notice notice--warn">
+              <div>
+                <strong>${preview.errors.length} line${preview.errors.length === 1 ? '' : 's'} could not be read</strong>
+                <ul class="small">
+                  ${preview.errors.map((e) => html`<li>Line ${e.line}: ${e.reason} <span class="mono tiny">${e.text}</span></li>`)}
+                </ul>
+                <div class="small">These are skipped. Fix them in the file and import again — fixtures already added will not be duplicated.</div>
+              </div>
+            </div>` : ''}
+
+          <div class="row">
+            <button data-action="confirm-calendar-import" ${raw(preview.rows.length ? '' : 'disabled')}>
+              Import ${preview.rows.length} fixture${preview.rows.length === 1 ? '' : 's'}
+            </button>
+            <button class="btn--subtle" data-action="cancel-calendar-import">Start again</button>
+          </div>` : html`
+          <p class="small muted" style="margin:0">
+            Paste the season as one fixture per line:
+            <span class="mono">kick-off, opponent, home or away, competition, venue</span>.
+            Everything after the opponent is optional, a header row is skipped, and a bare date kicks off at 15:00.
+          </p>
+          <form data-form="preview-calendar" class="stack">
+            <div class="field" style="margin:0">
+              <label class="visually-hidden" for="calendar">Fixture calendar</label>
+              <textarea id="calendar" name="calendar" class="mono" style="min-height:130px"
+                placeholder="2026-09-13 15:00, Kumasi Royals, home, ${scope.tenant.country} Premier League, ${tenant.stadium ?? 'Home ground'}"></textarea>
+            </div>
+            <button class="btn--subtle" type="submit">Check this calendar</button>
+          </form>`}
+      </div>
+    </div>`;
 }

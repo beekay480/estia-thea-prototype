@@ -995,3 +995,270 @@ test('governance: the seed produces three design-partner clubs in three markets'
     assert.ok(tenant.complianceReview?.completedAt, `${tenant.slug} must have a market compliance review`);
   }
 });
+
+// ========================================== automation honesty and calendar import
+// Spec section 16 pillar H is funded in Release 1 "because it directly protects
+// margin", and section 10 measures that margin against support hours saved. An
+// automation that credits itself for work it did not do corrupts the gate.
+
+test('automation: a workflow that does nothing books no hours', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+
+  // The seeded clubs are already at cadence, so the prompt pack has nothing to do.
+  const run = ops.runAutomation(store, admin, tenantA.id, 'content_prompt_pack');
+  assert.equal(run.units, 0);
+  assert.equal(run.hoursSaved, 0);
+  assert.equal(run.state, 'no_op');
+  assert.match(run.summary, /at cadence/);
+
+  const event = scope.list('analyticsEvents', (e) => e.name === 'automation_task_completed').at(-1);
+  assert.equal(event.props.hoursSaved, 0, 'a no-op must not contribute to hours saved');
+});
+
+test('automation: hours are proportional to the work actually done', () => {
+  const { store, platform, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+
+  // Push the club below the cadence gate by unpublishing everything recent.
+  for (const item of scope.list('contentItems', (c) => c.type === 'article' && c.state === 'published')) {
+    content.transition(store, admin, tenantA.id, item.id, 'draft');
+  }
+  const run = ops.runAutomation(store, admin, tenantA.id, 'content_prompt_pack');
+  assert.equal(run.units, 2, 'the shortfall against a target of 2 is 2');
+  assert.equal(run.hoursSaved, 1, '2 prompts at half an hour each');
+  assert.equal(run.state, 'completed');
+});
+
+test('automation: the fixture import refuses to run without a calendar', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  assert.throws(
+    () => ops.runAutomation(store, admin, tenantA.id, 'fixture_calendar_import'),
+    /needs a fixture calendar/
+  );
+});
+
+test('automation: importing a calendar creates exactly the fixtures it reports', () => {
+  const { store, platform, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+  const before = scope.list('fixtures').length;
+
+  const calendar = [
+    'Kick-off,Opponent,Home/Away,Competition,Venue',
+    '2027-03-06 15:00, Cape Coast Union, home, Ghana Premier League, Harbour Park',
+    '13/03/2027 17:30, Sekondi Athletic, away, Ghana Cup',
+    '2027-03-20, Kumasi Royals, home'
+  ].join('\n');
+
+  const run = ops.runAutomation(store, admin, tenantA.id, 'fixture_calendar_import', { calendar });
+  assert.equal(run.units, 3);
+  assert.equal(run.hoursSaved, 0.75);
+  assert.equal(scope.list('fixtures').length, before + 3, 'the run created what it claimed');
+
+  // Opponents named in the file are created; ones already known are reused.
+  assert.ok(scope.find('opponents', (o) => o.name === 'Cape Coast Union'));
+  assert.equal(scope.list('opponents', (o) => o.name === 'Kumasi Royals').length, 1);
+
+  // A bare date defaults to a 15:00 kick-off.
+  const bare = scope.find('fixtures', (f) => f.kickOff.startsWith('2027-03-20'));
+  assert.match(bare.kickOff, /T15:00/);
+});
+
+test('automation: re-importing the same calendar does not duplicate fixtures', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+  const calendar = '2027-04-10 15:00, Cape Coast Union, home';
+
+  const first = ops.runAutomation(store, admin, tenantA.id, 'fixture_calendar_import', { calendar });
+  const count = scope.list('fixtures').length;
+  const second = ops.runAutomation(store, admin, tenantA.id, 'fixture_calendar_import', { calendar });
+
+  assert.equal(first.units, 1);
+  assert.equal(second.units, 0, 'a re-import is a no-op, not a duplicate');
+  assert.equal(second.hoursSaved, 0);
+  assert.equal(scope.list('fixtures').length, count);
+});
+
+test('calendar parser: reads the formats a club spreadsheet produces, and rejects the rest', () => {
+  const { rows, errors } = football.parseFixtureCalendar([
+    'Kick-off,Opponent,Home/Away',
+    '2026-09-13 15:00, Kumasi Royals, home',
+    '2026-09-13T17:30, Volta Stars, away',
+    '13/09/2026 19:00, Tema Port FC, h',
+    '2026-10-01, Northern Lions',
+    '"Ashanti, Kings FC" is not a date, x, home',
+    '2026-02-31 15:00, Impossible FC, home',
+    '2026-11-02 15:00, Volta Stars, sideways',
+    '2026-11-09 15:00'
+  ].join('\n'));
+
+  assert.equal(rows.length, 4);
+  assert.equal(rows[2].homeAway, 'home', '"h" is read as home');
+  assert.equal(rows[3].homeAway, 'home', 'home is the default');
+  assert.equal(errors.length, 4);
+  assert.match(errors.find((e) => e.line === 7).reason, /2026-02-31/, '31 February is not a date');
+  assert.match(errors.find((e) => e.line === 8).reason, /not home or away/);
+  assert.match(errors.find((e) => e.line === 9).reason, /at least a kick-off time and an opponent/);
+});
+
+test('automation: the readiness check raises a ticket only when something is wrong', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+
+  const clean = ops.runAutomation(store, admin, tenantA.id, 'matchday_readiness_check');
+  assert.equal(clean.units, 1, 'a check that passes still displaced a manual check');
+  assert.equal(clean.detail.findings.length, 0);
+  const ticketsAfterClean = scope.list('supportTickets').length;
+
+  // Remove the confirmed line-up from the next fixture and check again.
+  const next = scope.list('fixtures', (f) => Date.parse(f.kickOff) >= scope.clock.now())
+    .sort((a, b) => Date.parse(a.kickOff) - Date.parse(b.kickOff))[0];
+  const lineup = scope.find('lineups', (l) => l.fixtureId === next.id);
+  if (lineup) scope.remove('lineups', lineup.id);
+
+  const dirty = ops.runAutomation(store, admin, tenantA.id, 'matchday_readiness_check');
+  assert.ok(dirty.detail.findings.includes('squads not confirmed'));
+  assert.equal(scope.list('supportTickets').length, ticketsAfterClean + 1);
+});
+
+test('automation: triage classifies open tickets and is a no-op on the second pass', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+
+  ops.openSupportTicket(store, admin, tenantA.id, { subject: 'Cannot update the score', body: 'The match centre is stuck', severity: 'high' });
+  ops.openSupportTicket(store, admin, tenantA.id, { subject: 'Refund a shop order', body: 'A supporter wants their payment back' });
+
+  const first = ops.runAutomation(store, admin, tenantA.id, 'support_triage');
+  assert.equal(first.units, 2);
+  const areas = scope.list('supportTickets', (t) => t.triage).map((t) => t.triage.area);
+  assert.ok(areas.includes('matchday'));
+  assert.ok(areas.includes('commerce'));
+
+  const second = ops.runAutomation(store, admin, tenantA.id, 'support_triage');
+  assert.equal(second.units, 0);
+  assert.equal(second.hoursSaved, 0);
+});
+
+test('automation: the sponsor report workflow files a report per campaign in flight', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+  const before = scope.list('reports').length;
+
+  const run = ops.runAutomation(store, admin, tenantA.id, 'weekly_sponsor_report');
+  assert.ok(run.units > 0);
+  assert.equal(scope.list('reports').length, before + run.units);
+
+  const filed = scope.list('reports').at(-1);
+  assert.equal(filed.kind, 'sponsor_delivery');
+  assert.equal(typeof filed.impressions, 'number');
+  assert.equal(typeof filed.reach, 'number');
+});
+
+// ========================================================= video authoring
+// The rights engine was already enforced at playback, but a club could not create
+// an embed, so the epic's acceptance proof could not be exercised by a customer.
+
+test('video authoring: a full rights record is accepted and plays where licensed', () => {
+  const { store, platform, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const providers = [{ key: 'youtube' }, { key: 'vimeo' }, { key: 'dailymotion' }];
+
+  const embed = content.addVideoEmbed(store, admin, tenantA.id, {
+    title: 'Cup final highlights',
+    provider: 'youtube',
+    providerRef: 'https://www.youtube.com/watch?v=CUPFINAL01&t=30s',
+    evidenceRef: 'RIGHTS-HC-2027-002',
+    holder: 'Harbour City media rights',
+    territories: `${tenantA.territory}, WORLD`,
+    availableFrom: '2026-08-01',
+    availableUntil: '2027-08-01'
+  }, providers);
+
+  assert.equal(embed.providerRef, 'CUPFINAL01', 'the id is taken out of a pasted watch URL');
+  assert.equal(content.rightsState(embed).complete, true);
+  assert.equal(platform.providers.video.resolve(embed, { territory: tenantA.territory, age: 30 }).state, 'playable');
+});
+
+test('video authoring: an unapproved provider is refused', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  assert.throws(
+    () => content.addVideoEmbed(store, admin, tenantA.id,
+      { title: 'Pirate stream', provider: 'evilhost', providerRef: 'x' }, [{ key: 'youtube' }]),
+    /not an approved provider/
+  );
+});
+
+test('video authoring: contradictory or impossible rights are refused', () => {
+  const { store, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const providers = [{ key: 'youtube' }];
+  const base = { title: 'Test video', provider: 'youtube', providerRef: 'abc', evidenceRef: 'R1' };
+
+  assert.throws(() => content.addVideoEmbed(store, admin, tenantA.id,
+    { ...base, availableFrom: '2027-01-01', availableUntil: '2026-01-01' }, providers), /end after it starts/);
+
+  assert.throws(() => content.addVideoEmbed(store, admin, tenantA.id,
+    { ...base, territories: 'GH', blackoutTerritories: 'GH' }, providers), /both licensed and blacked out/);
+
+  assert.throws(() => content.addVideoEmbed(store, admin, tenantA.id,
+    { ...base, territories: 'Ghana' }, providers), /two-letter territory code/);
+});
+
+test('video authoring: an incomplete record saves but names exactly what is missing', () => {
+  const { store, platform, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+
+  // A club often has the link before the paperwork; saving it is allowed, playing it is not.
+  const embed = content.addVideoEmbed(store, admin, tenantA.id, {
+    title: 'Awaiting paperwork', provider: 'youtube', providerRef: 'pending01', holder: 'League'
+  }, [{ key: 'youtube' }]);
+
+  const state = content.rightsState(embed);
+  assert.equal(state.complete, false);
+  assert.ok(state.missing.includes('a rights evidence reference'));
+  assert.ok(state.missing.includes('at least one licensed territory'));
+  assert.ok(state.missing.includes('an availability window'));
+  assert.equal(platform.providers.video.resolve(embed, { territory: tenantA.territory, age: 30 }).state, 'restricted');
+});
+
+test('video authoring: completing the rights record makes the same video playable', () => {
+  const { store, platform, tenantA } = fresh();
+  const admin = sessionFor('club_admin', tenantA.id);
+  const scope = store.scoped(admin);
+  const blocked = scope.list('videoEmbeds').find((v) => !v.rights);
+  assert.ok(blocked, 'the seed carries a video with no rights record');
+  assert.equal(platform.providers.video.resolve(blocked, { territory: tenantA.territory, age: 30 }).reason, 'no_rights_evidence');
+
+  const fixed = content.updateVideoRights(store, admin, tenantA.id, blocked.id, {
+    evidenceRef: 'RIGHTS-HC-2026-099',
+    holder: 'Club media',
+    territories: 'WORLD',
+    availableFrom: '2026-01-01',
+    availableUntil: '2028-01-01'
+  });
+  assert.equal(content.rightsState(fixed).complete, true);
+  assert.equal(platform.providers.video.resolve(fixed, { territory: 'GB', age: 30 }).state, 'playable');
+
+  const audited = scope.list('auditEvents').at(-1);
+  assert.equal(audited.action, 'video.rights_updated');
+  assert.equal(audited.detail.complete, true);
+});
+
+test('video authoring: an editor without publish rights cannot add a video', () => {
+  const { store, tenantA } = fresh();
+  const operator = sessionFor('match_operator', tenantA.id);
+  assert.throws(
+    () => content.addVideoEmbed(store, operator, tenantA.id,
+      { title: 'Match footage', provider: 'youtube', providerRef: 'x' }, [{ key: 'youtube' }]),
+    AuthorizationError
+  );
+});

@@ -17,6 +17,7 @@ import { ROLES, can, isPlatformRole } from '../../core/rbac.js';
 import { overviewSection } from './sections/overview.js';
 import { siteSection } from './sections/site.js';
 import { contentSection, previewMarkup } from './sections/content.js';
+import { videoSection } from './sections/video.js';
 import { footballSection, matchdaySection } from './sections/football.js';
 import { fansSection } from './sections/fans.js';
 import { sponsorsSection } from './sections/sponsors.js';
@@ -32,6 +33,8 @@ import * as commercial from '../../core/services/commercial.js';
 import * as commerce from '../../core/services/commerce.js';
 import * as ops from '../../core/services/ops.js';
 import { EVENT_TAXONOMY } from '../../core/events.js';
+import { providerOptions } from '../../core/adapters/video.js';
+import { variantsFor } from '../../core/services/commerce.js';
 
 export function renderAdmin(ctx, { section = 'overview', id = null, query = {} } = {}) {
   const store = ctx.platform.store;
@@ -88,6 +91,7 @@ function renderSection(ctx, scope, tenant, section, id, query) {
     case 'site': return siteSection(ctx, scope, tenant);
     case 'content': return contentSection(ctx, scope, tenant, { id, query });
     case 'football': return footballSection(ctx, scope, tenant);
+    case 'video': return videoSection(ctx, scope, tenant);
     case 'matchday': return matchdaySection(ctx, scope, tenant, id);
     case 'fans': return fansSection(ctx, scope, tenant);
     case 'sponsors': return sponsorsSection(ctx, scope, tenant, { id });
@@ -342,15 +346,66 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       reload();
     }),
     'run-automation': guard((el) => {
-      const run = ops.runAutomation(store, session, tenantId, el.dataset.workflow, { triggeredBy: session.email });
-      toast(`${run.label} completed — ${run.hoursSaved} hours displaced.`, 'ok');
+      const run = ops.runAutomation(store, session, tenantId, el.dataset.workflow);
+      toast(
+        run.state === 'no_op' ? `${run.label}: ${run.summary}` : `${run.label} — ${run.summary}`,
+        run.state === 'no_op' ? 'info' : 'ok'
+      );
       reload();
     }),
+
+    // --- fixture calendar import ---
+    'confirm-calendar-import': guard(() => {
+      const preview = ctx.calendarPreview?.[tenantId];
+      if (!preview) return;
+      const run = ops.runAutomation(store, session, tenantId, 'fixture_calendar_import', { calendar: preview.text });
+      delete ctx.calendarPreview[tenantId];
+      toast(`${run.summary} — ${run.hoursSaved} h displaced.`, 'ok');
+      Router.go('/admin/football');
+    }),
+    'cancel-calendar-import': () => {
+      delete ctx.calendarPreview?.[tenantId];
+      reload();
+    },
     'resolve-ticket': guard((el) => {
       ops.resolveSupportTicket(store, session, tenantId, el.dataset.id, 'Resolved in the console');
       toast('Ticket resolved.');
       reload();
     }),
+    // Stock export to the club's inventory source. The shop screen promises this,
+    // so it has to actually produce the file the fulfilment partner receives.
+    'export-stock': guard(() => {
+      const rows = [];
+      for (const product of scope.list('products')) {
+        const source = product.inventorySourceId ? scope.get('inventorySources', product.inventorySourceId) : null;
+        for (const variant of variantsFor(scope, product.id)) {
+          rows.push({
+            sku: variant.sku,
+            product: product.name,
+            variant: variant.label,
+            stock: variant.stock,
+            priceMinor: product.priceMinor,
+            currency: product.currency,
+            fulfilledBy: product.fulfilledBy,
+            source: source?.name ?? ''
+          });
+        }
+      }
+      const csv = commercial.toCsv(rows, [
+        { label: 'SKU', key: 'sku' },
+        { label: 'Product', key: 'product' },
+        { label: 'Variant', key: 'variant' },
+        { label: 'Stock', key: 'stock' },
+        { label: 'Price (minor units)', key: 'priceMinor' },
+        { label: 'Currency', key: 'currency' },
+        { label: 'Fulfilled by', key: 'fulfilledBy' },
+        { label: 'Inventory source', key: 'source' }
+      ]);
+      downloadFile(`${tenant.slug}-stock.csv`, csv);
+      scope.track('report_exported', { reportType: 'stock', format: 'csv', rows: rows.length });
+      scope.audit('report.exported', { reportType: 'stock', rows: rows.length });
+    }),
+
     'export-backup': () => {
       downloadFile(`geronimo-backup-${new Date().toISOString().slice(0, 10)}.json`, store.exportBackup(), 'application/json');
     },
@@ -361,6 +416,13 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       toast('Demo data rebuilt.', 'ok');
       Router.go('/admin/overview');
     },
+    'remove-video': guard((el) => {
+      if (!window.confirm('Remove this video? Any article embedding it will lose the link.')) return;
+      content.removeVideoEmbed(store, session, tenantId, el.dataset.id);
+      toast('Video removed.');
+      reload();
+    }),
+
     'toggle-user': guard((el) => {
       const user = scope.require('users', el.dataset.id);
       scope.assert('user.admin');
@@ -490,6 +552,25 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       toast('Scheduled.', 'ok');
       reload();
     }),
+    'add-video': guard((data) => {
+      const embed = content.addVideoEmbed(store, session, tenantId, data, providerOptions());
+      const state = content.rightsState(embed);
+      toast(
+        state.complete
+          ? `${embed.title} added with a complete rights record.`
+          : `${embed.title} added — it will not play until you add ${state.missing.join(', ')}.`,
+        state.complete ? 'ok' : 'warn'
+      );
+      reload();
+    }),
+    'update-video-rights': guard((data) => {
+      const updated = content.updateVideoRights(store, session, tenantId, data.embedId, data);
+      const state = content.rightsState(updated);
+      toast(state.complete ? 'Rights record complete.' : `Saved — still missing ${state.missing.join(', ')}.`,
+        state.complete ? 'ok' : 'warn');
+      reload();
+    }),
+
     'add-media': guard((data) => {
       content.addMediaAsset(store, session, tenantId, {
         kind: 'image', url: `gradient:${tenant.theme.primary}`,
@@ -604,6 +685,27 @@ function wireAdmin(ctx, scope, tenant, root, route) {
         body: `You have been given the ${ROLES[data.role].label} role.`
       });
       toast('Invitation sent.', 'ok');
+      reload();
+    }),
+
+    'preview-calendar': guard((data) => {
+      const parsed = football.parseFixtureCalendar(data.calendar);
+      if (!parsed.rows.length && !parsed.errors.length) {
+        toast('That calendar is empty.', 'warn');
+        return;
+      }
+      ctx.calendarPreview = ctx.calendarPreview ?? {};
+      ctx.calendarPreview[tenantId] = { ...parsed, text: data.calendar };
+      reload();
+    }),
+
+    'run-automation-with-input': guard((data) => {
+      const { workflow, ...input } = data;
+      const run = ops.runAutomation(store, session, tenantId, workflow, input);
+      toast(
+        run.state === 'no_op' ? `${run.label}: ${run.summary}` : `${run.label} — ${run.summary}`,
+        run.state === 'no_op' ? 'info' : 'ok'
+      );
       reload();
     }),
 

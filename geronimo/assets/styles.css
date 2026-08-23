@@ -548,6 +548,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .audit-list__meta { color: var(--ink-3); font-size: 12px; }
 .audit-list__detail { color: var(--ink-2); font-size: 12px; font-family: var(--mono); word-break: break-word; }
 
+/* ---------------------------------------------------------------- statusbar */
+
+/*
+ * Connection and update notices. Pinned to the foot of the viewport so they are
+ * visible whatever the user has scrolled to, and clear of the home indicator.
+ */
+.statusbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 150;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 11px 16px;
+  padding-bottom: calc(11px + env(safe-area-inset-bottom));
+  font-size: 13px; line-height: 1.4;
+}
+.statusbar[hidden] { display: none; }
+.statusbar--offline { background: var(--warn-bg); color: #78350f; border-top: 1px solid #fde68a; }
+.statusbar--update { background: var(--ink); color: #fff; }
+.statusbar--update button { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.32); margin-left: auto; }
+.statusbar--update button:hover { background: rgba(255,255,255,.3); filter: none; }
+
 /* -------------------------------------------------------------------- toast */
 
 #toastHost {

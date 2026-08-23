@@ -182,26 +182,42 @@ function supportTab(ctx, scope, tenant) {
 function automationTab(ctx, scope, tenant) {
   const runs = scope.list('automationRuns').sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const saved = runs.reduce((n, r) => n + (r.hoursSaved ?? 0), 0);
+  const noOps = runs.filter((r) => r.state === 'no_op').length;
 
   return html`
     <div class="stat-grid" style="margin-bottom:18px">
-      ${statCard('Automation runs', formatNumber(runs.length), 'On this club')}
-      ${statCard('Hours displaced', formatNumber(Number(saved.toFixed(2))), 'Manual work that did not happen')}
+      ${statCard('Automation runs', formatNumber(runs.length), `${formatNumber(noOps)} found nothing to do`)}
+      ${statCard('Hours displaced', formatNumber(Number(saved.toFixed(2))), 'Booked from work actually done')}
       ${statCard('Workflows available', formatNumber(Object.keys(AUTOMATION_WORKFLOWS).length), 'CIRQ / Thriiv')}
     </div>
 
-    <div class="grid grid--main">
+    ${notice('info', 'Hours are booked from what a run actually did.',
+      'A workflow that finds nothing to do is recorded and books nothing. Support hours saved is one side of the margin gate, so an automation that credited itself for work it had not done would flatter exactly the number that gate exists to catch.')}
+
+    <div class="grid grid--main" style="margin-top:16px">
       <div class="card">
         <div class="card__head"><h2>Workflows</h2></div>
         <div class="card__body stack">
           ${Object.entries(AUTOMATION_WORKFLOWS).map(([key, workflow]) => html`
-            <div class="row row--between" style="padding:10px 0;border-bottom:1px solid var(--line)">
-              <div style="min-width:0">
-                <strong style="font-size:14px">${workflow.label}</strong>
-                <div class="tiny muted">${workflow.description}</div>
-                <div class="tiny muted">Displaces ${workflow.hoursSaved} hours per run</div>
+            <div style="padding:12px 0;border-bottom:1px solid var(--line)">
+              <div class="row row--between">
+                <div style="min-width:0">
+                  <strong style="font-size:14px">${workflow.label}</strong>
+                  <div class="tiny muted">${workflow.description}</div>
+                  <div class="tiny muted">${workflow.hoursPerUnit} h per ${workflow.unit} handled</div>
+                </div>
+                ${workflow.input ? '' : html`<button class="btn--sm btn--subtle" data-action="run-automation" data-workflow="${key}">Run now</button>`}
               </div>
-              <button class="btn--sm btn--subtle" data-action="run-automation" data-workflow="${key}">Run now</button>
+              ${workflow.input ? html`
+                <form data-form="run-automation-with-input" style="margin-top:10px">
+                  <input type="hidden" name="workflow" value="${key}" />
+                  <div class="field" style="margin-bottom:8px">
+                    <label for="in-${key}">${workflow.inputLabel ?? 'Input'}</label>
+                    <textarea id="in-${key}" name="${workflow.input}" class="mono" style="min-height:90px"
+                      placeholder="Paste the calendar, or use Football → Import fixture calendar for a preview first."></textarea>
+                  </div>
+                  <button class="btn--sm btn--subtle" type="submit">Run now</button>
+                </form>` : ''}
             </div>`)}
         </div>
       </div>
@@ -210,9 +226,17 @@ function automationTab(ctx, scope, tenant) {
         <div class="card__body">
           ${runs.length ? html`
             <ul class="audit-list">
-              ${runs.slice(0, 14).map((r) => html`
-                <li><span class="audit-list__action">${r.label}</span>
-                  <span class="audit-list__meta">${relativeTime(r.createdAt, scope.clock.now())} · saved ${r.hoursSaved} h</span></li>`)}
+              ${runs.slice(0, 16).map((r) => html`
+                <li>
+                  <span class="audit-list__action">${r.label}</span>
+                  <span class="audit-list__meta">
+                    ${relativeTime(r.createdAt, scope.clock.now())} ·
+                    ${r.state === 'no_op'
+                      ? 'nothing to do, 0 h'
+                      : `${formatNumber(r.units)} ${r.unit}${r.units === 1 ? '' : 's'}, ${r.hoursSaved} h`}
+                  </span>
+                  ${r.summary ? html`<span class="audit-list__detail">${r.summary}</span>` : ''}
+                </li>`)}
             </ul>` : emptyState('No automation has run for this club.')}
         </div>
       </div>

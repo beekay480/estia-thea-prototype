@@ -15,6 +15,7 @@ export const SECTIONS = [
   { key: 'overview', label: 'Overview', group: 'Club', permission: 'report.view' },
   { key: 'content', label: 'Content', group: 'Club', permission: 'content.draft' },
   { key: 'football', label: 'Football', group: 'Club', permission: 'squad.manage' },
+  { key: 'video', label: 'Video', group: 'Club', permission: 'content.publish' },
   { key: 'matchday', label: 'Match day', group: 'Club', permission: 'match.score' },
   { key: 'fans', label: 'Supporters', group: 'Audience', permission: 'fan.view' },
   { key: 'sponsors', label: 'Sponsors', group: 'Commercial', permission: 'sponsor.manage' },

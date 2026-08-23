@@ -371,15 +371,21 @@ export function seedDemoData(store, session, services) {
       homeAway: 'home',
       kickOff: new Date(store.clock.now() + 2 * 3600 * 1000).toISOString()
     });
-    for (let i = 1; i <= 3; i += 1) {
-      football.createFixture(store, clubSession, tenant.id, {
-        seasonId: season.id,
-        competitionId: league.id,
-        opponentId: opponents[i % opponents.length].id,
-        venueId: venue.id,
-        homeAway: i % 2 === 0 ? 'home' : 'away',
-        kickOff: new Date(store.clock.now() + (i * 7) * day).toISOString()
-      });
+    // The rest of the season arrives the way a real club supplies it: as a pasted
+    // calendar run through the importer, so the seed exercises that path too.
+    const calendar = [
+      'Kick-off,Opponent,Home/Away,Competition,Venue',
+      ...[1, 2, 3].map((i) => [
+        new Date(store.clock.now() + i * 7 * day).toISOString().slice(0, 16).replace('T', ' '),
+        opponents[i % opponents.length].name,
+        i % 2 === 0 ? 'home' : 'away',
+        league.name,
+        i % 2 === 0 ? venue.name : ''
+      ].join(', '))
+    ].join('\n');
+    const imported = ops.runAutomation(store, clubSession, tenant.id, 'fixture_calendar_import', { calendar });
+    if (imported.units !== 3) {
+      throw new Error(`Seed expected 3 fixtures from the calendar import, got ${imported.units}: ${imported.summary}`);
     }
 
     // Play out the historic fixtures so results, compliance and stats are real.
@@ -485,10 +491,11 @@ export function seedDemoData(store, session, services) {
     const doneCount = club.slug === 'atlas-united' ? tasks.length - 3 : tasks.length;
     tasks.slice(0, doneCount).forEach((task) => ops.completeOnboardingTask(store, clubSession, tenant.id, task.id, 'done'));
 
-    ops.runAutomation(store, clubSession, tenant.id, 'onboarding_content_seed', { tenant: tenant.slug });
-    ops.runAutomation(store, clubSession, tenant.id, 'fixture_calendar_import', { fixtures: 8 });
-    ops.runAutomation(store, clubSession, tenant.id, 'content_prompt_pack', { week: 'current' });
-    ops.runAutomation(store, clubSession, tenant.id, 'matchday_readiness_check', { fixtureId: nextFixture.id });
+    ops.runAutomation(store, clubSession, tenant.id, 'onboarding_content_seed');
+    ops.runAutomation(store, clubSession, tenant.id, 'weekly_sponsor_report');
+    ops.runAutomation(store, clubSession, tenant.id, 'content_prompt_pack');
+    ops.runAutomation(store, clubSession, tenant.id, 'matchday_readiness_check');
+    ops.runAutomation(store, clubSession, tenant.id, 'support_triage');
     ops.logSupportHours(store, clubSession, tenant.id, { hours: club.slug === 'atlas-united' ? 6.5 : 3, category: 'onboarding', note: 'Migration and training' });
     ops.logSupportHours(store, clubSession, tenant.id, { hours: 1.5, category: 'matchday', note: 'Operator cover for first fixture' });
 

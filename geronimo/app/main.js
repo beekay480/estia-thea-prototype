@@ -12,6 +12,7 @@ import { toast } from './dom.js';
 import { renderPublic } from './public/index.js';
 import { renderNetwork } from './public/network.js';
 import { renderAdmin } from './admin/index.js';
+import { initPwa } from './pwa.js';
 
 const platform = new Platform();
 const ctx = {
@@ -97,6 +98,8 @@ function releaseScheduledContent() {
 
 releaseScheduledContent();
 setInterval(releaseScheduledContent, 60_000);
+
+initPwa();
 
 if (!window.location.hash) Router.replace('/');
 router.start();

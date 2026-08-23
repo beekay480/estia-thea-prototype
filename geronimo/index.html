@@ -9,6 +9,11 @@
   <meta name="theme-color" content="#0b1220" />
   <link rel="canonical" href="https://geronimo.africa/" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Geronimo" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1220'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='%23f2b705' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
@@ -20,6 +25,14 @@
            A production deployment server-renders the public club pages, so they work without JavaScript.</p>
       </div>
     </noscript>
+  </div>
+  <div id="connectionBar" class="statusbar statusbar--offline" role="status" hidden>
+    <strong>You are offline.</strong>
+    <span>The site is running from this device. Live match updates will resume when the connection does.</span>
+  </div>
+  <div id="updateBar" class="statusbar statusbar--update" role="status" hidden>
+    <span>A new version of the app is ready.</span>
+    <button type="button" class="btn--sm">Reload to update</button>
   </div>
   <div id="toastHost" role="status" aria-live="polite"></div>
   <script type="module" src="app/main.js"></script>

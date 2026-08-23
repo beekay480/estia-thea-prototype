@@ -51,6 +51,7 @@ export const COLLECTIONS = {
   campaigns:            { group: 'commercial', tenantScoped: true },
   creatives:            { group: 'commercial', tenantScoped: true },
   deliveryEvents:       { group: 'commercial', tenantScoped: true },
+  reports:              { group: 'commercial', tenantScoped: true },
   revenueShareLedger:   { group: 'commercial', tenantScoped: true },
 
   // --- Commerce ---
@@ -95,7 +96,7 @@ export const RESERVED_ENTITIES = [
 export const DATA_OWNERSHIP = {
   club_owned: ['contentItems', 'mediaAssets', 'galleries', 'videoEmbeds', 'teams', 'players', 'staff', 'fixtures', 'lineups', 'matchEvents'],
   fan_personal: ['fanIdentities', 'clubFollows', 'preferences', 'consentEvents', 'suppressions', 'notificationEvents', 'dataRequests', 'carts', 'orders'],
-  geronimo_telemetry: ['analyticsEvents', 'auditEvents', 'supportLog', 'automationRuns', 'onboardingTasks'],
+  geronimo_telemetry: ['analyticsEvents', 'auditEvents', 'supportLog', 'automationRuns', 'onboardingTasks', 'reports'],
   third_party: ['sponsors', 'creatives', 'inventorySources', 'competitions', 'opponents', 'venues']
 };
 
@@ -111,7 +112,7 @@ export const ID_PREFIX = {
   fanIdentities: 'fan', clubFollows: 'follow', preferences: 'pref', consentEvents: 'consent',
   suppressions: 'stop', notificationEvents: 'notif', dataRequests: 'dsr',
   sponsors: 'sponsor', inventoryPlacements: 'slot', campaigns: 'camp', creatives: 'creative',
-  deliveryEvents: 'delivery', revenueShareLedger: 'revshare',
+  deliveryEvents: 'delivery', reports: 'report', revenueShareLedger: 'revshare',
   products: 'product', variants: 'variant', inventorySources: 'source', carts: 'cart',
   orders: 'order', refunds: 'refund', feeLedger: 'fee',
   auditEvents: 'audit', analyticsEvents: 'ev', moderationCases: 'mod',
