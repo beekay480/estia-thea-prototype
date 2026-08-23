@@ -5,11 +5,13 @@
  * sponsor viewability observers, and wires the actions each view declares.
  */
 
-import { html, setHtml, onAction, onSubmit, toast, downloadFile, formatMoney } from '../dom.js';
+import { html, setHtml, onAction, onSubmit, onChange, toast, downloadFile, formatMoney } from '../dom.js';
 import { observeSponsorUnits } from '../components.js';
 import { Router } from '../router.js';
-import { clubShell, applyTheme, applyMeta } from './shell.js';
+import { clubShell, applyTheme, applyMeta, applyLocale } from './shell.js';
 import { fanSession, visitState } from '../fan-session.js';
+import { localeChoice, acceptedLanguages } from '../locale-session.js';
+import { resolveLocale, translator, isLocale } from '../../core/i18n.js';
 import * as views from './views.js';
 import { matchView } from './match.js';
 import * as shop from './shop.js';
@@ -25,6 +27,17 @@ export function renderPublic(ctx, { slug, view, params = {}, query = {} }) {
   if (!tenant) return renderMissingClub(ctx, slug);
 
   applyTheme(tenant);
+
+  // The translator for this render. Views read it from ctx rather than taking it
+  // as a parameter, so adding a string to a view does not change its signature.
+  ctx.locale = resolveLocale({
+    chosen: localeChoice.get(tenant.id),
+    tenantLocale: tenant.locale,
+    accepted: acceptedLanguages()
+  });
+  ctx.t = translator(ctx.locale);
+  applyLocale(ctx.locale);
+
   const scope = store.publicScope(tenant.id);
   const isEnabled = ctx.platform.flagFor(tenant);
 
@@ -55,7 +68,7 @@ function navRouteFor(view) {
 }
 
 function pickView(ctx, tenant, scope, view, params, query, isEnabled) {
-  const gate = (flag, fn) => (isEnabled(flag) ? fn() : views.notFound(tenant, 'That section is not enabled for this club.'));
+  const gate = (flag, fn) => (isEnabled(flag) ? fn() : views.notFound(tenant, ctx.t('common.not_found'), ctx.t));
   switch (view) {
     case 'home': return views.homeView(ctx, tenant, scope, visitState);
     case 'news': return gate('cms', () => views.newsView(ctx, tenant, scope, visitState));
@@ -71,7 +84,7 @@ function pickView(ctx, tenant, scope, view, params, query, isEnabled) {
     case 'checkout': return gate('shop_light', () => shop.checkoutView(ctx, tenant, scope, visitState, params.id));
     case 'follow': return gate('fan_identity', () => fanViews.followView(ctx, tenant, scope, visitState, query));
     case 'account': return gate('fan_identity', () => fanViews.accountView(ctx, tenant, scope, visitState));
-    default: return views.notFound(tenant, 'That page does not exist.');
+    default: return views.notFound(tenant, ctx.t('common.not_found'), ctx.t);
   }
 }
 
@@ -83,6 +96,14 @@ function wireActions(ctx, tenant, scope, root) {
   const providers = ctx.platform.providers;
   const isEnabled = ctx.platform.flagFor(tenant);
   const reload = () => Router.go(Router.path().replace(/^#/, ''));
+
+  const offChange = onChange(root, {
+    'switch-locale': (el) => {
+      if (!isLocale(el.value)) return;
+      localeChoice.set(tenant.id, el.value);
+      reload();
+    }
+  });
 
   const offAction = onAction(root, {
     'sponsor-click': (el) => {
@@ -128,7 +149,7 @@ function wireActions(ctx, tenant, scope, root) {
     },
 
     'request-deletion': () => {
-      if (!window.confirm(`Delete everything ${tenant.name} holds about you? This cannot be undone.`)) return;
+      if (!window.confirm(ctx.t('account.confirm_deletion', { club: tenant.name }))) return;
       const fan = fanSession.get(tenant.id);
       const request = audience.requestDeletion(store, tenant.id, fan.id);
       audience.executeDeletion(store, clubOfficerSession(tenant), tenant.id, request.id);
@@ -244,7 +265,7 @@ function wireActions(ctx, tenant, scope, root) {
     }
   });
 
-  return () => { offAction(); offSubmit(); };
+  return () => { offAction(); offSubmit(); offChange(); };
 }
 
 /**
@@ -276,6 +297,7 @@ function notifyOrder(ctx, tenant, order) {
 
 function renderMissingClub(ctx, slug) {
   applyTheme(null);
+  applyLocale('en');
   setHtml(ctx.root, html`
     <div class="stack" style="max-width:560px;margin:60px auto;padding:0 16px">
       <h1>No club at that address</h1>

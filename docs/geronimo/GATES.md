@@ -5,7 +5,7 @@ states the gate, what was built, and how it is proved. **Proof** names an automa
 test in `geronimo/tests/acceptance.test.js` where one exists; where the gate needs
 live infrastructure or a commercial act, it says so instead of claiming a pass.
 
-Run the suite: `node --test 'geronimo/tests/*.test.js'` — 65 tests.
+Run the suite: `node --test 'geronimo/tests/*.test.js'` — 90 tests.
 
 ---
 
@@ -37,8 +37,8 @@ Run the suite: `node --test 'geronimo/tests/*.test.js'` — 65 tests.
 | Sponsors & Inventory | Serves only approved creative inside dates; report exports by club/placement/date | **Built and proved** — 6 tests under *sponsors*; CSV export from the console |
 | Shop-light Commerce | No raw card storage; order/payment reconcile; overselling controlled; fee visible | **Built and proved** — 6 tests under *commerce* |
 | Analytics & Event Taxonomy | Events reconcile to dashboard; no ambiguous metrics; sample sponsor report | **Built and proved** — *taxonomy* and *analytics* tests; glossary generated from the dictionary |
-| Operations & Automation | Support hours tracked; automation completes onboarding/report tasks | **Built.** Checklist, support console, six automation workflows, hours booked and displaced, flags, audit, backup/restore — *economics* test |
-| Video Orchestration | Restricted/unavailable states display correctly; external player loads safely | **Built and proved** — *video* tests; the demo page lets you change territory, age and entitlement and watch the decision change |
+| Operations & Automation | Support hours tracked; automation completes onboarding/report tasks | **Built and proved** — *economics* and *automation* tests. Six workflows that each do real work and book hours from what they actually did; a run that finds nothing books nothing. Checklist, support console, flags, audit, backup/restore |
+| Video Orchestration | Restricted/unavailable states display correctly; external player loads safely | **Built and proved** — *video* and *video authoring* tests. A club can now create an embed and its rights record from the console, so the proof is exercisable by a customer; the demo page lets you change territory, age and entitlement and watch the decision change |
 
 ---
 
@@ -91,11 +91,23 @@ evidence of anything.
 | Sponsor campaign serves approved creative and exports auditable delivery metrics | **Done** |
 | Shop-light works with hosted payments and reconcileable states | **Done** |
 | Dashboards reconcile to documented definitions; sample sponsor report generated | **Done** |
-| Performance, accessibility, backup/restore, security scan, low-end Android checks | **Partial** — restore done; responsive-from-320px, escaping, sanitisation, alt-text enforcement and contrast checking are built and tested. **A formal accessibility audit, a security scan and low-end Android device testing have not been run** |
+| Performance, accessibility, backup/restore, security scan, low-end Android checks | **Partial** — restore done; responsive-from-320px, escaping, sanitisation, alt-text enforcement, contrast checking and an offline PWA shell are built and tested. **A formal accessibility audit, a security scan and low-end Android device testing have not been run** |
 | Support console, onboarding checklist, feature flags, incident process, automation | **Partial** — all built except the incident process, which is operational |
 | Pilot scorecard ready to track cash, cadence, compliance, growth, sponsor value, support hours, margin | **Done** |
 
 ---
+
+## Section 14 — Non-functional requirements
+
+| Requirement | Status |
+|---|---|
+| Performance — mobile LCP ≤ 2.5s p75 | **Not met by this build.** Public pages are client-rendered; production must server-render them. An offline PWA shell now removes the network from repeat visits |
+| Live latency — p95 ≤ 5s | **Met and measured** on the real delivery path, not load-tested |
+| Accessibility — WCAG 2.2 AA | **Partial** — alt text enforced, contrast checked and tested, focus visible, reduced-motion respected, responsive from 320px. No formal audit |
+| Compatibility — responsive from 320px, Android-first | **Met**, verified on an iPhone 13 viewport and at 320px including the admin console |
+| Resilience — backups, restore test | **Met** — restore proved by test and available in the ops console |
+| Localisation — Unicode, timezone/date/score formats, translation-ready for en/fr/pt/sw/ar | **Met for the supporter-facing site.** All five languages complete, RTL for Arabic, dates and numbers formatted per locale. The admin console stays English by design. **Swahili and Arabic need a native review before those markets go live** |
+| Availability, scalability, observability, security scanning | **Need production** — not claimed here |
 
 ## Not built, on purpose
 

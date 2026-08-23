@@ -48,7 +48,7 @@ silently.
 node --test 'geronimo/tests/*.test.js'
 ```
 
-65 acceptance tests, one per gate in the specification. See
+90 acceptance tests, one per gate in the specification. See
 [`docs/geronimo/GATES.md`](../docs/geronimo/GATES.md) for the mapping.
 
 ## On a phone
@@ -60,6 +60,24 @@ The admin console adapts rather than shrinking: below 900px the sidebar collapse
 behind a sticky bar carrying the current section and club, so content starts at the
 top of every screen instead of below a full page of navigation. Tapping a section
 navigates and closes the drawer. Sign out lives inside it.
+
+## Languages
+
+The supporter-facing site ships in English, French, Portuguese, Swahili and Arabic,
+with right-to-left layout for Arabic. A club's own locale is a tenant setting — the
+Kenyan club opens in Swahili and the Moroccan one in Arabic — and a visitor can pick
+a different language from the footer, which is remembered for that club only.
+
+Dates, numbers and currency follow the locale too; a translated page that still
+prints an English month name has only done half the job. Club-authored content is
+not machine-translated: an article stays in the language the club wrote it in, and
+bidi handling keeps Latin names and prose readable inside a right-to-left page.
+
+The admin console is deliberately English. Operators are named, trained staff; the
+public site is the reach surface the localisation requirement is really about.
+
+**Swahili and Arabic need a native review before a club in those markets goes
+live** — a launch checklist item, not a code change.
 
 ## Offline
 

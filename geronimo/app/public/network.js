@@ -7,12 +7,13 @@
 
 import { html, setHtml, formatNumber } from '../dom.js';
 import { crest, pill, statCard } from '../components.js';
-import { applyTheme, applyMeta } from './shell.js';
+import { applyTheme, applyMeta, applyLocale } from './shell.js';
 import { SEED_SESSION } from '../../core/platform.js';
 import { platformDashboard } from '../../core/services/analytics.js';
 
 export function renderNetwork(ctx) {
   applyTheme(null);
+  applyLocale('en');
   applyMeta(null, { title: null, description: 'The club operating system for African football.' });
 
   const store = ctx.platform.store;

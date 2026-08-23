@@ -20,6 +20,7 @@ import { isEnabled, isLocked, FLAG_DEFINITIONS } from '../core/flags.js';
 import { EVENT_TAXONOMY, validateEvent, TaxonomyError, percentile } from '../core/events.js';
 import { PubSubTransport, PollingTransport, LIVE_LATENCY_TARGET_MS } from '../core/realtime.js';
 import { COLLECTIONS, DATA_OWNERSHIP } from '../core/schema.js';
+import * as i18n from '../core/i18n.js';
 
 import * as tenancy from '../core/services/tenancy.js';
 import * as content from '../core/services/content.js';
@@ -1261,4 +1262,115 @@ test('video authoring: an editor without publish rights cannot add a video', () 
       { title: 'Match footage', provider: 'youtube', providerRef: 'x' }, [{ key: 'youtube' }]),
     AuthorizationError
   );
+});
+
+// ============================================================== localisation
+// Spec section 14: "Unicode, timezone/date/score formats, translation-ready for
+// English/French/Portuguese/Swahili/Arabic."
+
+test('i18n: every locale carries every key, with no strays', () => {
+  for (const code of i18n.LOCALE_CODES) {
+    assert.deepEqual(i18n.missingKeys(code), [], `${code} is missing keys`);
+    assert.deepEqual(i18n.extraKeys(code), [], `${code} has keys English does not define`);
+  }
+  assert.ok(i18n.messageKeys().length > 150, 'the catalogue covers the supporter-facing surface');
+});
+
+test('i18n: no translation is left as its English source', () => {
+  /*
+   * The point of this test is to catch a string someone forgot to translate. A
+   * few genuinely are the same word in the target language, and listing them
+   * explicitly is what keeps the check meaningful rather than switched off:
+   *   - brand and borrowed terms: WhatsApp, SMS, Video (sw)
+   *   - shared Romance/English forms: Contact (fr), Final and Total (fr, pt)
+   */
+  const SHARED = new Set([
+    'channel.whatsapp', 'channel.sms',
+    'nav.video', 'video.heading',
+    'nav.contact', 'footer.contact',
+    'match.state_final', 'shop.total'
+  ]);
+  for (const code of i18n.LOCALE_CODES) {
+    if (code === 'en') continue;
+    const untranslated = i18n.messageKeys().filter((key) =>
+      !SHARED.has(key) && i18n.MESSAGES[code][key] === i18n.MESSAGES.en[key]);
+    assert.deepEqual(untranslated, [], `${code} left these as English: ${untranslated.join(', ')}`);
+  }
+});
+
+test('i18n: placeholders match their English source exactly', () => {
+  const placeholders = (text) => (String(text).match(/\{(\w+)\}/g) ?? []).sort();
+  for (const code of i18n.LOCALE_CODES) {
+    for (const key of i18n.messageKeys()) {
+      assert.deepEqual(
+        placeholders(i18n.MESSAGES[code][key]),
+        placeholders(i18n.MESSAGES.en[key]),
+        `${code}/${key} does not carry the same placeholders as English`
+      );
+    }
+  }
+});
+
+test('i18n: interpolation fills named placeholders and leaves unknown ones alone', () => {
+  const t = i18n.translator('fr');
+  assert.equal(
+    t('home.supporters_cta', { club: 'Atlas United' }),
+    'Suivre Atlas United'
+  );
+  assert.match(t('home.supporters_body', { count: 12 }), /\{club\}/, 'a missing value stays visible rather than printing undefined');
+});
+
+test('i18n: a missing key falls back to English, then to the key', () => {
+  const t = i18n.translator('sw');
+  assert.equal(t('nav.home'), 'Mwanzo');
+  assert.equal(t('totally.unknown.key'), 'totally.unknown.key');
+});
+
+test('i18n: direction is a property of the locale, and Arabic is right-to-left', () => {
+  assert.equal(i18n.directionOf('ar'), 'rtl');
+  for (const code of ['en', 'fr', 'pt', 'sw']) assert.equal(i18n.directionOf(code), 'ltr');
+  assert.equal(i18n.translator('ar').dir, 'rtl');
+});
+
+test('i18n: locale resolution prefers an explicit choice, then the club, then the browser', () => {
+  assert.equal(i18n.resolveLocale({ chosen: 'fr', tenantLocale: 'ar', accepted: ['pt-PT'] }), 'fr');
+  assert.equal(i18n.resolveLocale({ tenantLocale: 'ar', accepted: ['pt-PT'] }), 'ar');
+  assert.equal(i18n.resolveLocale({ accepted: ['pt-PT', 'en'] }), 'pt');
+  assert.equal(i18n.resolveLocale({ accepted: ['de-DE'] }), 'en', 'an unserved language falls back to English');
+  assert.equal(i18n.resolveLocale({ chosen: 'klingon', tenantLocale: 'sw' }), 'sw', 'an invalid choice is ignored');
+  assert.equal(i18n.resolveLocale({}), 'en');
+});
+
+test('i18n: the seeded clubs carry the locale of their market', () => {
+  const { store } = fresh();
+  const byslug = Object.fromEntries(store.tenants().map((t) => [t.slug, t.locale]));
+  assert.equal(byslug['sable-rovers'], 'sw', 'the Kenyan club defaults to Swahili');
+  assert.equal(byslug['atlas-united'], 'ar', 'the Moroccan club defaults to Arabic, which is right-to-left');
+  for (const tenant of store.tenants()) {
+    assert.ok(i18n.isLocale(tenant.locale), `${tenant.slug} has an unserved locale: ${tenant.locale}`);
+  }
+});
+
+test('i18n: consent purposes and channels are translated, since they are the consent record', () => {
+  for (const code of i18n.LOCALE_CODES) {
+    const t = i18n.translator(code);
+    for (const purpose of Object.keys(audience.CONSENT_PURPOSES)) {
+      assert.notEqual(t(`consent.${purpose}.label`), `consent.${purpose}.label`, `${code} has no label for ${purpose}`);
+      assert.notEqual(t(`consent.${purpose}.description`), `consent.${purpose}.description`, `${code} has no description for ${purpose}`);
+    }
+    for (const channel of Object.keys(audience.CHANNELS)) {
+      assert.notEqual(t(`channel.${channel}`), `channel.${channel}`, `${code} has no name for the ${channel} channel`);
+    }
+  }
+});
+
+test('i18n: dates and numbers format in the locale, not the developer’s', () => {
+  const when = '2026-08-21T15:00:00Z';
+  const enDate = new Intl.DateTimeFormat(i18n.intlTagFor('en'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(when));
+  const arDate = new Intl.DateTimeFormat(i18n.intlTagFor('ar'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(when));
+  assert.notEqual(enDate, arDate, 'an Arabic page must not print an English month name');
+
+  const frMoney = new Intl.NumberFormat(i18n.intlTagFor('fr'), { style: 'currency', currency: 'EUR' }).format(1234.5);
+  const enMoney = new Intl.NumberFormat(i18n.intlTagFor('en'), { style: 'currency', currency: 'EUR' }).format(1234.5);
+  assert.notEqual(frMoney, enMoney, 'French groups and places its currency symbol differently');
 });

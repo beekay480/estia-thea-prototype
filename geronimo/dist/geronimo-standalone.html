@@ -15,6 +15,14 @@
    is no per-club stylesheet, which is what keeps the site factory code-free.
    ========================================================================== */
 
+/*
+ * Direction.
+ *
+ * Arabic is right-to-left and a Moroccan club is in the pilot, so the layout is
+ * written with logical properties — inline-start/end rather than left/right — and
+ * mirrors from the `dir` attribute alone. The few genuinely physical values (the
+ * device's safe-area insets, the score separator) stay physical on purpose.
+ */
 :root {
   --club-primary: #0b6e4f;
   --club-secondary: #0b1220;
@@ -75,10 +83,10 @@ a { color: inherit; }
 }
 
 .skip-link {
-  position: absolute; left: -9999px; top: 0; z-index: 100;
+  position: absolute; inset-inline-start: -9999px; top: 0; z-index: 100;
   background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 0 0 8px 0;
 }
-.skip-link:focus { left: 0; }
+.skip-link:focus { inset-inline-start: 0; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -133,7 +141,7 @@ a { color: inherit; }
 .crest--lg { width: 64px; height: 64px; flex-basis: 64px; font-size: 22px; border-radius: 14px; }
 .club-header__name { font-size: 19px; font-weight: 700; margin: 0; line-height: 1.2; }
 .club-header__meta { font-size: 12px; opacity: .82; margin: 2px 0 0; }
-.club-header__actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.club-header__actions { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
 
 .club-nav { background: var(--club-secondary); }
 .club-nav__inner {
@@ -232,6 +240,39 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px calc(64px + env
 .hero__body h1 { margin: 8px 0 6px; font-size: clamp(20px, 5vw, 30px); line-height: 1.2; }
 .hero__body p { margin: 0; opacity: .9; font-size: 14px; max-width: 60ch; }
 
+/*
+ * Latin text inside a right-to-left page.
+ *
+ * Club, player, opponent and sponsor names stay in their own script whatever the
+ * interface language, and the bidi algorithm otherwise clips them from the wrong
+ * end and drags their punctuation to the wrong side. `plaintext` lets each run
+ * take direction from its own first strong character, which is exactly right for
+ * a mixed-script football site.
+ */
+.fixture__name,
+.scoreboard__team,
+.timeline__who,
+.lineup,
+.club-header__name, .club-header__meta {
+  unicode-bidi: plaintext;
+}
+
+/*
+ * Blocks of club-authored prose take one direction for the whole block, from
+ * `dir="auto"` in the markup. Resolving each line independently would leave a
+ * headline flush left above its own standfirst flush right.
+ */
+.hero__body[dir], .article-card__body[dir], .prose[dir], .ad__text[dir] {
+  text-align: start;
+}
+
+/* Arrow glyphs in link text point the way the text runs. */
+[dir="rtl"] .arrow-forward { display: inline-block; transform: scaleX(-1); }
+
+/* A scoreboard reads home–away in both directions; keep the teams in DOM order. */
+[dir="rtl"] .scoreboard__teams,
+[dir="rtl"] .fixture { direction: rtl; }
+
 /* -------------------------------------------------------------- article card */
 
 .article-card {
@@ -258,7 +299,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px calc(64px + env
 .prose h2 { font-size: 19px; margin: 28px 0 8px; }
 .prose p { margin: 0 0 14px; }
 .prose blockquote {
-  margin: 18px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--club-accent);
+  margin: 18px 0; padding-block: 4px; padding-inline-start: 16px; border-inline-start: 3px solid var(--club-accent);
   color: var(--ink-2); font-size: 17px;
 }
 .prose a { color: var(--club-primary); }
@@ -272,7 +313,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px calc(64px + env
 }
 .fixture:hover { border-color: var(--line-2); }
 .fixture__side { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.fixture__side--away { justify-content: flex-end; text-align: right; }
+.fixture__side--away { justify-content: flex-end; text-align: end; }
 .fixture__name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fixture__score {
   font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums;
@@ -364,7 +405,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px calc(64px + env
   background: rgba(255,255,255,.2); white-space: nowrap;
 }
 .ad__label {
-  position: absolute; top: 6px; right: 8px; font-size: 9px; letter-spacing: .1em;
+  position: absolute; top: 6px; inset-inline-end: 8px; font-size: 9px; letter-spacing: .1em;
   text-transform: uppercase; opacity: .7;
 }
 .ad--hero .ad__inner { padding: 22px 20px; }
@@ -420,7 +461,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
 .notice--ok { background: var(--ok-bg); border-color: #bbf7d0; color: #14532d; }
 .notice--warn { background: var(--warn-bg); border-color: #fde68a; color: #78350f; }
 .notice--bad { background: var(--bad-bg); border-color: #fecaca; color: #7f1d1d; }
-.notice ul { margin: 6px 0 0; padding-left: 18px; }
+.notice ul { margin: 6px 0 0; padding-inline-start: 18px; }
 
 /* -------------------------------------------------------------------- admin */
 
@@ -508,13 +549,13 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
 
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th, td { text-align: start; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th {
   font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3);
   font-weight: 700; background: var(--surface-2); white-space: nowrap; position: sticky; top: 0;
 }
 tbody tr:hover { background: var(--surface-2); }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.num, th.num { text-align: end; font-variant-numeric: tabular-nums; }
 .table--compact th, .table--compact td { padding: 6px 10px; font-size: 13px; }
 
 .mono { font-family: var(--mono); font-size: 12px; }
@@ -574,13 +615,13 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .statusbar[hidden] { display: none; }
 .statusbar--offline { background: var(--warn-bg); color: #78350f; border-top: 1px solid #fde68a; }
 .statusbar--update { background: var(--ink); color: #fff; }
-.statusbar--update button { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.32); margin-left: auto; }
+.statusbar--update button { background: rgba(255,255,255,.18); color: #fff; border-color: rgba(255,255,255,.32); margin-inline-start: auto; }
 .statusbar--update button:hover { background: rgba(255,255,255,.3); filter: none; }
 
 /* -------------------------------------------------------------------- toast */
 
 #toastHost {
-  position: fixed; right: 12px; bottom: 12px; z-index: 200;
+  position: fixed; inset-inline-end: 12px; bottom: 12px; z-index: 200;
   display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 24px));
 }
 .toast {
@@ -2022,6 +2063,7 @@ var CLUBS = [
     territory: "KE",
     currency: "KES",
     timezone: "Africa/Nairobi",
+    locale: "sw",
     plan: "sponsor_underwritten",
     template: "standard",
     crest: "SR",
@@ -2042,6 +2084,7 @@ var CLUBS = [
     territory: "MA",
     currency: "MAD",
     timezone: "Africa/Casablanca",
+    locale: "ar",
     plan: "pilot_club",
     template: "standard",
     crest: "AU",
@@ -4902,16 +4945,24 @@ function setHtml(target, fragment) {
   target.innerHTML = fragment && fragment[RAW] ? fragment.value : String(fragment ?? "");
   return target;
 }
+var formattingLocale = "en-GB";
+function setFormattingLocale(intlTag) {
+  formattingLocale = intlTag || "en-GB";
+}
 function formatMoney2(minor, currency = "USD") {
   const value = (minor ?? 0) / 100;
   try {
-    return new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
+    return new Intl.NumberFormat(formattingLocale, { style: "currency", currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
   } catch {
     return `${currency} ${value.toFixed(2)}`;
   }
 }
 function formatNumber(value) {
-  return new Intl.NumberFormat("en-GB").format(value ?? 0);
+  try {
+    return new Intl.NumberFormat(formattingLocale).format(value ?? 0);
+  } catch {
+    return String(value ?? 0);
+  }
 }
 function formatDate(iso, { withTime = false, timezone = void 0 } = {}) {
   if (!iso) return "\u2014";
@@ -4919,7 +4970,11 @@ function formatDate(iso, { withTime = false, timezone = void 0 } = {}) {
   if (Number.isNaN(date.getTime())) return "\u2014";
   const options = { day: "numeric", month: "short", year: "numeric", timeZone: timezone };
   if (withTime) Object.assign(options, { hour: "2-digit", minute: "2-digit" });
-  return new Intl.DateTimeFormat("en-GB", options).format(date);
+  try {
+    return new Intl.DateTimeFormat(formattingLocale, options).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
 }
 function relativeTime(iso, nowMs) {
   if (!iso) return "\u2014";
@@ -4932,12 +4987,16 @@ function relativeTime(iso, nowMs) {
     ["hour", 36e5],
     ["minute", 6e4]
   ];
-  for (const [unit, ms] of units) {
-    if (abs >= ms) {
-      return new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" }).format(Math.round(diff / ms), unit);
+  try {
+    for (const [unit, ms] of units) {
+      if (abs >= ms) {
+        return new Intl.RelativeTimeFormat(formattingLocale, { numeric: "auto" }).format(Math.round(diff / ms), unit);
+      }
     }
+    return new Intl.RelativeTimeFormat(formattingLocale, { numeric: "auto" }).format(0, "second");
+  } catch {
+    return "\u2014";
   }
-  return "just now";
 }
 function gradientFor(seed, primary = "#0b6e4f", secondary = "#0b1220") {
   let hash = 0;
@@ -5139,7 +5198,8 @@ function mediaBlock(asset, { className = "", seed = "", theme } = {}) {
   return html`<div class="${className}" role="img" aria-label="${label}"
     style="background:${raw(escapeHtml(background))};background-position:${Math.round((asset?.focalPoint?.x ?? 0.5) * 100)}% ${Math.round((asset?.focalPoint?.y ?? 0.4) * 100)}%"></div>`;
 }
-function sponsorSlot(scope, placementKey, sessionState, { variant = "" } = {}) {
+function sponsorSlot(scope, placementKey, sessionState, { variant = "", t = null } = {}) {
+  const label = t ? t("common.sponsored") : "Sponsored";
   const selection = selectCreative(scope, placementKey, sessionState);
   if (selection.unfilled) {
     recordUnfilled(scope, selection.placement?.id ?? "unknown", selection.unfilled);
@@ -5155,9 +5215,9 @@ function sponsorSlot(scope, placementKey, sessionState, { variant = "" } = {}) {
        data-action="sponsor-click" data-campaign="${campaign.id}" data-creative="${creative.id}" data-placement="${placement.id}"
        aria-label="${creative.alt}"
        style="background:${creative.background};color:${creative.foreground}">
-      <span class="ad__label">Sponsored</span>
+      <span class="ad__label">${label}</span>
       <span class="ad__inner">
-        <span class="ad__text">
+        <span class="ad__text" dir="auto">
           <span class="ad__headline">${creative.headline}</span>
           <span class="ad__body">${creative.body}</span>
         </span>
@@ -5216,7 +5276,8 @@ function observeSponsorUnits(root, measurements) {
     observer.disconnect();
   };
 }
-function fixtureRow(scope, fixture, { href = null } = {}) {
+function fixtureRow(scope, fixture, { href = null, t = null } = {}) {
+  const label = t ?? ((key) => DEFAULT_FIXTURE_LABELS[key] ?? key);
   const line = scoreline(scope, fixture);
   const played = ["locked", "full_time"].includes(fixture.state);
   const live = ["live", "half_time"].includes(fixture.state);
@@ -5233,12 +5294,12 @@ function fixtureRow(scope, fixture, { href = null } = {}) {
         ${crest(fixture.homeAway === "away" ? scope.tenant.crest : line.opponent?.crest ?? "OPP", "crest--sm")}
       </span>
       <span class="fixture__meta">
-        ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>Live</span>` : ""}
+        ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>${label("common.live")}</span>` : ""}
         ${fixture.state === "locked" ? pill(
-    clubResultFor(fixture) === "W" ? "Win" : clubResultFor(fixture) === "L" ? "Loss" : "Draw",
+    label(clubResultFor(fixture) === "W" ? "common.win" : clubResultFor(fixture) === "L" ? "common.loss" : "common.draw"),
     clubResultFor(fixture) === "W" ? "ok" : clubResultFor(fixture) === "L" ? "bad" : ""
   ) : ""}
-        ${fixture.state === "squads_confirmed" ? pill("Squads confirmed", "info") : ""}
+        ${fixture.state === "squads_confirmed" ? pill(label("match.state_squads"), "info") : ""}
         <span>${formatDate(fixture.kickOff, { withTime: true, timezone: scope.tenant.timezone })}</span>
         ${competition ? html`<span>${competition}</span>` : ""}
         ${venue && fixture.homeAway === "home" ? html`<span>${venue}</span>` : ""}
@@ -5246,6 +5307,13 @@ function fixtureRow(scope, fixture, { href = null } = {}) {
     </a>`;
   return tag;
 }
+var DEFAULT_FIXTURE_LABELS = {
+  "common.live": "Live",
+  "common.win": "Win",
+  "common.loss": "Loss",
+  "common.draw": "Draw",
+  "match.state_squads": "Squads confirmed"
+};
 function timeOf(fixture, scope) {
   try {
     return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: scope.tenant.timezone }).format(new Date(fixture.kickOff));
@@ -5258,7 +5326,7 @@ function articleCard(scope, item, hrefBase) {
   return html`
     <a class="article-card" href="${hrefBase}/${item.slug}">
       ${mediaBlock(asset, { className: "article-card__media", seed: item.id, theme: scope.tenant.theme })}
-      <span class="article-card__body">
+      <span class="article-card__body" dir="auto">
         <p class="eyebrow">${(item.tags ?? [])[0] ?? "Club news"}</p>
         <h3>${item.title}</h3>
         <p>${item.standfirst}</p>
@@ -5313,8 +5381,1127 @@ var visitState = {
   }
 };
 
+// geronimo/core/i18n.js
+var LOCALES = {
+  en: { label: "English", native: "English", dir: "ltr", intl: "en-GB" },
+  fr: { label: "French", native: "Fran\xE7ais", dir: "ltr", intl: "fr-FR" },
+  pt: { label: "Portuguese", native: "Portugu\xEAs", dir: "ltr", intl: "pt-PT" },
+  sw: { label: "Swahili", native: "Kiswahili", dir: "ltr", intl: "sw-KE" },
+  ar: { label: "Arabic", native: "\u0627\u0644\u0639\u0631\u0628\u064A\u0629", dir: "rtl", intl: "ar-MA" }
+};
+var DEFAULT_LOCALE = "en";
+var LOCALE_CODES = Object.keys(LOCALES);
+function isLocale(code) {
+  return Object.hasOwn(LOCALES, code);
+}
+function directionOf(locale) {
+  return LOCALES[locale]?.dir ?? "ltr";
+}
+function intlTagFor(locale) {
+  return LOCALES[locale]?.intl ?? "en-GB";
+}
+function resolveLocale({ chosen = null, tenantLocale = null, accepted = [] } = {}) {
+  if (isLocale(chosen)) return chosen;
+  if (isLocale(tenantLocale)) return tenantLocale;
+  for (const tag of accepted) {
+    const base = String(tag).toLowerCase().split("-")[0];
+    if (isLocale(base)) return base;
+  }
+  return DEFAULT_LOCALE;
+}
+function translator(locale) {
+  const primary = MESSAGES[locale] ?? MESSAGES[DEFAULT_LOCALE];
+  const fallback = MESSAGES[DEFAULT_LOCALE];
+  const t = (key, params = {}) => {
+    const template = primary[key] ?? fallback[key] ?? key;
+    return String(template).replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(params, name) ? String(params[name]) : match);
+  };
+  t.locale = locale;
+  t.dir = directionOf(locale);
+  t.intl = intlTagFor(locale);
+  return t;
+}
+var MESSAGES = {
+  en: {
+    "nav.home": "Home",
+    "nav.news": "News",
+    "nav.fixtures": "Fixtures",
+    "nav.squad": "Squad",
+    "nav.shop": "Shop",
+    "nav.video": "Video",
+    "nav.academy": "Academy",
+    "nav.about": "About the club",
+    "nav.contact": "Contact",
+    "common.follow_club": "Follow the club",
+    "common.my_account": "My account",
+    "common.sign_out": "Sign out",
+    "common.live": "Live",
+    "common.sponsored": "Sponsored",
+    "common.win": "Win",
+    "common.loss": "Loss",
+    "common.draw": "Draw",
+    "common.form": "Form",
+    "common.language": "Language",
+    "common.not_found": "Not found",
+    "common.back_home": "Back to the club home page",
+    "common.min_read": "{minutes} min read",
+    "common.club_news": "Club news",
+    "home.latest_news": "Latest news",
+    "home.all_news": "All news",
+    "home.next_fixtures": "Next fixtures",
+    "home.full_fixtures": "Full fixture list",
+    "home.recent_results": "Recent results",
+    "home.no_articles": "No published articles yet.",
+    "home.no_fixtures": "No fixtures scheduled.",
+    "home.no_results": "No results yet this season.",
+    "home.live_now": "Live now",
+    "home.open_match_centre": "Open match centre",
+    "home.supporters_title": "Join the supporters list",
+    "home.supporters_body": "{count} supporters follow {club} for match alerts and club news. You choose what you receive, and you can withdraw at any time.",
+    "home.supporters_cta": "Follow {club}",
+    "news.heading": "Club news",
+    "news.published_count": "{count} published",
+    "news.more_from_club": "More from the club",
+    "fixtures.heading": "Fixtures & results",
+    "fixtures.upcoming": "Upcoming",
+    "fixtures.results": "Results",
+    "fixtures.none_upcoming": "No fixtures scheduled.",
+    "fixtures.none_played": "No results yet.",
+    "squad.heading": "First team squad",
+    "squad.season": "{club} \xB7 {season} season",
+    "squad.goalkeepers": "Goalkeepers",
+    "squad.defenders": "Defenders",
+    "squad.midfielders": "Midfielders",
+    "squad.forwards": "Forwards",
+    "squad.staff": "Coaching staff",
+    "squad.appearances": "{count} apps",
+    "squad.goals": "{count} goals",
+    "match.events": "Match events",
+    "match.no_events": "No events recorded yet.",
+    "match.lineup": "Line-up",
+    "match.starting_eleven": "Starting eleven",
+    "match.substitutes": "Substitutes",
+    "match.lineups_pending": "Line-ups are published when the operator confirms the squads.",
+    "match.live_updates_on": "Live updates are on.",
+    "match.waiting": "Waiting for the next event from the match operator\u2026",
+    "match.delivered_in": "Last update delivered in {ms} ms \u2014 inside the {target}s target.",
+    "match.over_target": "Last update took {ms} ms, over the {target}s target.",
+    "match.result_locked": "Final result locked",
+    "match.result_locked_body": "Confirmed {when}. This result is the source for club statistics and sponsor reporting.",
+    "match.corrected": "This result was corrected after locking",
+    "match.state_scheduled": "Scheduled",
+    "match.state_squads": "Squads confirmed",
+    "match.state_full_time": "Full time",
+    "match.state_final": "Final",
+    "match.state_postponed": "Postponed",
+    "match.state_abandoned": "Abandoned",
+    "match.state_half_time": "Half time",
+    "shop.heading": "Club shop",
+    "shop.basket": "Basket",
+    "shop.in_stock": "{count} in stock",
+    "shop.sold_out": "Sold out",
+    "shop.view_options": "View options",
+    "shop.none": "No products on sale yet.",
+    "shop.fulfilment_note": "Orders are fulfilled by {club} or its named fulfilment partner. Payment is taken on the provider\u2019s hosted page \u2014 Geronimo never receives or stores card details.",
+    "shop.size": "Size",
+    "shop.quantity": "Quantity",
+    "shop.add_to_basket": "Add to basket",
+    "shop.your_basket": "Your basket",
+    "shop.empty_basket": "Your basket is empty.",
+    "shop.browse": "Browse the shop",
+    "shop.col_item": "Item",
+    "shop.col_qty": "Qty",
+    "shop.col_price": "Price",
+    "shop.remove": "Remove",
+    "shop.total": "Total",
+    "shop.fee_note": "Includes a Geronimo platform fee of {fee} (2.5%), disclosed to the club on every order.",
+    "shop.delivery_heading": "Delivery and contact",
+    "shop.email": "Email",
+    "shop.email_hint": "Used for order confirmation and delivery updates only.",
+    "shop.name": "Name",
+    "shop.address": "Delivery address",
+    "shop.hosted_title": "Payment happens on the provider\u2019s hosted page.",
+    "shop.hosted_body": "Geronimo never sees or stores your card details. You will be returned here with your order reference.",
+    "shop.continue_payment": "Continue to payment \xB7 {total}",
+    "shop.back_to_shop": "Back to the shop",
+    "shop.order_ref": "Order {id}",
+    "shop.authorised_title": "Payment authorised",
+    "shop.authorised_body": "Your order is with {fulfiller}. Confirmation sent to {email}.",
+    "shop.declined_title": "Payment declined",
+    "shop.declined_body": "No money was taken and the stock has been released.",
+    "shop.fulfiller_partner": "the fulfilment partner",
+    "shop.back_to_shop_link": "\u2190 Back to shop",
+    "shop.fulfilled_by": "Fulfilled by {who}.",
+    "follow.heading": "Follow {club}",
+    "follow.intro": "Join {count} supporters. No password \u2014 we send a six-digit code to your email.",
+    "follow.email_label": "Email address",
+    "follow.send_code": "Send my code",
+    "follow.code_heading": "Enter your code",
+    "follow.code_sent_to": "Code sent to {email}",
+    "follow.demo_code": "In this demo the code is shown here instead of being emailed: {code}",
+    "follow.code_label": "Six-digit code",
+    "follow.dob_label": "Date of birth",
+    "follow.dob_optional": "(optional)",
+    "follow.dob_hint": "Used only to apply the minors rule: supporters under 16 are never targeted with sponsor or personalised messages, whatever else is switched on.",
+    "follow.verify": "Verify and follow",
+    "follow.different_email": "Use a different email",
+    "follow.controller_note": "{club} is the controller of your data; Geronimo processes it for the club under contract. You choose every optional message on the next screen, and you can withdraw or delete at any time.",
+    "follow.already": "You already follow this club.",
+    "follow.already_body": "Manage what you receive from your account page.",
+    "follow.go_to_account": "Go to my account",
+    "account.heading": "Your {club} account",
+    "account.verified": "verified {when}",
+    "account.under_16": "under 16",
+    "account.not_signed_in": "You are not signed in.",
+    "account.not_signed_in_body": "Follow the club to manage your preferences.",
+    "account.deleted": "Your data has been deleted.",
+    "account.deleted_body": "Nothing is held for you at this club any more.",
+    "account.following_heading": "Following",
+    "account.following_yes": "You follow {club}.",
+    "account.following_no": "You no longer follow {club}.",
+    "account.follow_again": "Follow again",
+    "account.unfollow": "Unfollow",
+    "account.suppressed_title": "Messages to you are stopped.",
+    "account.suppressed_body": "You will not receive anything from this club, regardless of the settings below.",
+    "account.consent_heading": "What you receive",
+    "account.save_consent": "Save consent",
+    "account.required": "(required)",
+    "account.lawful_basis": "lawful basis: {basis}",
+    "account.minor_title": "Some options are unavailable.",
+    "account.minor_body": "Because this account is registered to someone under 16, sponsor and personalised messages are blocked regardless of these settings.",
+    "account.channels_heading": "How we reach you",
+    "account.save_channels": "Save channels",
+    "account.channel_gated": "Not available yet \u2014 this channel ships in Release {release}.",
+    "account.data_heading": "Your data",
+    "account.data_body": "You can take a copy of everything {club} holds about you, or ask for it to be deleted. A deletion request is actioned by the club and confirmed here.",
+    "account.download": "Download my data",
+    "account.request_deletion": "Request deletion",
+    "account.confirm_deletion": "Delete everything {club} holds about you? This cannot be undone.",
+    "account.request_received": "Received {when} \xB7 {state}",
+    "account.orders_heading": "Your orders",
+    "account.messages_heading": "Messages we sent or withheld",
+    "account.messages_note": "Withheld messages are logged too, so the club can show that your choices were honoured.",
+    "account.sent": "sent",
+    "account.withheld": "withheld ({reason})",
+    "consent.service.label": "Service messages",
+    "consent.service.description": "Account, order and data-request messages.",
+    "consent.match_alerts.label": "Match alerts",
+    "consent.match_alerts.description": "Kick-off, goals and final results for clubs you follow.",
+    "consent.club_news.label": "Club news",
+    "consent.club_news.description": "Weekly club news and announcements.",
+    "consent.commercial.label": "Sponsor and partner offers",
+    "consent.commercial.description": "Offers from the club\u2019s sponsors and commercial partners.",
+    "consent.profiling.label": "Personalised targeting",
+    "consent.profiling.description": "Using your activity to choose which sponsor messages you see.",
+    "channel.email": "Email",
+    "channel.push": "Web push",
+    "channel.sms": "SMS",
+    "channel.whatsapp": "WhatsApp",
+    "video.heading": "Video",
+    "video.rights_title": "Rights are checked before a player is built.",
+    "video.rights_body": "Viewing as territory {territory}, age {age}{entitlement}. Geronimo embeds approved providers only \u2014 there is no owned ingest, CDN or DRM in this release.",
+    "video.with_entitlement": ", entitlement {name}",
+    "video.no_entitlement": ", no entitlement",
+    "video.territory": "Territory",
+    "video.age": "Age",
+    "video.entitlement": "Entitlement",
+    "video.none": "None",
+    "video.recheck": "Re-check rights",
+    "video.player_here": "{provider} player would load here",
+    "video.evidence": "Rights evidence",
+    "video.holder": "Holder",
+    "video.territories": "Territories",
+    "video.window": "Window",
+    "video.no_evidence_on_file": "none on file",
+    "video.state_playable": "playable",
+    "video.state_restricted": "restricted",
+    "video.state_unavailable": "unavailable",
+    "video.reason_no_rights": "No rights evidence on file",
+    "video.reason_no_rights_body": "Geronimo will not display a stream without a rights record.",
+    "video.reason_territory": "Not available in your territory",
+    "video.reason_territory_body": "Rights do not cover {territory}.",
+    "video.reason_blackout": "Blacked out in your territory",
+    "video.reason_age": "Age restricted",
+    "video.reason_age_body": "Minimum age {age}.",
+    "video.reason_entitlement": "Entitlement required",
+    "video.reason_entitlement_body": "Requires the \u201C{name}\u201D entitlement.",
+    "video.reason_window_closed": "This video is no longer available",
+    "video.reason_not_yet": "Not yet available",
+    "video.reason_not_yet_body": "Available from {when}.",
+    "video.reason_provider": "Provider not approved",
+    "video.unavailable": "Unavailable",
+    "footer.your_data": "Your data and preferences",
+    "footer.contact": "Contact",
+    "footer.operated_by": "Official site operated by {club} on Geronimo.africa. Supporter data is controlled by the club; Geronimo processes it under contract.",
+    "footer.published_on": "Site published {when}.",
+    "preview.title": "Preview \u2014 this club site is not published.",
+    "preview.body": "Supporters cannot reach this address yet. Publish it from Site settings in the admin console, once the launch checklist clears."
+  },
+  fr: {
+    "nav.home": "Accueil",
+    "nav.news": "Actualit\xE9s",
+    "nav.fixtures": "Calendrier",
+    "nav.squad": "Effectif",
+    "nav.shop": "Boutique",
+    "nav.video": "Vid\xE9os",
+    "nav.academy": "Acad\xE9mie",
+    "nav.about": "Le club",
+    "nav.contact": "Contact",
+    "common.follow_club": "Suivre le club",
+    "common.my_account": "Mon compte",
+    "common.sign_out": "Se d\xE9connecter",
+    "common.live": "En direct",
+    "common.sponsored": "Sponsoris\xE9",
+    "common.win": "Victoire",
+    "common.loss": "D\xE9faite",
+    "common.draw": "Nul",
+    "common.form": "Forme",
+    "common.language": "Langue",
+    "common.not_found": "Introuvable",
+    "common.back_home": "Retour \xE0 l\u2019accueil du club",
+    "common.min_read": "{minutes} min de lecture",
+    "common.club_news": "Actualit\xE9s du club",
+    "home.latest_news": "Derni\xE8res actualit\xE9s",
+    "home.all_news": "Toutes les actualit\xE9s",
+    "home.next_fixtures": "Prochains matchs",
+    "home.full_fixtures": "Calendrier complet",
+    "home.recent_results": "Derniers r\xE9sultats",
+    "home.no_articles": "Aucun article publi\xE9 pour le moment.",
+    "home.no_fixtures": "Aucun match programm\xE9.",
+    "home.no_results": "Aucun r\xE9sultat cette saison.",
+    "home.live_now": "En direct maintenant",
+    "home.open_match_centre": "Ouvrir le centre du match",
+    "home.supporters_title": "Rejoindre la liste des supporters",
+    "home.supporters_body": "{count} supporters suivent {club} pour les alertes de match et les actualit\xE9s du club. Vous choisissez ce que vous recevez et pouvez vous d\xE9sinscrire \xE0 tout moment.",
+    "home.supporters_cta": "Suivre {club}",
+    "news.heading": "Actualit\xE9s du club",
+    "news.published_count": "{count} publi\xE9s",
+    "news.more_from_club": "Plus du club",
+    "fixtures.heading": "Calendrier et r\xE9sultats",
+    "fixtures.upcoming": "\xC0 venir",
+    "fixtures.results": "R\xE9sultats",
+    "fixtures.none_upcoming": "Aucun match programm\xE9.",
+    "fixtures.none_played": "Aucun r\xE9sultat pour le moment.",
+    "squad.heading": "Effectif de l\u2019\xE9quipe premi\xE8re",
+    "squad.season": "{club} \xB7 saison {season}",
+    "squad.goalkeepers": "Gardiens",
+    "squad.defenders": "D\xE9fenseurs",
+    "squad.midfielders": "Milieux",
+    "squad.forwards": "Attaquants",
+    "squad.staff": "Encadrement technique",
+    "squad.appearances": "{count} matchs",
+    "squad.goals": "{count} buts",
+    "match.events": "Faits du match",
+    "match.no_events": "Aucun fait de match enregistr\xE9.",
+    "match.lineup": "Composition",
+    "match.starting_eleven": "Onze de d\xE9part",
+    "match.substitutes": "Rempla\xE7ants",
+    "match.lineups_pending": "Les compositions sont publi\xE9es d\xE8s que l\u2019op\xE9rateur confirme les effectifs.",
+    "match.live_updates_on": "Les mises \xE0 jour en direct sont actives.",
+    "match.waiting": "En attente du prochain fait de match\u2026",
+    "match.delivered_in": "Derni\xE8re mise \xE0 jour livr\xE9e en {ms} ms \u2014 dans l\u2019objectif de {target} s.",
+    "match.over_target": "Derni\xE8re mise \xE0 jour en {ms} ms, au-del\xE0 de l\u2019objectif de {target} s.",
+    "match.result_locked": "R\xE9sultat final verrouill\xE9",
+    "match.result_locked_body": "Confirm\xE9 le {when}. Ce r\xE9sultat sert de source aux statistiques du club et aux rapports sponsors.",
+    "match.corrected": "Ce r\xE9sultat a \xE9t\xE9 corrig\xE9 apr\xE8s verrouillage",
+    "match.state_scheduled": "Programm\xE9",
+    "match.state_squads": "Effectifs confirm\xE9s",
+    "match.state_full_time": "Temps r\xE9glementaire",
+    "match.state_final": "Final",
+    "match.state_postponed": "Report\xE9",
+    "match.state_abandoned": "Abandonn\xE9",
+    "match.state_half_time": "Mi-temps",
+    "shop.heading": "Boutique du club",
+    "shop.basket": "Panier",
+    "shop.in_stock": "{count} en stock",
+    "shop.sold_out": "\xC9puis\xE9",
+    "shop.view_options": "Voir les options",
+    "shop.none": "Aucun produit en vente pour le moment.",
+    "shop.fulfilment_note": "Les commandes sont pr\xE9par\xE9es par {club} ou son partenaire logistique d\xE9sign\xE9. Le paiement est effectu\xE9 sur la page h\xE9berg\xE9e du prestataire \u2014 Geronimo ne re\xE7oit ni ne conserve aucune donn\xE9e de carte.",
+    "shop.size": "Taille",
+    "shop.quantity": "Quantit\xE9",
+    "shop.add_to_basket": "Ajouter au panier",
+    "shop.your_basket": "Votre panier",
+    "shop.empty_basket": "Votre panier est vide.",
+    "shop.browse": "Parcourir la boutique",
+    "shop.col_item": "Article",
+    "shop.col_qty": "Qt\xE9",
+    "shop.col_price": "Prix",
+    "shop.remove": "Retirer",
+    "shop.total": "Total",
+    "shop.fee_note": "Inclut des frais de plateforme Geronimo de {fee} (2,5 %), communiqu\xE9s au club pour chaque commande.",
+    "shop.delivery_heading": "Livraison et contact",
+    "shop.email": "E-mail",
+    "shop.email_hint": "Utilis\xE9 uniquement pour la confirmation et le suivi de commande.",
+    "shop.name": "Nom",
+    "shop.address": "Adresse de livraison",
+    "shop.hosted_title": "Le paiement s\u2019effectue sur la page h\xE9berg\xE9e du prestataire.",
+    "shop.hosted_body": "Geronimo ne voit ni ne conserve vos donn\xE9es de carte. Vous reviendrez ici avec votre r\xE9f\xE9rence de commande.",
+    "shop.continue_payment": "Passer au paiement \xB7 {total}",
+    "shop.back_to_shop": "Retour \xE0 la boutique",
+    "shop.order_ref": "Commande {id}",
+    "shop.authorised_title": "Paiement autoris\xE9",
+    "shop.authorised_body": "Votre commande est chez {fulfiller}. Confirmation envoy\xE9e \xE0 {email}.",
+    "shop.declined_title": "Paiement refus\xE9",
+    "shop.declined_body": "Aucun montant n\u2019a \xE9t\xE9 pr\xE9lev\xE9 et le stock a \xE9t\xE9 lib\xE9r\xE9.",
+    "shop.fulfiller_partner": "le partenaire logistique",
+    "shop.back_to_shop_link": "\u2190 Retour \xE0 la boutique",
+    "shop.fulfilled_by": "Pr\xE9par\xE9 par {who}.",
+    "follow.heading": "Suivre {club}",
+    "follow.intro": "Rejoignez {count} supporters. Pas de mot de passe \u2014 nous envoyons un code \xE0 six chiffres par e-mail.",
+    "follow.email_label": "Adresse e-mail",
+    "follow.send_code": "Envoyer mon code",
+    "follow.code_heading": "Saisissez votre code",
+    "follow.code_sent_to": "Code envoy\xE9 \xE0 {email}",
+    "follow.demo_code": "Dans cette d\xE9monstration, le code s\u2019affiche ici au lieu d\u2019\xEAtre envoy\xE9 : {code}",
+    "follow.code_label": "Code \xE0 six chiffres",
+    "follow.dob_label": "Date de naissance",
+    "follow.dob_optional": "(facultatif)",
+    "follow.dob_hint": "Utilis\xE9e uniquement pour appliquer la r\xE8gle sur les mineurs : les supporters de moins de 16 ans ne re\xE7oivent jamais de messages sponsors ou personnalis\xE9s, quels que soient les autres r\xE9glages.",
+    "follow.verify": "V\xE9rifier et suivre",
+    "follow.different_email": "Utiliser une autre adresse",
+    "follow.controller_note": "{club} est responsable de vos donn\xE9es ; Geronimo les traite pour le club sous contrat. Vous choisissez chaque message facultatif \xE0 l\u2019\xE9cran suivant et pouvez vous d\xE9sinscrire ou tout supprimer \xE0 tout moment.",
+    "follow.already": "Vous suivez d\xE9j\xE0 ce club.",
+    "follow.already_body": "G\xE9rez ce que vous recevez depuis votre compte.",
+    "follow.go_to_account": "Aller \xE0 mon compte",
+    "account.heading": "Votre compte {club}",
+    "account.verified": "v\xE9rifi\xE9 le {when}",
+    "account.under_16": "moins de 16 ans",
+    "account.not_signed_in": "Vous n\u2019\xEAtes pas connect\xE9.",
+    "account.not_signed_in_body": "Suivez le club pour g\xE9rer vos pr\xE9f\xE9rences.",
+    "account.deleted": "Vos donn\xE9es ont \xE9t\xE9 supprim\xE9es.",
+    "account.deleted_body": "Ce club ne conserve plus rien vous concernant.",
+    "account.following_heading": "Abonnement",
+    "account.following_yes": "Vous suivez {club}.",
+    "account.following_no": "Vous ne suivez plus {club}.",
+    "account.follow_again": "Suivre \xE0 nouveau",
+    "account.unfollow": "Ne plus suivre",
+    "account.suppressed_title": "Les messages qui vous sont destin\xE9s sont bloqu\xE9s.",
+    "account.suppressed_body": "Vous ne recevrez rien de ce club, quels que soient les r\xE9glages ci-dessous.",
+    "account.consent_heading": "Ce que vous recevez",
+    "account.save_consent": "Enregistrer les consentements",
+    "account.required": "(obligatoire)",
+    "account.lawful_basis": "base l\xE9gale : {basis}",
+    "account.minor_title": "Certaines options sont indisponibles.",
+    "account.minor_body": "Ce compte \xE9tant enregistr\xE9 au nom d\u2019une personne de moins de 16 ans, les messages sponsors et personnalis\xE9s sont bloqu\xE9s quels que soient ces r\xE9glages.",
+    "account.channels_heading": "Comment vous joindre",
+    "account.save_channels": "Enregistrer les canaux",
+    "account.channel_gated": "Pas encore disponible \u2014 ce canal arrive avec la version {release}.",
+    "account.data_heading": "Vos donn\xE9es",
+    "account.data_body": "Vous pouvez obtenir une copie de tout ce que {club} d\xE9tient \xE0 votre sujet, ou en demander la suppression. Une demande de suppression est trait\xE9e par le club et confirm\xE9e ici.",
+    "account.download": "T\xE9l\xE9charger mes donn\xE9es",
+    "account.request_deletion": "Demander la suppression",
+    "account.confirm_deletion": "Supprimer tout ce que {club} d\xE9tient \xE0 votre sujet ? Cette action est irr\xE9versible.",
+    "account.request_received": "Re\xE7ue le {when} \xB7 {state}",
+    "account.orders_heading": "Vos commandes",
+    "account.messages_heading": "Messages envoy\xE9s ou bloqu\xE9s",
+    "account.messages_note": "Les messages bloqu\xE9s sont \xE9galement enregistr\xE9s, afin que le club puisse d\xE9montrer que vos choix ont \xE9t\xE9 respect\xE9s.",
+    "account.sent": "envoy\xE9",
+    "account.withheld": "bloqu\xE9 ({reason})",
+    "consent.service.label": "Messages de service",
+    "consent.service.description": "Messages li\xE9s au compte, aux commandes et aux demandes de donn\xE9es.",
+    "consent.match_alerts.label": "Alertes de match",
+    "consent.match_alerts.description": "Coup d\u2019envoi, buts et r\xE9sultats finaux des clubs que vous suivez.",
+    "consent.club_news.label": "Actualit\xE9s du club",
+    "consent.club_news.description": "Actualit\xE9s et annonces hebdomadaires du club.",
+    "consent.commercial.label": "Offres des sponsors et partenaires",
+    "consent.commercial.description": "Offres des sponsors et partenaires commerciaux du club.",
+    "consent.profiling.label": "Ciblage personnalis\xE9",
+    "consent.profiling.description": "Utilisation de votre activit\xE9 pour choisir les messages sponsors qui vous sont pr\xE9sent\xE9s.",
+    "channel.email": "E-mail",
+    "channel.push": "Notification web",
+    "channel.sms": "SMS",
+    "channel.whatsapp": "WhatsApp",
+    "video.heading": "Vid\xE9os",
+    "video.rights_title": "Les droits sont v\xE9rifi\xE9s avant tout affichage d\u2019un lecteur.",
+    "video.rights_body": "Consultation depuis le territoire {territory}, \xE2ge {age}{entitlement}. Geronimo int\xE8gre uniquement des fournisseurs approuv\xE9s \u2014 cette version ne comprend ni ingestion, ni CDN, ni DRM propres.",
+    "video.with_entitlement": ", droit d\u2019acc\xE8s {name}",
+    "video.no_entitlement": ", sans droit d\u2019acc\xE8s",
+    "video.territory": "Territoire",
+    "video.age": "\xC2ge",
+    "video.entitlement": "Droit d\u2019acc\xE8s",
+    "video.none": "Aucun",
+    "video.recheck": "Rev\xE9rifier les droits",
+    "video.player_here": "Le lecteur {provider} s\u2019afficherait ici",
+    "video.evidence": "Justificatif de droits",
+    "video.holder": "Titulaire",
+    "video.territories": "Territoires",
+    "video.window": "Fen\xEAtre",
+    "video.no_evidence_on_file": "aucun justificatif",
+    "video.state_playable": "lisible",
+    "video.state_restricted": "restreint",
+    "video.state_unavailable": "indisponible",
+    "video.reason_no_rights": "Aucun justificatif de droits",
+    "video.reason_no_rights_body": "Geronimo n\u2019affiche aucun flux sans justificatif de droits.",
+    "video.reason_territory": "Indisponible dans votre territoire",
+    "video.reason_territory_body": "Les droits ne couvrent pas {territory}.",
+    "video.reason_blackout": "Bloqu\xE9 dans votre territoire",
+    "video.reason_age": "Restriction d\u2019\xE2ge",
+    "video.reason_age_body": "\xC2ge minimum {age}.",
+    "video.reason_entitlement": "Droit d\u2019acc\xE8s requis",
+    "video.reason_entitlement_body": "N\xE9cessite le droit d\u2019acc\xE8s \xAB {name} \xBB.",
+    "video.reason_window_closed": "Cette vid\xE9o n\u2019est plus disponible",
+    "video.reason_not_yet": "Pas encore disponible",
+    "video.reason_not_yet_body": "Disponible \xE0 partir du {when}.",
+    "video.reason_provider": "Fournisseur non approuv\xE9",
+    "video.unavailable": "Indisponible",
+    "footer.your_data": "Vos donn\xE9es et pr\xE9f\xE9rences",
+    "footer.contact": "Contact",
+    "footer.operated_by": "Site officiel exploit\xE9 par {club} sur Geronimo.africa. Les donn\xE9es des supporters sont sous la responsabilit\xE9 du club ; Geronimo les traite sous contrat.",
+    "footer.published_on": "Site publi\xE9 le {when}.",
+    "preview.title": "Aper\xE7u \u2014 ce site de club n\u2019est pas publi\xE9.",
+    "preview.body": "Les supporters ne peuvent pas encore acc\xE9der \xE0 cette adresse. Publiez-le depuis les param\xE8tres du site dans la console d\u2019administration, une fois la liste de lancement valid\xE9e."
+  },
+  pt: {
+    "nav.home": "In\xEDcio",
+    "nav.news": "Not\xEDcias",
+    "nav.fixtures": "Calend\xE1rio",
+    "nav.squad": "Plantel",
+    "nav.shop": "Loja",
+    "nav.video": "V\xEDdeos",
+    "nav.academy": "Academia",
+    "nav.about": "O clube",
+    "nav.contact": "Contacto",
+    "common.follow_club": "Seguir o clube",
+    "common.my_account": "A minha conta",
+    "common.sign_out": "Terminar sess\xE3o",
+    "common.live": "Em direto",
+    "common.sponsored": "Patrocinado",
+    "common.win": "Vit\xF3ria",
+    "common.loss": "Derrota",
+    "common.draw": "Empate",
+    "common.form": "Forma",
+    "common.language": "Idioma",
+    "common.not_found": "N\xE3o encontrado",
+    "common.back_home": "Voltar \xE0 p\xE1gina inicial do clube",
+    "common.min_read": "{minutes} min de leitura",
+    "common.club_news": "Not\xEDcias do clube",
+    "home.latest_news": "\xDAltimas not\xEDcias",
+    "home.all_news": "Todas as not\xEDcias",
+    "home.next_fixtures": "Pr\xF3ximos jogos",
+    "home.full_fixtures": "Calend\xE1rio completo",
+    "home.recent_results": "Resultados recentes",
+    "home.no_articles": "Ainda n\xE3o h\xE1 artigos publicados.",
+    "home.no_fixtures": "Nenhum jogo agendado.",
+    "home.no_results": "Ainda sem resultados esta \xE9poca.",
+    "home.live_now": "Em direto agora",
+    "home.open_match_centre": "Abrir o centro do jogo",
+    "home.supporters_title": "Junte-se \xE0 lista de adeptos",
+    "home.supporters_body": "{count} adeptos seguem o {club} para alertas de jogo e not\xEDcias do clube. Escolhe o que recebe e pode cancelar a qualquer momento.",
+    "home.supporters_cta": "Seguir o {club}",
+    "news.heading": "Not\xEDcias do clube",
+    "news.published_count": "{count} publicados",
+    "news.more_from_club": "Mais do clube",
+    "fixtures.heading": "Calend\xE1rio e resultados",
+    "fixtures.upcoming": "Pr\xF3ximos",
+    "fixtures.results": "Resultados",
+    "fixtures.none_upcoming": "Nenhum jogo agendado.",
+    "fixtures.none_played": "Ainda sem resultados.",
+    "squad.heading": "Plantel da equipa principal",
+    "squad.season": "{club} \xB7 \xE9poca {season}",
+    "squad.goalkeepers": "Guarda-redes",
+    "squad.defenders": "Defesas",
+    "squad.midfielders": "M\xE9dios",
+    "squad.forwards": "Avan\xE7ados",
+    "squad.staff": "Equipa t\xE9cnica",
+    "squad.appearances": "{count} jogos",
+    "squad.goals": "{count} golos",
+    "match.events": "Lances do jogo",
+    "match.no_events": "Ainda n\xE3o h\xE1 lances registados.",
+    "match.lineup": "Onze",
+    "match.starting_eleven": "Onze inicial",
+    "match.substitutes": "Suplentes",
+    "match.lineups_pending": "Os onzes s\xE3o publicados quando o operador confirma os plant\xE9is.",
+    "match.live_updates_on": "As atualiza\xE7\xF5es em direto est\xE3o ativas.",
+    "match.waiting": "A aguardar o pr\xF3ximo lance do operador\u2026",
+    "match.delivered_in": "\xDAltima atualiza\xE7\xE3o entregue em {ms} ms \u2014 dentro do objetivo de {target} s.",
+    "match.over_target": "\xDAltima atualiza\xE7\xE3o demorou {ms} ms, acima do objetivo de {target} s.",
+    "match.result_locked": "Resultado final bloqueado",
+    "match.result_locked_body": "Confirmado a {when}. Este resultado \xE9 a fonte das estat\xEDsticas do clube e dos relat\xF3rios de patroc\xEDnio.",
+    "match.corrected": "Este resultado foi corrigido ap\xF3s o bloqueio",
+    "match.state_scheduled": "Agendado",
+    "match.state_squads": "Plant\xE9is confirmados",
+    "match.state_full_time": "Fim do jogo",
+    "match.state_final": "Final",
+    "match.state_postponed": "Adiado",
+    "match.state_abandoned": "Interrompido",
+    "match.state_half_time": "Intervalo",
+    "shop.heading": "Loja do clube",
+    "shop.basket": "Cesto",
+    "shop.in_stock": "{count} em stock",
+    "shop.sold_out": "Esgotado",
+    "shop.view_options": "Ver op\xE7\xF5es",
+    "shop.none": "Ainda n\xE3o h\xE1 produtos \xE0 venda.",
+    "shop.fulfilment_note": "As encomendas s\xE3o preparadas pelo {club} ou pelo seu parceiro log\xEDstico designado. O pagamento \xE9 feito na p\xE1gina alojada do fornecedor \u2014 a Geronimo nunca recebe nem guarda dados do cart\xE3o.",
+    "shop.size": "Tamanho",
+    "shop.quantity": "Quantidade",
+    "shop.add_to_basket": "Adicionar ao cesto",
+    "shop.your_basket": "O seu cesto",
+    "shop.empty_basket": "O seu cesto est\xE1 vazio.",
+    "shop.browse": "Ver a loja",
+    "shop.col_item": "Artigo",
+    "shop.col_qty": "Qtd",
+    "shop.col_price": "Pre\xE7o",
+    "shop.remove": "Remover",
+    "shop.total": "Total",
+    "shop.fee_note": "Inclui uma taxa de plataforma Geronimo de {fee} (2,5 %), comunicada ao clube em cada encomenda.",
+    "shop.delivery_heading": "Entrega e contacto",
+    "shop.email": "E-mail",
+    "shop.email_hint": "Usado apenas para confirma\xE7\xE3o e acompanhamento da encomenda.",
+    "shop.name": "Nome",
+    "shop.address": "Morada de entrega",
+    "shop.hosted_title": "O pagamento decorre na p\xE1gina alojada do fornecedor.",
+    "shop.hosted_body": "A Geronimo nunca v\xEA nem guarda os dados do seu cart\xE3o. Regressar\xE1 aqui com a refer\xEAncia da encomenda.",
+    "shop.continue_payment": "Continuar para pagamento \xB7 {total}",
+    "shop.back_to_shop": "Voltar \xE0 loja",
+    "shop.order_ref": "Encomenda {id}",
+    "shop.authorised_title": "Pagamento autorizado",
+    "shop.authorised_body": "A sua encomenda est\xE1 com {fulfiller}. Confirma\xE7\xE3o enviada para {email}.",
+    "shop.declined_title": "Pagamento recusado",
+    "shop.declined_body": "N\xE3o foi cobrado qualquer valor e o stock foi libertado.",
+    "shop.fulfiller_partner": "o parceiro log\xEDstico",
+    "shop.back_to_shop_link": "\u2190 Voltar \xE0 loja",
+    "shop.fulfilled_by": "Preparado por {who}.",
+    "follow.heading": "Seguir o {club}",
+    "follow.intro": "Junte-se a {count} adeptos. Sem palavra-passe \u2014 enviamos um c\xF3digo de seis d\xEDgitos por e-mail.",
+    "follow.email_label": "Endere\xE7o de e-mail",
+    "follow.send_code": "Enviar o meu c\xF3digo",
+    "follow.code_heading": "Introduza o seu c\xF3digo",
+    "follow.code_sent_to": "C\xF3digo enviado para {email}",
+    "follow.demo_code": "Nesta demonstra\xE7\xE3o o c\xF3digo \xE9 mostrado aqui em vez de ser enviado: {code}",
+    "follow.code_label": "C\xF3digo de seis d\xEDgitos",
+    "follow.dob_label": "Data de nascimento",
+    "follow.dob_optional": "(opcional)",
+    "follow.dob_hint": "Usada apenas para aplicar a regra dos menores: adeptos com menos de 16 anos nunca recebem mensagens de patrocinadores ou personalizadas, independentemente do que esteja ativo.",
+    "follow.verify": "Verificar e seguir",
+    "follow.different_email": "Usar outro e-mail",
+    "follow.controller_note": "O {club} \xE9 o respons\xE1vel pelos seus dados; a Geronimo trata-os para o clube ao abrigo de contrato. Escolhe cada mensagem opcional no ecr\xE3 seguinte e pode cancelar ou apagar a qualquer momento.",
+    "follow.already": "J\xE1 segue este clube.",
+    "follow.already_body": "Fa\xE7a a gest\xE3o do que recebe na sua conta.",
+    "follow.go_to_account": "Ir para a minha conta",
+    "account.heading": "A sua conta {club}",
+    "account.verified": "verificada a {when}",
+    "account.under_16": "menor de 16 anos",
+    "account.not_signed_in": "N\xE3o tem sess\xE3o iniciada.",
+    "account.not_signed_in_body": "Siga o clube para gerir as suas prefer\xEAncias.",
+    "account.deleted": "Os seus dados foram apagados.",
+    "account.deleted_body": "Este clube j\xE1 n\xE3o guarda nada sobre si.",
+    "account.following_heading": "A seguir",
+    "account.following_yes": "Segue o {club}.",
+    "account.following_no": "J\xE1 n\xE3o segue o {club}.",
+    "account.follow_again": "Seguir novamente",
+    "account.unfollow": "Deixar de seguir",
+    "account.suppressed_title": "As mensagens para si est\xE3o bloqueadas.",
+    "account.suppressed_body": "N\xE3o receber\xE1 nada deste clube, independentemente das defini\xE7\xF5es abaixo.",
+    "account.consent_heading": "O que recebe",
+    "account.save_consent": "Guardar consentimentos",
+    "account.required": "(obrigat\xF3rio)",
+    "account.lawful_basis": "base legal: {basis}",
+    "account.minor_title": "Algumas op\xE7\xF5es n\xE3o est\xE3o dispon\xEDveis.",
+    "account.minor_body": "Como esta conta est\xE1 registada a um menor de 16 anos, as mensagens de patrocinadores e personalizadas s\xE3o bloqueadas independentemente destas defini\xE7\xF5es.",
+    "account.channels_heading": "Como o contactamos",
+    "account.save_channels": "Guardar canais",
+    "account.channel_gated": "Ainda n\xE3o dispon\xEDvel \u2014 este canal chega na vers\xE3o {release}.",
+    "account.data_heading": "Os seus dados",
+    "account.data_body": "Pode obter uma c\xF3pia de tudo o que o {club} guarda sobre si, ou pedir que seja apagado. Um pedido de elimina\xE7\xE3o \xE9 tratado pelo clube e confirmado aqui.",
+    "account.download": "Transferir os meus dados",
+    "account.request_deletion": "Pedir elimina\xE7\xE3o",
+    "account.confirm_deletion": "Apagar tudo o que o {club} guarda sobre si? Esta a\xE7\xE3o \xE9 irrevers\xEDvel.",
+    "account.request_received": "Recebido a {when} \xB7 {state}",
+    "account.orders_heading": "As suas encomendas",
+    "account.messages_heading": "Mensagens enviadas ou bloqueadas",
+    "account.messages_note": "As mensagens bloqueadas tamb\xE9m s\xE3o registadas, para o clube poder demonstrar que as suas escolhas foram respeitadas.",
+    "account.sent": "enviada",
+    "account.withheld": "bloqueada ({reason})",
+    "consent.service.label": "Mensagens de servi\xE7o",
+    "consent.service.description": "Mensagens sobre a conta, encomendas e pedidos de dados.",
+    "consent.match_alerts.label": "Alertas de jogo",
+    "consent.match_alerts.description": "In\xEDcio, golos e resultados finais dos clubes que segue.",
+    "consent.club_news.label": "Not\xEDcias do clube",
+    "consent.club_news.description": "Not\xEDcias e comunicados semanais do clube.",
+    "consent.commercial.label": "Ofertas de patrocinadores e parceiros",
+    "consent.commercial.description": "Ofertas dos patrocinadores e parceiros comerciais do clube.",
+    "consent.profiling.label": "Segmenta\xE7\xE3o personalizada",
+    "consent.profiling.description": "Usar a sua atividade para escolher que mensagens de patrocinadores v\xEA.",
+    "channel.email": "E-mail",
+    "channel.push": "Notifica\xE7\xE3o web",
+    "channel.sms": "SMS",
+    "channel.whatsapp": "WhatsApp",
+    "video.heading": "V\xEDdeos",
+    "video.rights_title": "Os direitos s\xE3o verificados antes de qualquer leitor ser criado.",
+    "video.rights_body": "A ver a partir do territ\xF3rio {territory}, idade {age}{entitlement}. A Geronimo incorpora apenas fornecedores aprovados \u2014 esta vers\xE3o n\xE3o tem ingest\xE3o, CDN nem DRM pr\xF3prios.",
+    "video.with_entitlement": ", direito de acesso {name}",
+    "video.no_entitlement": ", sem direito de acesso",
+    "video.territory": "Territ\xF3rio",
+    "video.age": "Idade",
+    "video.entitlement": "Direito de acesso",
+    "video.none": "Nenhum",
+    "video.recheck": "Verificar direitos novamente",
+    "video.player_here": "O leitor {provider} apareceria aqui",
+    "video.evidence": "Comprovativo de direitos",
+    "video.holder": "Titular",
+    "video.territories": "Territ\xF3rios",
+    "video.window": "Janela",
+    "video.no_evidence_on_file": "sem comprovativo",
+    "video.state_playable": "reproduz\xEDvel",
+    "video.state_restricted": "restrito",
+    "video.state_unavailable": "indispon\xEDvel",
+    "video.reason_no_rights": "Sem comprovativo de direitos",
+    "video.reason_no_rights_body": "A Geronimo n\xE3o apresenta transmiss\xF5es sem registo de direitos.",
+    "video.reason_territory": "Indispon\xEDvel no seu territ\xF3rio",
+    "video.reason_territory_body": "Os direitos n\xE3o cobrem {territory}.",
+    "video.reason_blackout": "Bloqueado no seu territ\xF3rio",
+    "video.reason_age": "Restri\xE7\xE3o de idade",
+    "video.reason_age_body": "Idade m\xEDnima {age}.",
+    "video.reason_entitlement": "Direito de acesso necess\xE1rio",
+    "video.reason_entitlement_body": "Requer o direito de acesso \xAB{name}\xBB.",
+    "video.reason_window_closed": "Este v\xEDdeo j\xE1 n\xE3o est\xE1 dispon\xEDvel",
+    "video.reason_not_yet": "Ainda n\xE3o dispon\xEDvel",
+    "video.reason_not_yet_body": "Dispon\xEDvel a partir de {when}.",
+    "video.reason_provider": "Fornecedor n\xE3o aprovado",
+    "video.unavailable": "Indispon\xEDvel",
+    "footer.your_data": "Os seus dados e prefer\xEAncias",
+    "footer.contact": "Contacto",
+    "footer.operated_by": "Site oficial operado pelo {club} na Geronimo.africa. Os dados dos adeptos s\xE3o controlados pelo clube; a Geronimo trata-os ao abrigo de contrato.",
+    "footer.published_on": "Site publicado a {when}.",
+    "preview.title": "Pr\xE9-visualiza\xE7\xE3o \u2014 este site do clube n\xE3o est\xE1 publicado.",
+    "preview.body": "Os adeptos ainda n\xE3o conseguem aceder a este endere\xE7o. Publique-o nas defini\xE7\xF5es do site na consola de administra\xE7\xE3o, assim que a lista de lan\xE7amento estiver conclu\xEDda."
+  },
+  sw: {
+    "nav.home": "Mwanzo",
+    "nav.news": "Habari",
+    "nav.fixtures": "Ratiba",
+    "nav.squad": "Kikosi",
+    "nav.shop": "Duka",
+    "nav.video": "Video",
+    "nav.academy": "Akademia",
+    "nav.about": "Kuhusu klabu",
+    "nav.contact": "Mawasiliano",
+    "common.follow_club": "Fuatilia klabu",
+    "common.my_account": "Akaunti yangu",
+    "common.sign_out": "Ondoka",
+    "common.live": "Moja kwa moja",
+    "common.sponsored": "Imedhaminiwa",
+    "common.win": "Ushindi",
+    "common.loss": "Kushindwa",
+    "common.draw": "Sare",
+    "common.form": "Hali",
+    "common.language": "Lugha",
+    "common.not_found": "Haikupatikana",
+    "common.back_home": "Rudi ukurasa wa mwanzo wa klabu",
+    "common.min_read": "Dakika {minutes} za kusoma",
+    "common.club_news": "Habari za klabu",
+    "home.latest_news": "Habari za hivi punde",
+    "home.all_news": "Habari zote",
+    "home.next_fixtures": "Mechi zijazo",
+    "home.full_fixtures": "Ratiba kamili",
+    "home.recent_results": "Matokeo ya karibuni",
+    "home.no_articles": "Bado hakuna makala yaliyochapishwa.",
+    "home.no_fixtures": "Hakuna mechi iliyopangwa.",
+    "home.no_results": "Bado hakuna matokeo msimu huu.",
+    "home.live_now": "Moja kwa moja sasa",
+    "home.open_match_centre": "Fungua kituo cha mechi",
+    "home.supporters_title": "Jiunge na orodha ya mashabiki",
+    "home.supporters_body": "Mashabiki {count} wanafuatilia {club} kwa taarifa za mechi na habari za klabu. Wewe huchagua unachopokea, na waweza kujiondoa wakati wowote.",
+    "home.supporters_cta": "Fuatilia {club}",
+    "news.heading": "Habari za klabu",
+    "news.published_count": "{count} zimechapishwa",
+    "news.more_from_club": "Zaidi kutoka klabu",
+    "fixtures.heading": "Ratiba na matokeo",
+    "fixtures.upcoming": "Zijazo",
+    "fixtures.results": "Matokeo",
+    "fixtures.none_upcoming": "Hakuna mechi iliyopangwa.",
+    "fixtures.none_played": "Bado hakuna matokeo.",
+    "squad.heading": "Kikosi cha timu ya kwanza",
+    "squad.season": "{club} \xB7 msimu wa {season}",
+    "squad.goalkeepers": "Makipa",
+    "squad.defenders": "Mabeki",
+    "squad.midfielders": "Viungo",
+    "squad.forwards": "Washambuliaji",
+    "squad.staff": "Benchi la ufundi",
+    "squad.appearances": "Mechi {count}",
+    "squad.goals": "Mabao {count}",
+    "match.events": "Matukio ya mechi",
+    "match.no_events": "Bado hakuna tukio lililorekodiwa.",
+    "match.lineup": "Kikosi cha kuanzia",
+    "match.starting_eleven": "Kikosi cha kwanza",
+    "match.substitutes": "Wachezaji wa akiba",
+    "match.lineups_pending": "Vikosi huchapishwa pale msimamizi anapothibitisha.",
+    "match.live_updates_on": "Taarifa za moja kwa moja zimewashwa.",
+    "match.waiting": "Tunasubiri tukio linalofuata kutoka kwa msimamizi wa mechi\u2026",
+    "match.delivered_in": "Taarifa ya mwisho ilifika ndani ya milisekunde {ms} \u2014 ndani ya lengo la sekunde {target}.",
+    "match.over_target": "Taarifa ya mwisho ilichukua milisekunde {ms}, zaidi ya lengo la sekunde {target}.",
+    "match.result_locked": "Matokeo ya mwisho yamefungwa",
+    "match.result_locked_body": "Yamethibitishwa {when}. Matokeo haya ndiyo chanzo cha takwimu za klabu na ripoti za wadhamini.",
+    "match.corrected": "Matokeo haya yalirekebishwa baada ya kufungwa",
+    "match.state_scheduled": "Imepangwa",
+    "match.state_squads": "Vikosi vimethibitishwa",
+    "match.state_full_time": "Mwisho wa mechi",
+    "match.state_final": "Ya mwisho",
+    "match.state_postponed": "Imeahirishwa",
+    "match.state_abandoned": "Imesitishwa",
+    "match.state_half_time": "Mapumziko",
+    "shop.heading": "Duka la klabu",
+    "shop.basket": "Kikapu",
+    "shop.in_stock": "{count} zipo",
+    "shop.sold_out": "Zimeisha",
+    "shop.view_options": "Angalia chaguo",
+    "shop.none": "Bado hakuna bidhaa zinazouzwa.",
+    "shop.fulfilment_note": "Maagizo hutimizwa na {club} au mshirika wake wa usambazaji. Malipo hufanyika kwenye ukurasa wa mtoa huduma \u2014 Geronimo haipokei wala kuhifadhi taarifa za kadi.",
+    "shop.size": "Saizi",
+    "shop.quantity": "Idadi",
+    "shop.add_to_basket": "Weka kikapuni",
+    "shop.your_basket": "Kikapu chako",
+    "shop.empty_basket": "Kikapu chako ni tupu.",
+    "shop.browse": "Tembelea duka",
+    "shop.col_item": "Bidhaa",
+    "shop.col_qty": "Idadi",
+    "shop.col_price": "Bei",
+    "shop.remove": "Ondoa",
+    "shop.total": "Jumla",
+    "shop.fee_note": "Inajumuisha ada ya jukwaa la Geronimo ya {fee} (2.5%), inayojulishwa klabu kwa kila agizo.",
+    "shop.delivery_heading": "Uwasilishaji na mawasiliano",
+    "shop.email": "Barua pepe",
+    "shop.email_hint": "Hutumika kwa uthibitisho wa agizo na taarifa za uwasilishaji pekee.",
+    "shop.name": "Jina",
+    "shop.address": "Anwani ya uwasilishaji",
+    "shop.hosted_title": "Malipo hufanyika kwenye ukurasa wa mtoa huduma.",
+    "shop.hosted_body": "Geronimo haioni wala kuhifadhi taarifa za kadi yako. Utarudishwa hapa na kumbukumbu ya agizo lako.",
+    "shop.continue_payment": "Endelea kwenye malipo \xB7 {total}",
+    "shop.back_to_shop": "Rudi dukani",
+    "shop.order_ref": "Agizo {id}",
+    "shop.authorised_title": "Malipo yamekubaliwa",
+    "shop.authorised_body": "Agizo lako liko na {fulfiller}. Uthibitisho umetumwa kwa {email}.",
+    "shop.declined_title": "Malipo yamekataliwa",
+    "shop.declined_body": "Hakuna pesa iliyochukuliwa na bidhaa zimerudishwa stoo.",
+    "shop.fulfiller_partner": "mshirika wa usambazaji",
+    "shop.back_to_shop_link": "\u2190 Rudi dukani",
+    "shop.fulfilled_by": "Imetimizwa na {who}.",
+    "follow.heading": "Fuatilia {club}",
+    "follow.intro": "Jiunge na mashabiki {count}. Hakuna nenosiri \u2014 tunatuma msimbo wa tarakimu sita kwa barua pepe yako.",
+    "follow.email_label": "Anwani ya barua pepe",
+    "follow.send_code": "Nitumie msimbo",
+    "follow.code_heading": "Weka msimbo wako",
+    "follow.code_sent_to": "Msimbo umetumwa kwa {email}",
+    "follow.demo_code": "Katika onyesho hili msimbo unaonyeshwa hapa badala ya kutumwa: {code}",
+    "follow.code_label": "Msimbo wa tarakimu sita",
+    "follow.dob_label": "Tarehe ya kuzaliwa",
+    "follow.dob_optional": "(si lazima)",
+    "follow.dob_hint": "Hutumika tu kutekeleza sheria ya watoto: mashabiki walio chini ya miaka 16 hawapewi ujumbe wa wadhamini au wa kibinafsi, hata kama mipangilio mingine imewashwa.",
+    "follow.verify": "Thibitisha na ufuatilie",
+    "follow.different_email": "Tumia barua pepe nyingine",
+    "follow.controller_note": "{club} ndiye msimamizi wa data yako; Geronimo huishughulikia kwa niaba ya klabu chini ya mkataba. Utachagua kila ujumbe wa hiari kwenye skrini ijayo, na waweza kujiondoa au kufuta wakati wowote.",
+    "follow.already": "Tayari unafuatilia klabu hii.",
+    "follow.already_body": "Dhibiti unachopokea kutoka ukurasa wa akaunti yako.",
+    "follow.go_to_account": "Nenda kwenye akaunti yangu",
+    "account.heading": "Akaunti yako ya {club}",
+    "account.verified": "imethibitishwa {when}",
+    "account.under_16": "chini ya miaka 16",
+    "account.not_signed_in": "Hujaingia.",
+    "account.not_signed_in_body": "Fuatilia klabu ili kudhibiti mapendeleo yako.",
+    "account.deleted": "Data yako imefutwa.",
+    "account.deleted_body": "Klabu hii haihifadhi tena chochote kukuhusu.",
+    "account.following_heading": "Unafuatilia",
+    "account.following_yes": "Unafuatilia {club}.",
+    "account.following_no": "Hufuatilii tena {club}.",
+    "account.follow_again": "Fuatilia tena",
+    "account.unfollow": "Acha kufuatilia",
+    "account.suppressed_title": "Ujumbe kwako umesimamishwa.",
+    "account.suppressed_body": "Hutapokea chochote kutoka klabu hii, bila kujali mipangilio hapa chini.",
+    "account.consent_heading": "Unachopokea",
+    "account.save_consent": "Hifadhi ridhaa",
+    "account.required": "(lazima)",
+    "account.lawful_basis": "msingi wa kisheria: {basis}",
+    "account.minor_title": "Baadhi ya chaguo hazipatikani.",
+    "account.minor_body": "Kwa kuwa akaunti hii imesajiliwa kwa mtu aliye chini ya miaka 16, ujumbe wa wadhamini na wa kibinafsi umezuiwa bila kujali mipangilio hii.",
+    "account.channels_heading": "Jinsi tunavyokufikia",
+    "account.save_channels": "Hifadhi njia",
+    "account.channel_gated": "Bado haipatikani \u2014 njia hii itakuja katika toleo la {release}.",
+    "account.data_heading": "Data yako",
+    "account.data_body": "Waweza kupata nakala ya kila kitu ambacho {club} inahifadhi kukuhusu, au kuomba kifutwe. Ombi la kufuta hushughulikiwa na klabu na kuthibitishwa hapa.",
+    "account.download": "Pakua data yangu",
+    "account.request_deletion": "Omba kufutwa",
+    "account.confirm_deletion": "Futa kila kitu ambacho {club} inahifadhi kukuhusu? Hatua hii haiwezi kutenguliwa.",
+    "account.request_received": "Limepokelewa {when} \xB7 {state}",
+    "account.orders_heading": "Maagizo yako",
+    "account.messages_heading": "Ujumbe tuliotuma au kuzuia",
+    "account.messages_note": "Ujumbe uliozuiwa pia hurekodiwa, ili klabu iweze kuonyesha kuwa chaguo lako liliheshimiwa.",
+    "account.sent": "umetumwa",
+    "account.withheld": "umezuiwa ({reason})",
+    "consent.service.label": "Ujumbe wa huduma",
+    "consent.service.description": "Ujumbe kuhusu akaunti, maagizo na maombi ya data.",
+    "consent.match_alerts.label": "Taarifa za mechi",
+    "consent.match_alerts.description": "Kuanza kwa mechi, mabao na matokeo ya mwisho ya klabu unazofuatilia.",
+    "consent.club_news.label": "Habari za klabu",
+    "consent.club_news.description": "Habari na matangazo ya kila wiki ya klabu.",
+    "consent.commercial.label": "Ofa za wadhamini na washirika",
+    "consent.commercial.description": "Ofa kutoka kwa wadhamini na washirika wa kibiashara wa klabu.",
+    "consent.profiling.label": "Ulengaji wa kibinafsi",
+    "consent.profiling.description": "Kutumia shughuli zako kuchagua ujumbe wa wadhamini unaouona.",
+    "channel.email": "Barua pepe",
+    "channel.push": "Arifa za wavuti",
+    "channel.sms": "SMS",
+    "channel.whatsapp": "WhatsApp",
+    "video.heading": "Video",
+    "video.rights_title": "Haki hukaguliwa kabla ya kichezaji kuundwa.",
+    "video.rights_body": "Unatazama kutoka eneo la {territory}, umri {age}{entitlement}. Geronimo hupachika watoa huduma walioidhinishwa pekee \u2014 toleo hili halina mfumo wake wa upokeaji, CDN wala DRM.",
+    "video.with_entitlement": ", haki ya {name}",
+    "video.no_entitlement": ", bila haki maalum",
+    "video.territory": "Eneo",
+    "video.age": "Umri",
+    "video.entitlement": "Haki maalum",
+    "video.none": "Hakuna",
+    "video.recheck": "Kagua haki tena",
+    "video.player_here": "Kichezaji cha {provider} kingeonekana hapa",
+    "video.evidence": "Ushahidi wa haki",
+    "video.holder": "Mmiliki",
+    "video.territories": "Maeneo",
+    "video.window": "Kipindi",
+    "video.no_evidence_on_file": "hakuna ushahidi",
+    "video.state_playable": "inachezeka",
+    "video.state_restricted": "imezuiwa",
+    "video.state_unavailable": "haipatikani",
+    "video.reason_no_rights": "Hakuna ushahidi wa haki",
+    "video.reason_no_rights_body": "Geronimo haitaonyesha matangazo bila kumbukumbu ya haki.",
+    "video.reason_territory": "Haipatikani katika eneo lako",
+    "video.reason_territory_body": "Haki hazijumuishi {territory}.",
+    "video.reason_blackout": "Imezuiwa katika eneo lako",
+    "video.reason_age": "Kizuizi cha umri",
+    "video.reason_age_body": "Umri wa chini {age}.",
+    "video.reason_entitlement": "Haki maalum inahitajika",
+    "video.reason_entitlement_body": "Inahitaji haki ya \u201C{name}\u201D.",
+    "video.reason_window_closed": "Video hii haipatikani tena",
+    "video.reason_not_yet": "Bado haipatikani",
+    "video.reason_not_yet_body": "Itapatikana kuanzia {when}.",
+    "video.reason_provider": "Mtoa huduma hajaidhinishwa",
+    "video.unavailable": "Haipatikani",
+    "footer.your_data": "Data na mapendeleo yako",
+    "footer.contact": "Mawasiliano",
+    "footer.operated_by": "Tovuti rasmi inayoendeshwa na {club} kwenye Geronimo.africa. Data ya mashabiki inadhibitiwa na klabu; Geronimo huishughulikia chini ya mkataba.",
+    "footer.published_on": "Tovuti ilichapishwa {when}.",
+    "preview.title": "Onyesho \u2014 tovuti hii ya klabu haijachapishwa.",
+    "preview.body": "Mashabiki bado hawawezi kufikia anwani hii. Ichapishe kutoka mipangilio ya tovuti kwenye konsoli ya usimamizi, pindi orodha ya uzinduzi itakapokamilika."
+  },
+  ar: {
+    "nav.home": "\u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629",
+    "nav.news": "\u0627\u0644\u0623\u062E\u0628\u0627\u0631",
+    "nav.fixtures": "\u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A",
+    "nav.squad": "\u0627\u0644\u0641\u0631\u064A\u0642",
+    "nav.shop": "\u0627\u0644\u0645\u062A\u062C\u0631",
+    "nav.video": "\u0627\u0644\u0641\u064A\u062F\u064A\u0648",
+    "nav.academy": "\u0627\u0644\u0623\u0643\u0627\u062F\u064A\u0645\u064A\u0629",
+    "nav.about": "\u0639\u0646 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "nav.contact": "\u0627\u062A\u0635\u0644 \u0628\u0646\u0627",
+    "common.follow_club": "\u062A\u0627\u0628\u0639 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "common.my_account": "\u062D\u0633\u0627\u0628\u064A",
+    "common.sign_out": "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062E\u0631\u0648\u062C",
+    "common.live": "\u0645\u0628\u0627\u0634\u0631",
+    "common.sponsored": "\u0625\u0639\u0644\u0627\u0646",
+    "common.win": "\u0641\u0648\u0632",
+    "common.loss": "\u062E\u0633\u0627\u0631\u0629",
+    "common.draw": "\u062A\u0639\u0627\u062F\u0644",
+    "common.form": "\u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0623\u062E\u064A\u0631\u0629",
+    "common.language": "\u0627\u0644\u0644\u063A\u0629",
+    "common.not_found": "\u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F",
+    "common.back_home": "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629 \u0644\u0644\u0646\u0627\u062F\u064A",
+    "common.min_read": "\u0642\u0631\u0627\u0621\u0629 {minutes} \u062F\u0642\u064A\u0642\u0629",
+    "common.club_news": "\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "home.latest_news": "\u0622\u062E\u0631 \u0627\u0644\u0623\u062E\u0628\u0627\u0631",
+    "home.all_news": "\u0643\u0644 \u0627\u0644\u0623\u062E\u0628\u0627\u0631",
+    "home.next_fixtures": "\u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0627\u0644\u0642\u0627\u062F\u0645\u0629",
+    "home.full_fixtures": "\u062C\u062F\u0648\u0644 \u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0643\u0627\u0645\u0644\u0627\u064B",
+    "home.recent_results": "\u0623\u062D\u062F\u062B \u0627\u0644\u0646\u062A\u0627\u0626\u062C",
+    "home.no_articles": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0642\u0627\u0644\u0627\u062A \u0645\u0646\u0634\u0648\u0631\u0629 \u0628\u0639\u062F.",
+    "home.no_fixtures": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0645\u062C\u062F\u0648\u0644\u0629.",
+    "home.no_results": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0646\u062A\u0627\u0626\u062C \u0647\u0630\u0627 \u0627\u0644\u0645\u0648\u0633\u0645 \u0628\u0639\u062F.",
+    "home.live_now": "\u0645\u0628\u0627\u0634\u0631 \u0627\u0644\u0622\u0646",
+    "home.open_match_centre": "\u0627\u0641\u062A\u062D \u0645\u0631\u0643\u0632 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+    "home.supporters_title": "\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0634\u062C\u0639\u064A\u0646",
+    "home.supporters_body": "{count} \u0645\u0634\u062C\u0639 \u064A\u062A\u0627\u0628\u0639\u0648\u0646 {club} \u0644\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u062A\u0646\u0628\u064A\u0647\u0627\u062A \u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0648\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0646\u0627\u062F\u064A. \u0623\u0646\u062A \u062A\u062E\u062A\u0627\u0631 \u0645\u0627 \u062A\u062A\u0644\u0642\u0627\u0647\u060C \u0648\u064A\u0645\u0643\u0646\u0643 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.",
+    "home.supporters_cta": "\u062A\u0627\u0628\u0639 {club}",
+    "news.heading": "\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "news.published_count": "{count} \u0645\u0646\u0634\u0648\u0631\u0629",
+    "news.more_from_club": "\u0627\u0644\u0645\u0632\u064A\u062F \u0645\u0646 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "fixtures.heading": "\u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0648\u0627\u0644\u0646\u062A\u0627\u0626\u062C",
+    "fixtures.upcoming": "\u0627\u0644\u0642\u0627\u062F\u0645\u0629",
+    "fixtures.results": "\u0627\u0644\u0646\u062A\u0627\u0626\u062C",
+    "fixtures.none_upcoming": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0645\u062C\u062F\u0648\u0644\u0629.",
+    "fixtures.none_played": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0646\u062A\u0627\u0626\u062C \u0628\u0639\u062F.",
+    "squad.heading": "\u062A\u0634\u0643\u064A\u0644\u0629 \u0627\u0644\u0641\u0631\u064A\u0642 \u0627\u0644\u0623\u0648\u0644",
+    "squad.season": "{club} \xB7 \u0645\u0648\u0633\u0645 {season}",
+    "squad.goalkeepers": "\u062D\u0631\u0627\u0633 \u0627\u0644\u0645\u0631\u0645\u0649",
+    "squad.defenders": "\u0627\u0644\u0645\u062F\u0627\u0641\u0639\u0648\u0646",
+    "squad.midfielders": "\u0644\u0627\u0639\u0628\u0648 \u0627\u0644\u0648\u0633\u0637",
+    "squad.forwards": "\u0627\u0644\u0645\u0647\u0627\u062C\u0645\u0648\u0646",
+    "squad.staff": "\u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0641\u0646\u064A",
+    "squad.appearances": "{count} \u0645\u0628\u0627\u0631\u0627\u0629",
+    "squad.goals": "{count} \u0647\u062F\u0641",
+    "match.events": "\u0623\u062D\u062F\u0627\u062B \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+    "match.no_events": "\u0644\u0645 \u062A\u064F\u0633\u062C\u064E\u0651\u0644 \u0623\u064A \u0623\u062D\u062F\u0627\u062B \u0628\u0639\u062F.",
+    "match.lineup": "\u0627\u0644\u062A\u0634\u0643\u064A\u0644\u0629",
+    "match.starting_eleven": "\u0627\u0644\u062A\u0634\u0643\u064A\u0644\u0629 \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0629",
+    "match.substitutes": "\u0627\u0644\u0628\u062F\u0644\u0627\u0621",
+    "match.lineups_pending": "\u062A\u064F\u0646\u0634\u0631 \u0627\u0644\u062A\u0634\u0643\u064A\u0644\u0627\u062A \u0639\u0646\u062F\u0645\u0627 \u064A\u0624\u0643\u062F\u0647\u0627 \u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629.",
+    "match.live_updates_on": "\u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u0645\u0628\u0627\u0634\u0631\u0629 \u0645\u0641\u0639\u0651\u0644\u0629.",
+    "match.waiting": "\u0641\u064A \u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u062D\u062F\u062B \u0627\u0644\u062A\u0627\u0644\u064A \u0645\u0646 \u0645\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629\u2026",
+    "match.delivered_in": "\u0648\u0635\u0644 \u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B \u062E\u0644\u0627\u0644 {ms} \u0645\u0644\u0644\u064A \u062B\u0627\u0646\u064A\u0629 \u2014 \u0636\u0645\u0646 \u0627\u0644\u0647\u062F\u0641 \u0627\u0644\u0628\u0627\u0644\u063A {target} \u062B\u0648\u0627\u0646\u064D.",
+    "match.over_target": "\u0627\u0633\u062A\u063A\u0631\u0642 \u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B {ms} \u0645\u0644\u0644\u064A \u062B\u0627\u0646\u064A\u0629\u060C \u0623\u064A \u0623\u0643\u062B\u0631 \u0645\u0646 \u0627\u0644\u0647\u062F\u0641 \u0627\u0644\u0628\u0627\u0644\u063A {target} \u062B\u0648\u0627\u0646\u064D.",
+    "match.result_locked": "\u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0645\u064F\u062B\u0628\u064E\u0651\u062A\u0629",
+    "match.result_locked_body": "\u062A\u0645 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0641\u064A {when}. \u0647\u0630\u0647 \u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0647\u064A \u0645\u0635\u062F\u0631 \u0625\u062D\u0635\u0627\u0621\u0627\u062A \u0627\u0644\u0646\u0627\u062F\u064A \u0648\u062A\u0642\u0627\u0631\u064A\u0631 \u0627\u0644\u0631\u0639\u0627\u0629.",
+    "match.corrected": "\u0635\u064F\u062D\u0650\u0651\u062D\u062A \u0647\u0630\u0647 \u0627\u0644\u0646\u062A\u064A\u062C\u0629 \u0628\u0639\u062F \u062A\u062B\u0628\u064A\u062A\u0647\u0627",
+    "match.state_scheduled": "\u0645\u062C\u062F\u0648\u0644\u0629",
+    "match.state_squads": "\u0627\u0644\u062A\u0634\u0643\u064A\u0644\u0627\u062A \u0645\u0624\u0643\u062F\u0629",
+    "match.state_full_time": "\u0646\u0647\u0627\u064A\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+    "match.state_final": "\u0646\u0647\u0627\u0626\u064A\u0629",
+    "match.state_postponed": "\u0645\u0624\u062C\u0644\u0629",
+    "match.state_abandoned": "\u0645\u0644\u063A\u0627\u0629",
+    "match.state_half_time": "\u0627\u0633\u062A\u0631\u0627\u062D\u0629 \u0627\u0644\u0634\u0648\u0637\u064A\u0646",
+    "shop.heading": "\u0645\u062A\u062C\u0631 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "shop.basket": "\u0627\u0644\u0633\u0644\u0629",
+    "shop.in_stock": "{count} \u0645\u062A\u0648\u0641\u0631\u0629",
+    "shop.sold_out": "\u0646\u0641\u062F\u062A \u0627\u0644\u0643\u0645\u064A\u0629",
+    "shop.view_options": "\u0639\u0631\u0636 \u0627\u0644\u062E\u064A\u0627\u0631\u0627\u062A",
+    "shop.none": "\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0646\u062A\u062C\u0627\u062A \u0645\u0639\u0631\u0648\u0636\u0629 \u0628\u0639\u062F.",
+    "shop.fulfilment_note": "\u064A\u062A\u0648\u0644\u0649 {club} \u0623\u0648 \u0634\u0631\u064A\u0643 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0627\u0644\u0645\u0639\u062A\u0645\u062F \u062A\u0646\u0641\u064A\u0630 \u0627\u0644\u0637\u0644\u0628\u0627\u062A. \u064A\u062A\u0645 \u0627\u0644\u062F\u0641\u0639 \u0639\u0644\u0649 \u0635\u0641\u062D\u0629 \u0645\u0632\u0648\u0651\u062F \u0627\u0644\u062E\u062F\u0645\u0629 \u2014 \u0644\u0627 \u062A\u062A\u0644\u0642\u0649 Geronimo \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0648\u0644\u0627 \u062A\u062D\u062A\u0641\u0638 \u0628\u0647\u0627.",
+    "shop.size": "\u0627\u0644\u0645\u0642\u0627\u0633",
+    "shop.quantity": "\u0627\u0644\u0643\u0645\u064A\u0629",
+    "shop.add_to_basket": "\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629",
+    "shop.your_basket": "\u0633\u0644\u062A\u0643",
+    "shop.empty_basket": "\u0633\u0644\u062A\u0643 \u0641\u0627\u0631\u063A\u0629.",
+    "shop.browse": "\u062A\u0635\u0641\u062D \u0627\u0644\u0645\u062A\u062C\u0631",
+    "shop.col_item": "\u0627\u0644\u0645\u0646\u062A\u062C",
+    "shop.col_qty": "\u0627\u0644\u0643\u0645\u064A\u0629",
+    "shop.col_price": "\u0627\u0644\u0633\u0639\u0631",
+    "shop.remove": "\u0625\u0632\u0627\u0644\u0629",
+    "shop.total": "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A",
+    "shop.fee_note": "\u064A\u0634\u0645\u0644 \u0631\u0633\u0648\u0645 \u0645\u0646\u0635\u0629 Geronimo \u0627\u0644\u0628\u0627\u0644\u063A\u0629 {fee} (\u0662\u066B\u0665\u066A)\u060C \u0648\u064A\u064F\u0641\u0635\u062D \u0639\u0646\u0647\u0627 \u0644\u0644\u0646\u0627\u062F\u064A \u0641\u064A \u0643\u0644 \u0637\u0644\u0628.",
+    "shop.delivery_heading": "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+    "shop.email": "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A",
+    "shop.email_hint": "\u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0644\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0637\u0644\u0628 \u0648\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0641\u0642\u0637.",
+    "shop.name": "\u0627\u0644\u0627\u0633\u0645",
+    "shop.address": "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
+    "shop.hosted_title": "\u064A\u062A\u0645 \u0627\u0644\u062F\u0641\u0639 \u0639\u0644\u0649 \u0635\u0641\u062D\u0629 \u0645\u0632\u0648\u0651\u062F \u0627\u0644\u062E\u062F\u0645\u0629.",
+    "shop.hosted_body": "\u0644\u0627 \u062A\u0631\u0649 Geronimo \u0628\u064A\u0627\u0646\u0627\u062A \u0628\u0637\u0627\u0642\u062A\u0643 \u0648\u0644\u0627 \u062A\u062D\u062A\u0641\u0638 \u0628\u0647\u0627. \u0633\u062A\u0639\u0648\u062F \u0625\u0644\u0649 \u0647\u0646\u0627 \u0628\u0631\u0642\u0645 \u0645\u0631\u062C\u0639 \u0637\u0644\u0628\u0643.",
+    "shop.continue_payment": "\u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0625\u0644\u0649 \u0627\u0644\u062F\u0641\u0639 \xB7 {total}",
+    "shop.back_to_shop": "\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u062A\u062C\u0631",
+    "shop.order_ref": "\u0627\u0644\u0637\u0644\u0628 {id}",
+    "shop.authorised_title": "\u062A\u0645\u062A \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0627\u0644\u062F\u0641\u0639",
+    "shop.authorised_body": "\u0637\u0644\u0628\u0643 \u0644\u062F\u0649 {fulfiller}. \u0623\u064F\u0631\u0633\u0644 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0625\u0644\u0649 {email}.",
+    "shop.declined_title": "\u0631\u064F\u0641\u0636 \u0627\u0644\u062F\u0641\u0639",
+    "shop.declined_body": "\u0644\u0645 \u064A\u064F\u062E\u0635\u0645 \u0623\u064A \u0645\u0628\u0644\u063A \u0648\u0623\u064F\u0639\u064A\u062F\u062A \u0627\u0644\u0643\u0645\u064A\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u062E\u0632\u0648\u0646.",
+    "shop.fulfiller_partner": "\u0634\u0631\u064A\u0643 \u0627\u0644\u062A\u0648\u0635\u064A\u0644",
+    "shop.back_to_shop_link": "\u2190 \u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u062A\u062C\u0631",
+    "shop.fulfilled_by": "\u064A\u0646\u0641\u0651\u0630\u0647 {who}.",
+    "follow.heading": "\u062A\u0627\u0628\u0639 {club}",
+    "follow.intro": "\u0627\u0646\u0636\u0645 \u0625\u0644\u0649 {count} \u0645\u0634\u062C\u0639. \u0628\u0644\u0627 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u2014 \u0646\u0631\u0633\u0644 \u0631\u0645\u0632\u0627\u064B \u0645\u0646 \u0633\u062A\u0629 \u0623\u0631\u0642\u0627\u0645 \u0625\u0644\u0649 \u0628\u0631\u064A\u062F\u0643 \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A.",
+    "follow.email_label": "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A",
+    "follow.send_code": "\u0623\u0631\u0633\u0644 \u0627\u0644\u0631\u0645\u0632",
+    "follow.code_heading": "\u0623\u062F\u062E\u0644 \u0627\u0644\u0631\u0645\u0632",
+    "follow.code_sent_to": "\u0623\u064F\u0631\u0633\u0644 \u0627\u0644\u0631\u0645\u0632 \u0625\u0644\u0649 {email}",
+    "follow.demo_code": "\u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062A\u0648\u0636\u064A\u062D\u064A \u064A\u0638\u0647\u0631 \u0627\u0644\u0631\u0645\u0632 \u0647\u0646\u0627 \u0628\u062F\u0644\u0627\u064B \u0645\u0646 \u0625\u0631\u0633\u0627\u0644\u0647: {code}",
+    "follow.code_label": "\u0631\u0645\u0632 \u0645\u0646 \u0633\u062A\u0629 \u0623\u0631\u0642\u0627\u0645",
+    "follow.dob_label": "\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u064A\u0644\u0627\u062F",
+    "follow.dob_optional": "(\u0627\u062E\u062A\u064A\u0627\u0631\u064A)",
+    "follow.dob_hint": "\u064A\u064F\u0633\u062A\u062E\u062F\u0645 \u0641\u0642\u0637 \u0644\u062A\u0637\u0628\u064A\u0642 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0642\u0627\u0635\u0631\u064A\u0646: \u0627\u0644\u0645\u0634\u062C\u0639\u0648\u0646 \u062F\u0648\u0646 \u0633\u0646 \u0627\u0644\u0633\u0627\u062F\u0633\u0629 \u0639\u0634\u0631\u0629 \u0644\u0627 \u064A\u062A\u0644\u0642\u0648\u0646 \u0623\u0628\u062F\u0627\u064B \u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0639\u0627\u0629 \u0623\u0648 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0645\u062E\u0635\u0635\u0629\u060C \u0645\u0647\u0645\u0627 \u0643\u0627\u0646\u062A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0623\u062E\u0631\u0649.",
+    "follow.verify": "\u062A\u062D\u0642\u0651\u0642 \u0648\u062A\u0627\u0628\u0639",
+    "follow.different_email": "\u0627\u0633\u062A\u062E\u062F\u0645 \u0628\u0631\u064A\u062F\u0627\u064B \u0622\u062E\u0631",
+    "follow.controller_note": "{club} \u0647\u0648 \u0627\u0644\u0645\u062A\u062D\u0643\u0645 \u0641\u064A \u0628\u064A\u0627\u0646\u0627\u062A\u0643\u061B \u0648\u062A\u0639\u0627\u0644\u062C\u0647\u0627 Geronimo \u0646\u064A\u0627\u0628\u0629\u064B \u0639\u0646 \u0627\u0644\u0646\u0627\u062F\u064A \u0628\u0645\u0648\u062C\u0628 \u0639\u0642\u062F. \u0633\u062A\u062E\u062A\u0627\u0631 \u0643\u0644 \u0631\u0633\u0627\u0644\u0629 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629 \u0641\u064A \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629\u060C \u0648\u064A\u0645\u0643\u0646\u0643 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0623\u0648 \u0627\u0644\u062D\u0630\u0641 \u0641\u064A \u0623\u064A \u0648\u0642\u062A.",
+    "follow.already": "\u0623\u0646\u062A \u062A\u062A\u0627\u0628\u0639 \u0647\u0630\u0627 \u0627\u0644\u0646\u0627\u062F\u064A \u0628\u0627\u0644\u0641\u0639\u0644.",
+    "follow.already_body": "\u062A\u062D\u0643\u0651\u0645 \u0641\u064A\u0645\u0627 \u062A\u062A\u0644\u0642\u0627\u0647 \u0645\u0646 \u0635\u0641\u062D\u0629 \u062D\u0633\u0627\u0628\u0643.",
+    "follow.go_to_account": "\u0627\u0646\u062A\u0642\u0644 \u0625\u0644\u0649 \u062D\u0633\u0627\u0628\u064A",
+    "account.heading": "\u062D\u0633\u0627\u0628\u0643 \u0641\u064A {club}",
+    "account.verified": "\u062A\u0645 \u0627\u0644\u062A\u062D\u0642\u0642 \u0641\u064A {when}",
+    "account.under_16": "\u062F\u0648\u0646 \u0633\u0646 \u0627\u0644\u0633\u0627\u062F\u0633\u0629 \u0639\u0634\u0631\u0629",
+    "account.not_signed_in": "\u0644\u0645 \u062A\u0633\u062C\u0651\u0644 \u0627\u0644\u062F\u062E\u0648\u0644.",
+    "account.not_signed_in_body": "\u062A\u0627\u0628\u0639 \u0627\u0644\u0646\u0627\u062F\u064A \u0644\u0625\u062F\u0627\u0631\u0629 \u062A\u0641\u0636\u064A\u0644\u0627\u062A\u0643.",
+    "account.deleted": "\u062D\u064F\u0630\u0641\u062A \u0628\u064A\u0627\u0646\u0627\u062A\u0643.",
+    "account.deleted_body": "\u0644\u0645 \u064A\u0639\u062F \u0647\u0630\u0627 \u0627\u0644\u0646\u0627\u062F\u064A \u064A\u062D\u062A\u0641\u0638 \u0628\u0623\u064A \u0634\u064A\u0621 \u064A\u062E\u0635\u0643.",
+    "account.following_heading": "\u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629",
+    "account.following_yes": "\u0623\u0646\u062A \u062A\u062A\u0627\u0628\u0639 {club}.",
+    "account.following_no": "\u0644\u0645 \u062A\u0639\u062F \u062A\u062A\u0627\u0628\u0639 {club}.",
+    "account.follow_again": "\u062A\u0627\u0628\u0639 \u0645\u0631\u0629 \u0623\u062E\u0631\u0649",
+    "account.unfollow": "\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629",
+    "account.suppressed_title": "\u0623\u064F\u0648\u0642\u0641\u062A \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0645\u0648\u062C\u0647\u0629 \u0625\u0644\u064A\u0643.",
+    "account.suppressed_body": "\u0644\u0646 \u062A\u062A\u0644\u0642\u0649 \u0634\u064A\u0626\u0627\u064B \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u0646\u0627\u062F\u064A\u060C \u0628\u063A\u0636 \u0627\u0644\u0646\u0638\u0631 \u0639\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0623\u062F\u0646\u0627\u0647.",
+    "account.consent_heading": "\u0645\u0627 \u062A\u062A\u0644\u0642\u0627\u0647",
+    "account.save_consent": "\u062D\u0641\u0638 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0627\u062A",
+    "account.required": "(\u0645\u0637\u0644\u0648\u0628)",
+    "account.lawful_basis": "\u0627\u0644\u0623\u0633\u0627\u0633 \u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064A: {basis}",
+    "account.minor_title": "\u0628\u0639\u0636 \u0627\u0644\u062E\u064A\u0627\u0631\u0627\u062A \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629.",
+    "account.minor_body": "\u0644\u0623\u0646 \u0647\u0630\u0627 \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0633\u062C\u064E\u0651\u0644 \u0644\u0634\u062E\u0635 \u062F\u0648\u0646 \u0633\u0646 \u0627\u0644\u0633\u0627\u062F\u0633\u0629 \u0639\u0634\u0631\u0629\u060C \u0641\u0625\u0646 \u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0639\u0627\u0629 \u0648\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0645\u062E\u0635\u0635\u0629 \u0645\u062D\u062C\u0648\u0628\u0629 \u0628\u063A\u0636 \u0627\u0644\u0646\u0638\u0631 \u0639\u0646 \u0647\u0630\u0647 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A.",
+    "account.channels_heading": "\u0643\u064A\u0641 \u0646\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0643",
+    "account.save_channels": "\u062D\u0641\u0638 \u0627\u0644\u0642\u0646\u0648\u0627\u062A",
+    "account.channel_gated": "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629 \u0628\u0639\u062F \u2014 \u062A\u0635\u0644 \u0647\u0630\u0647 \u0627\u0644\u0642\u0646\u0627\u0629 \u0641\u064A \u0627\u0644\u0625\u0635\u062F\u0627\u0631 {release}.",
+    "account.data_heading": "\u0628\u064A\u0627\u0646\u0627\u062A\u0643",
+    "account.data_body": "\u064A\u0645\u0643\u0646\u0643 \u0627\u0644\u062D\u0635\u0648\u0644 \u0639\u0644\u0649 \u0646\u0633\u062E\u0629 \u0645\u0646 \u0643\u0644 \u0645\u0627 \u064A\u062D\u062A\u0641\u0638 \u0628\u0647 {club} \u0639\u0646\u0643\u060C \u0623\u0648 \u0637\u0644\u0628 \u062D\u0630\u0641\u0647. \u064A\u062A\u0648\u0644\u0649 \u0627\u0644\u0646\u0627\u062F\u064A \u062A\u0646\u0641\u064A\u0630 \u0637\u0644\u0628 \u0627\u0644\u062D\u0630\u0641 \u0648\u064A\u0624\u0643\u062F\u0647 \u0647\u0646\u0627.",
+    "account.download": "\u062A\u0646\u0632\u064A\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u064A",
+    "account.request_deletion": "\u0637\u0644\u0628 \u0627\u0644\u062D\u0630\u0641",
+    "account.confirm_deletion": "\u062D\u0630\u0641 \u0643\u0644 \u0645\u0627 \u064A\u062D\u062A\u0641\u0638 \u0628\u0647 {club} \u0639\u0646\u0643\u061F \u0644\u0627 \u064A\u0645\u0643\u0646 \u0627\u0644\u062A\u0631\u0627\u062C\u0639 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u062C\u0631\u0627\u0621.",
+    "account.request_received": "\u0648\u0631\u062F \u0641\u064A {when} \xB7 {state}",
+    "account.orders_heading": "\u0637\u0644\u0628\u0627\u062A\u0643",
+    "account.messages_heading": "\u0631\u0633\u0627\u0626\u0644 \u0623\u0631\u0633\u0644\u0646\u0627\u0647\u0627 \u0623\u0648 \u062D\u062C\u0628\u0646\u0627\u0647\u0627",
+    "account.messages_note": "\u062A\u064F\u0633\u062C\u064E\u0651\u0644 \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0645\u062D\u062C\u0648\u0628\u0629 \u0623\u064A\u0636\u0627\u064B\u060C \u0644\u064A\u062A\u0645\u0643\u0646 \u0627\u0644\u0646\u0627\u062F\u064A \u0645\u0646 \u0625\u062B\u0628\u0627\u062A \u0627\u062D\u062A\u0631\u0627\u0645 \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u062A\u0643.",
+    "account.sent": "\u0623\u064F\u0631\u0633\u0644\u062A",
+    "account.withheld": "\u0645\u062D\u062C\u0648\u0628\u0629 ({reason})",
+    "consent.service.label": "\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u062E\u062F\u0645\u0629",
+    "consent.service.description": "\u0631\u0633\u0627\u0626\u0644 \u062A\u062A\u0639\u0644\u0642 \u0628\u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0648\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A.",
+    "consent.match_alerts.label": "\u062A\u0646\u0628\u064A\u0647\u0627\u062A \u0627\u0644\u0645\u0628\u0627\u0631\u064A\u0627\u062A",
+    "consent.match_alerts.description": "\u0627\u0646\u0637\u0644\u0627\u0642 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629 \u0648\u0627\u0644\u0623\u0647\u062F\u0627\u0641 \u0648\u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629 \u0644\u0644\u0623\u0646\u062F\u064A\u0629 \u0627\u0644\u062A\u064A \u062A\u062A\u0627\u0628\u0639\u0647\u0627.",
+    "consent.club_news.label": "\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0646\u0627\u062F\u064A",
+    "consent.club_news.description": "\u0623\u062E\u0628\u0627\u0631 \u0627\u0644\u0646\u0627\u062F\u064A \u0648\u0625\u0639\u0644\u0627\u0646\u0627\u062A\u0647 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064A\u0629.",
+    "consent.commercial.label": "\u0639\u0631\u0648\u0636 \u0627\u0644\u0631\u0639\u0627\u0629 \u0648\u0627\u0644\u0634\u0631\u0643\u0627\u0621",
+    "consent.commercial.description": "\u0639\u0631\u0648\u0636 \u0645\u0646 \u0631\u0639\u0627\u0629 \u0627\u0644\u0646\u0627\u062F\u064A \u0648\u0634\u0631\u0643\u0627\u0626\u0647 \u0627\u0644\u062A\u062C\u0627\u0631\u064A\u064A\u0646.",
+    "consent.profiling.label": "\u0627\u0644\u0627\u0633\u062A\u0647\u062F\u0627\u0641 \u0627\u0644\u0645\u062E\u0635\u0635",
+    "consent.profiling.description": "\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0646\u0634\u0627\u0637\u0643 \u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0631\u0639\u0627\u0629 \u0627\u0644\u062A\u064A \u062A\u0631\u0627\u0647\u0627.",
+    "channel.email": "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A",
+    "channel.push": "\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0627\u0644\u0648\u064A\u0628",
+    "channel.sms": "\u0631\u0633\u0627\u0626\u0644 \u0646\u0635\u064A\u0629",
+    "channel.whatsapp": "\u0648\u0627\u062A\u0633\u0627\u0628",
+    "video.heading": "\u0627\u0644\u0641\u064A\u062F\u064A\u0648",
+    "video.rights_title": "\u062A\u064F\u0641\u062D\u0635 \u0627\u0644\u062D\u0642\u0648\u0642 \u0642\u0628\u0644 \u0625\u0646\u0634\u0627\u0621 \u0623\u064A \u0645\u0634\u063A\u0651\u0644.",
+    "video.rights_body": "\u0627\u0644\u0645\u0634\u0627\u0647\u062F\u0629 \u0645\u0646 \u0625\u0642\u0644\u064A\u0645 {territory}\u060C \u0627\u0644\u0639\u0645\u0631 {age}{entitlement}. \u062A\u062F\u0645\u062C Geronimo \u0645\u0632\u0648\u0651\u062F\u064A\u0646 \u0645\u0639\u062A\u0645\u062F\u064A\u0646 \u0641\u0642\u0637 \u2014 \u0644\u0627 \u064A\u0648\u062C\u062F \u0641\u064A \u0647\u0630\u0627 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0646\u0638\u0627\u0645 \u0627\u0633\u062A\u0642\u0628\u0627\u0644 \u0623\u0648 \u0634\u0628\u0643\u0629 \u062A\u0648\u0632\u064A\u0639 \u0623\u0648 \u062D\u0645\u0627\u064A\u0629 \u0631\u0642\u0645\u064A\u0629 \u0645\u0645\u0644\u0648\u0643\u0629.",
+    "video.with_entitlement": "\u060C \u0635\u0644\u0627\u062D\u064A\u0629 {name}",
+    "video.no_entitlement": "\u060C \u0628\u0644\u0627 \u0635\u0644\u0627\u062D\u064A\u0629",
+    "video.territory": "\u0627\u0644\u0625\u0642\u0644\u064A\u0645",
+    "video.age": "\u0627\u0644\u0639\u0645\u0631",
+    "video.entitlement": "\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0629",
+    "video.none": "\u0644\u0627 \u0634\u064A\u0621",
+    "video.recheck": "\u0625\u0639\u0627\u062F\u0629 \u0641\u062D\u0635 \u0627\u0644\u062D\u0642\u0648\u0642",
+    "video.player_here": "\u0643\u0627\u0646 \u0645\u0634\u063A\u0651\u0644 {provider} \u0633\u064A\u0638\u0647\u0631 \u0647\u0646\u0627",
+    "video.evidence": "\u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062D\u0642\u0648\u0642",
+    "video.holder": "\u0635\u0627\u062D\u0628 \u0627\u0644\u062D\u0642\u0648\u0642",
+    "video.territories": "\u0627\u0644\u0623\u0642\u0627\u0644\u064A\u0645",
+    "video.window": "\u0627\u0644\u0641\u062A\u0631\u0629",
+    "video.no_evidence_on_file": "\u0644\u0627 \u064A\u0648\u062C\u062F \u0625\u062B\u0628\u0627\u062A",
+    "video.state_playable": "\u0642\u0627\u0628\u0644 \u0644\u0644\u062A\u0634\u063A\u064A\u0644",
+    "video.state_restricted": "\u0645\u0642\u064A\u064E\u0651\u062F",
+    "video.state_unavailable": "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D",
+    "video.reason_no_rights": "\u0644\u0627 \u064A\u0648\u062C\u062F \u0625\u062B\u0628\u0627\u062A \u0644\u0644\u062D\u0642\u0648\u0642",
+    "video.reason_no_rights_body": "\u0644\u0646 \u062A\u0639\u0631\u0636 Geronimo \u0623\u064A \u0628\u062B \u062F\u0648\u0646 \u0633\u062C\u0644 \u062D\u0642\u0648\u0642.",
+    "video.reason_territory": "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0641\u064A \u0625\u0642\u0644\u064A\u0645\u0643",
+    "video.reason_territory_body": "\u0627\u0644\u062D\u0642\u0648\u0642 \u0644\u0627 \u062A\u0634\u0645\u0644 {territory}.",
+    "video.reason_blackout": "\u0645\u062D\u062C\u0648\u0628 \u0641\u064A \u0625\u0642\u0644\u064A\u0645\u0643",
+    "video.reason_age": "\u0645\u0642\u064A\u064E\u0651\u062F \u0628\u0627\u0644\u0639\u0645\u0631",
+    "video.reason_age_body": "\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u062F\u0646\u0649 \u0644\u0644\u0639\u0645\u0631 {age}.",
+    "video.reason_entitlement": "\u0645\u0637\u0644\u0648\u0628 \u0635\u0644\u0627\u062D\u064A\u0629",
+    "video.reason_entitlement_body": "\u064A\u062A\u0637\u0644\u0628 \u0635\u0644\u0627\u062D\u064A\u0629 \xAB{name}\xBB.",
+    "video.reason_window_closed": "\u0644\u0645 \u064A\u0639\u062F \u0647\u0630\u0627 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0645\u062A\u0627\u062D\u0627\u064B",
+    "video.reason_not_yet": "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0628\u0639\u062F",
+    "video.reason_not_yet_body": "\u0645\u062A\u0627\u062D \u0627\u0628\u062A\u062F\u0627\u0621\u064B \u0645\u0646 {when}.",
+    "video.reason_provider": "\u0627\u0644\u0645\u0632\u0648\u0651\u062F \u063A\u064A\u0631 \u0645\u0639\u062A\u0645\u062F",
+    "video.unavailable": "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D",
+    "footer.your_data": "\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0648\u062A\u0641\u0636\u064A\u0644\u0627\u062A\u0643",
+    "footer.contact": "\u0627\u062A\u0635\u0644 \u0628\u0646\u0627",
+    "footer.operated_by": "\u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0631\u0633\u0645\u064A \u064A\u062F\u064A\u0631\u0647 {club} \u0639\u0644\u0649 Geronimo.africa. \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0634\u062C\u0639\u064A\u0646 \u064A\u062A\u062D\u0643\u0645 \u0641\u064A\u0647\u0627 \u0627\u0644\u0646\u0627\u062F\u064A\u061B \u0648\u062A\u0639\u0627\u0644\u062C\u0647\u0627 Geronimo \u0628\u0645\u0648\u062C\u0628 \u0639\u0642\u062F.",
+    "footer.published_on": "\u0646\u064F\u0634\u0631 \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u064A {when}.",
+    "preview.title": "\u0645\u0639\u0627\u064A\u0646\u0629 \u2014 \u0645\u0648\u0642\u0639 \u0627\u0644\u0646\u0627\u062F\u064A \u0647\u0630\u0627 \u063A\u064A\u0631 \u0645\u0646\u0634\u0648\u0631.",
+    "preview.body": "\u0644\u0627 \u064A\u0645\u0643\u0646 \u0644\u0644\u0645\u0634\u062C\u0639\u064A\u0646 \u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0639\u062F. \u0627\u0646\u0634\u0631\u0647 \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u064A \u0644\u0648\u062D\u0629 \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0628\u0645\u062C\u0631\u062F \u0627\u0643\u062A\u0645\u0627\u0644 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0625\u0637\u0644\u0627\u0642."
+  }
+};
+
 // geronimo/app/public/shell.js
 function clubShell(ctx2, tenant, activeRoute, body) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const scope = ctx2.platform.store.publicScope(tenant.id);
   const sponsor = tenant.sponsorLockup?.sponsorId ? scope.get("sponsors", tenant.sponsorLockup.sponsorId) : null;
@@ -5322,7 +6509,7 @@ function clubShell(ctx2, tenant, activeRoute, body) {
   const nav = tenant.nav.filter((item) => isNavItemEnabled(ctx2, tenant, item)).map((item) => {
     const href = item.route ? `${base}/${item.route}` : base;
     const active = normalise(activeRoute) === normalise(item.route);
-    return html`<a href="${href}" ${raw(active ? 'aria-current="page"' : "")}>${item.label}</a>`;
+    return html`<a href="${href}" ${raw(active ? 'aria-current="page"' : "")}>${navLabel(t, item)}</a>`;
   });
   return html`
     <a class="skip-link" href="#main">Skip to content</a>
@@ -5335,7 +6522,7 @@ function clubShell(ctx2, tenant, activeRoute, body) {
           <p class="club-header__meta">${tenant.stadium ? `${tenant.stadium} \xB7 ` : ""}${tenant.country}${tenant.founded ? ` \xB7 est. ${tenant.founded}` : ""}</p>
         </div>
         <div class="club-header__actions">
-          ${fan ? html`<a class="btn btn--onDark btn--sm" href="${base}/account">My account</a>` : html`<a class="btn btn--onDark btn--sm" href="${base}/follow">Follow the club</a>`}
+          ${fan ? html`<a class="btn btn--onDark btn--sm" href="${base}/account">${t("common.my_account")}</a>` : html`<a class="btn btn--onDark btn--sm" href="${base}/follow">${t("common.follow_club")}</a>`}
         </div>
       </div>
     </header>
@@ -5343,13 +6530,10 @@ function clubShell(ctx2, tenant, activeRoute, body) {
       <div class="club-nav__inner">${nav}</div>
     </nav>
     ${tenant.status !== "live" ? html`
-      <div class="notice notice--warn" style="border-radius:0;border-left:0;border-right:0;border-top:0">
+      <div class="notice notice--warn" style="border-radius:0;border-inline:0;border-top:0">
         <div>
-          <strong>Preview — this club site is not published.</strong>
-          <div class="small">
-            Supporters cannot reach this address yet. Publish it from Site settings in the admin console,
-            once the launch checklist clears.
-          </div>
+          <strong>${t("preview.title")}</strong>
+          <div class="small">${t("preview.body")}</div>
         </div>
       </div>` : ""}
     ${sponsor ? html`
@@ -5363,19 +6547,20 @@ function clubShell(ctx2, tenant, activeRoute, body) {
     ${clubFooter(ctx2, tenant)}`;
 }
 function platformBar(ctx2, tenant) {
-  const others = ctx2.platform.store.tenants().filter((t) => t.id !== tenant?.id && t.status === "live");
+  const others = ctx2.platform.store.tenants().filter((other) => other.id !== tenant?.id && other.status === "live");
   return html`
     <div class="platform-bar">
       <div class="platform-bar__inner">
         <a class="platform-bar__brand" href="#/">Geronimo<span>.africa</span></a>
         <span class="platform-bar__env">Demo tenant</span>
         <span class="platform-bar__spacer"></span>
-        ${others.map((t) => html`<a href="#/c/${t.slug}">${t.shortName}</a>`)}
+        ${others.map((other) => html`<a href="#/c/${other.slug}">${other.shortName}</a>`)}
         <a href="#/admin">Admin console</a>
       </div>
     </div>`;
 }
 function clubFooter(ctx2, tenant) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   return html`
     <footer style="background:var(--club-secondary);color:#cbd5e1;padding:28px 16px;margin-top:40px">
@@ -5386,17 +6571,41 @@ function clubFooter(ctx2, tenant) {
             <span class="tiny">${tenant.stadium ?? ""}${tenant.stadium ? ", " : ""}${tenant.country}</span>
           </div>
           <div class="row" style="gap:14px">
-            <a class="tiny" style="color:#cbd5e1" href="${base}/account">Your data and preferences</a>
-            <a class="tiny" style="color:#cbd5e1" href="${base}/page/contact">Contact</a>
+            <a class="tiny" style="color:#cbd5e1" href="${base}/account">${t("footer.your_data")}</a>
+            <a class="tiny" style="color:#cbd5e1" href="${base}/page/contact">${t("footer.contact")}</a>
           </div>
         </div>
+        <div class="row" style="gap:8px;align-items:center">
+          <label class="tiny" for="localePicker" style="color:#cbd5e1">${t("common.language")}</label>
+          <select id="localePicker" data-change="switch-locale"
+                  style="width:auto;min-height:34px;font-size:13px;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)">
+            ${LOCALE_CODES.map((code) => html`
+              <option value="${code}" ${raw(code === ctx2.locale ? "selected" : "")}>${LOCALES[code].native}</option>`)}
+          </select>
+        </div>
         <p class="tiny" style="margin:0;opacity:.7">
-          Official site operated by ${tenant.name} on Geronimo.africa.
-          Supporter data is controlled by the club; Geronimo processes it under contract.
-          Site published ${formatDate(tenant.launchedAt ?? tenant.createdAt)}.
+          ${t("footer.operated_by", { club: tenant.name })}
+          ${t("footer.published_on", { when: formatDate(tenant.launchedAt ?? tenant.createdAt) })}
         </p>
       </div>
     </footer>`;
+}
+var STANDARD_NAV = {
+  "": "nav.home",
+  news: "nav.news",
+  fixtures: "nav.fixtures",
+  squad: "nav.squad",
+  shop: "nav.shop",
+  video: "nav.video",
+  "page/academy": "nav.academy",
+  "page/about": "nav.about",
+  "page/contact": "nav.contact"
+};
+var DEFAULT_LABELS = /* @__PURE__ */ new Set(["Home", "News", "Fixtures", "Squad", "Shop", "Video", "Academy", "About the club", "Contact"]);
+function navLabel(t, item) {
+  const key = STANDARD_NAV[normalise(item.route)];
+  if (key && DEFAULT_LABELS.has(item.label)) return t(key);
+  return item.label;
 }
 function isNavItemEnabled(ctx2, tenant, item) {
   const isEnabled2 = ctx2.platform.flagFor(tenant);
@@ -5407,6 +6616,12 @@ function isNavItemEnabled(ctx2, tenant, item) {
 }
 function normalise(route) {
   return String(route ?? "").replace(/^\/+|\/+$/g, "");
+}
+function applyLocale(locale) {
+  const root = document.documentElement;
+  root.lang = locale;
+  root.dir = directionOf(locale);
+  setFormattingLocale(intlTagFor(locale));
 }
 function applyTheme(tenant) {
   const root = document.documentElement;
@@ -5432,8 +6647,43 @@ function applyMeta(tenant, { title = null, description = null } = {}) {
   }
 }
 
+// geronimo/app/locale-session.js
+var KEY2 = "geronimo.locale.v1";
+function read2() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY2) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+function write2(value) {
+  try {
+    localStorage.setItem(KEY2, JSON.stringify(value));
+  } catch {
+  }
+}
+var localeChoice = {
+  get(tenantId) {
+    return read2()[tenantId] ?? null;
+  },
+  set(tenantId, locale) {
+    const all = read2();
+    all[tenantId] = locale;
+    write2(all);
+  },
+  clear(tenantId) {
+    const all = read2();
+    delete all[tenantId];
+    write2(all);
+  }
+};
+function acceptedLanguages() {
+  return Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language].filter(Boolean);
+}
+
 // geronimo/app/public/views.js
 function homeView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const isEnabled2 = ctx2.platform.flagFor(tenant);
   const base = `#/c/${tenant.slug}`;
   const ads = [];
@@ -5443,34 +6693,34 @@ function homeView(ctx2, tenant, scope, visit) {
   const live = liveFixture(scope);
   const next = upcomingFixtures(scope, 3);
   const results = recentResults(scope, 3);
-  const heroAd = sponsorSlot(scope, "home_hero", visit, { variant: "ad--hero" });
+  const heroAd = sponsorSlot(scope, "home_hero", visit, { variant: "ad--hero", t });
   ads.push(heroAd);
-  const leaderboard = sponsorSlot(scope, "home_leaderboard", visit);
+  const leaderboard = sponsorSlot(scope, "home_leaderboard", visit, { t });
   ads.push(leaderboard);
   scope.track("page_view", { route: "home", referrer: "direct" });
   return {
     title: null,
     markup: html`
       <div class="stack">
-        ${live ? liveStrip(scope, live, base) : ""}
+        ${live ? liveStrip(scope, live, base, t) : ""}
 
         ${lead ? html`
           <a class="hero" href="${base}/news/${lead.slug}">
             ${mediaBlock(scope.get("mediaAssets", lead.heroAssetId), { className: "hero__media", seed: lead.id, theme: tenant.theme })}
             <span class="hero__scrim"></span>
-            <span class="hero__body">
-              <p class="eyebrow">${(lead.tags ?? [])[0] ?? "Club news"}</p>
+            <span class="hero__body" dir="auto">
+              <p class="eyebrow">${(lead.tags ?? [])[0] ?? t("common.club_news")}</p>
               <h1>${lead.title}</h1>
               <p>${lead.standfirst}</p>
             </span>
-          </a>` : emptyState("No published articles yet.")}
+          </a>` : emptyState(t("home.no_articles"))}
 
         <div data-ad-index="0">${heroAd.markup}</div>
 
         <div class="grid grid--main">
           <div class="stack">
             ${rest.length ? html`
-              <div class="section-title"><h2>Latest news</h2><a href="${base}/news">All news</a></div>
+              <div class="section-title"><h2>${t("home.latest_news")}</h2><a href="${base}/news">${t("home.all_news")}</a></div>
               <div class="grid grid--3">${rest.map((item) => articleCard(scope, item, `${base}/news`))}</div>` : ""}
             <div data-ad-index="1">${leaderboard.markup}</div>
           </div>
@@ -5478,28 +6728,27 @@ function homeView(ctx2, tenant, scope, visit) {
           <div class="stack">
             ${isEnabled2("match_centre") ? html`
               <div class="card">
-                <div class="card__head"><h2>Next fixtures</h2></div>
+                <div class="card__head"><h2>${t("home.next_fixtures")}</h2></div>
                 <div class="card__body stack">
-                  ${next.length ? next.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState("No fixtures scheduled.")}
+                  ${next.length ? next.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState(t("home.no_fixtures"))}
                 </div>
-                <div class="card__foot"><a class="small" href="${base}/fixtures">Full fixture list</a></div>
+                <div class="card__foot"><a class="small" href="${base}/fixtures">${t("home.full_fixtures")}</a></div>
               </div>
               <div class="card">
-                <div class="card__head"><h2>Recent results</h2></div>
+                <div class="card__head"><h2>${t("home.recent_results")}</h2></div>
                 <div class="card__body stack">
-                  ${results.length ? results.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState("No results yet this season.")}
+                  ${results.length ? results.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState(t("home.no_results"))}
                 </div>
               </div>` : ""}
 
             ${isEnabled2("fan_identity") ? html`
               <div class="card">
-                <div class="card__head"><h2>Join the supporters list</h2></div>
+                <div class="card__head"><h2>${t("home.supporters_title")}</h2></div>
                 <div class="card__body stack">
                   <p class="small muted" style="margin:0">
-                    ${formatNumber(followerCount(scope))} supporters follow ${tenant.shortName} for match alerts and club news.
-                    You choose what you receive, and you can withdraw at any time.
+                    ${t("home.supporters_body", { count: formatNumber(followerCount(scope)), club: tenant.shortName })}
                   </p>
-                  <a class="btn btn--block" href="${base}/follow">Follow ${tenant.shortName}</a>
+                  <a class="btn btn--block" href="${base}/follow">${t("home.supporters_cta", { club: tenant.shortName })}</a>
                 </div>
               </div>` : ""}
           </div>
@@ -5508,23 +6757,24 @@ function homeView(ctx2, tenant, scope, visit) {
     ads
   };
 }
-function liveStrip(scope, fixture, base) {
+function liveStrip(scope, fixture, base, t) {
   const line = scoreline(scope, fixture);
   return html`
     <a class="card" href="${base}/match/${fixture.id}" style="text-decoration:none;color:inherit;border-color:var(--bad)">
       <div class="card__body row row--between">
         <div class="row">
-          <span class="pill pill--live"><span class="live-dot"></span>Live now</span>
+          <span class="pill pill--live"><span class="live-dot"></span>${t("home.live_now")}</span>
           <strong>${line.homeName} ${line.homeScore} – ${line.awayScore} ${line.awayName}</strong>
         </div>
-        <span class="small muted">Open match centre →</span>
+        <span class="small muted">${t("home.open_match_centre")} →</span>
       </div>
     </a>`;
 }
 function newsView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const articles = publishedArticles(scope);
-  const ad = sponsorSlot(scope, "article_inline", visit);
+  const ad = sponsorSlot(scope, "article_inline", visit, { t });
   scope.track("page_view", { route: "news", referrer: "internal" });
   return {
     title: "News",
@@ -5532,18 +6782,19 @@ function newsView(ctx2, tenant, scope, visit) {
     ads: [ad],
     markup: html`
       <div class="stack">
-        <div class="section-title"><h2>Club news</h2><span class="small muted">${formatNumber(articles.length)} published</span></div>
-        ${articles.length ? html`<div class="grid grid--3">${articles.map((item) => articleCard(scope, item, `${base}/news`))}</div>` : emptyState("No published articles yet.")}
+        <div class="section-title"><h2>${t("news.heading")}</h2><span class="small muted">${t("news.published_count", { count: formatNumber(articles.length) })}</span></div>
+        ${articles.length ? html`<div class="grid grid--3">${articles.map((item) => articleCard(scope, item, `${base}/news`))}</div>` : emptyState(t("home.no_articles"))}
         <div data-ad-index="0">${ad.markup}</div>
       </div>`
   };
 }
 function articleView(ctx2, tenant, scope, visit, slug) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const item = scope.find("contentItems", (c) => c.slug === slug && c.type === "article" && c.state === "published");
   if (!item) return notFound(tenant, "That article is not available.");
   const asset = item.heroAssetId ? scope.get("mediaAssets", item.heroAssetId) : null;
-  const ad = sponsorSlot(scope, "article_inline", visit);
+  const ad = sponsorSlot(scope, "article_inline", visit, { t });
   const related = publishedArticles(scope).filter((c) => c.id !== item.id).slice(0, 3);
   scope.track("page_view", { route: `news/${slug}`, referrer: "internal" });
   scope.track("article_view", { contentId: item.id, route: `news/${slug}` });
@@ -5553,28 +6804,29 @@ function articleView(ctx2, tenant, scope, visit, slug) {
     ads: [ad],
     markup: html`
       <article class="stack">
-        <p class="eyebrow">${(item.tags ?? [])[0] ?? "Club news"}</p>
+        <p class="eyebrow">${(item.tags ?? [])[0] ?? t("common.club_news")}</p>
         <h1 style="margin:0;font-size:clamp(22px,5vw,32px);line-height:1.2">${item.title}</h1>
         <p class="muted" style="margin:0;font-size:17px">${item.standfirst}</p>
         <p class="tiny muted" style="margin:0">
           ${item.authorName} · ${formatDate(item.publishedAt, { withTime: true, timezone: tenant.timezone })}
-          · ${readingMinutes(item.body)} min read
+          · ${t("common.min_read", { minutes: readingMinutes(item.body) })}
         </p>
         ${asset ? html`
           <figure style="margin:0">
             ${mediaBlock(asset, { className: "hero__media", seed: item.id, theme: tenant.theme })}
             <figcaption class="tiny muted" style="margin-top:6px">${asset.alt}${asset.credit ? ` \u2014 ${asset.credit}` : ""}</figcaption>
           </figure>` : ""}
-        <div class="prose">${raw(sanitiseHtml(item.body))}</div>
+        <div class="prose" dir="auto">${raw(sanitiseHtml(item.body))}</div>
         <div data-ad-index="0">${ad.markup}</div>
-        ${(item.tags ?? []).length ? html`<div class="row">${item.tags.map((t) => pill(t))}</div>` : ""}
+        ${(item.tags ?? []).length ? html`<div class="row">${item.tags.map((t2) => pill(t2))}</div>` : ""}
         ${related.length ? html`
-          <div class="section-title"><h2>More from the club</h2></div>
+          <div class="section-title"><h2>${t("news.more_from_club")}</h2></div>
           <div class="grid grid--3">${related.map((r) => articleCard(scope, r, `${base}/news`))}</div>` : ""}
       </article>`
   };
 }
 function pageView(ctx2, tenant, scope, visit, slug) {
+  const t = ctx2.t;
   const item = scope.find("contentItems", (c) => c.slug === slug && c.type === "page" && c.state === "published");
   if (!item) return notFound(tenant, "That page is not available.");
   scope.track("page_view", { route: `page/${slug}`, referrer: "internal" });
@@ -5584,13 +6836,14 @@ function pageView(ctx2, tenant, scope, visit, slug) {
     markup: html`
       <article class="stack">
         <h1 style="margin:0">${item.title}</h1>
-        <div class="prose">${raw(sanitiseHtml(item.body))}</div>
+        <div class="prose" dir="auto">${raw(sanitiseHtml(item.body))}</div>
       </article>`
   };
 }
 function fixturesView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
-  const ad = sponsorSlot(scope, "match_sponsor", visit);
+  const ad = sponsorSlot(scope, "match_sponsor", visit, { t });
   const upcoming = scope.list("fixtures", (f) => Date.parse(f.kickOff) >= scope.clock.now()).sort((a, b) => Date.parse(a.kickOff) - Date.parse(b.kickOff));
   const played = scope.list("fixtures", (f) => Date.parse(f.kickOff) < scope.clock.now()).sort((a, b) => Date.parse(b.kickOff) - Date.parse(a.kickOff));
   const form = played.filter((f) => f.state === "locked").slice(0, 5).map(clubResultFor);
@@ -5601,32 +6854,33 @@ function fixturesView(ctx2, tenant, scope, visit) {
     markup: html`
       <div class="stack">
         <div class="row row--between">
-          <h1 style="margin:0;font-size:24px">Fixtures &amp; results</h1>
+          <h1 style="margin:0;font-size:24px">${t("fixtures.heading")}</h1>
           ${form.length ? html`<div class="row" style="gap:4px">
-            <span class="small muted">Form</span>
-            ${form.map((r) => pill(r, r === "W" ? "ok" : r === "L" ? "bad" : ""))}
+            <span class="small muted">${t("common.form")}</span>
+            ${form.map((r) => pill(t(r === "W" ? "common.win" : r === "L" ? "common.loss" : "common.draw"), r === "W" ? "ok" : r === "L" ? "bad" : ""))}
           </div>` : ""}
         </div>
         <div data-ad-index="0">${ad.markup}</div>
-        <div class="section-title"><h2>Upcoming</h2></div>
+        <div class="section-title"><h2>${t("fixtures.upcoming")}</h2></div>
         <div class="stack">
-          ${upcoming.length ? upcoming.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState("No fixtures scheduled.")}
+          ${upcoming.length ? upcoming.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState(t("fixtures.none_upcoming"))}
         </div>
-        <div class="section-title"><h2>Results</h2></div>
+        <div class="section-title"><h2>${t("fixtures.results")}</h2></div>
         <div class="stack">
-          ${played.length ? played.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState("No results yet.")}
+          ${played.length ? played.map((f) => fixtureRow(scope, f, { href: `${base}/match/${f.id}` })) : emptyState(t("fixtures.none_played"))}
         </div>
       </div>`
   };
 }
 function squadView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const players = scope.list("players").sort((a, b) => a.shirtNumber - b.shirtNumber);
   const staff = scope.list("staff");
   const groups = [
-    ["Goalkeepers", ["GK"]],
-    ["Defenders", ["RB", "CB", "LB"]],
-    ["Midfielders", ["CDM", "CM", "CAM"]],
-    ["Forwards", ["RW", "LW", "ST"]]
+    [t("squad.goalkeepers"), ["GK"]],
+    [t("squad.defenders"), ["RB", "CB", "LB"]],
+    [t("squad.midfielders"), ["CDM", "CM", "CAM"]],
+    [t("squad.forwards"), ["RW", "LW", "ST"]]
   ];
   scope.track("page_view", { route: "squad", referrer: "internal" });
   return {
@@ -5634,8 +6888,8 @@ function squadView(ctx2, tenant, scope, visit) {
     ads: [],
     markup: html`
       <div class="stack">
-        <h1 style="margin:0;font-size:24px">First team squad</h1>
-        <p class="muted small" style="margin:0">${tenant.name} · 2026/27 season</p>
+        <h1 style="margin:0;font-size:24px">${t("squad.heading")}</h1>
+        <p class="muted small" style="margin:0">${t("squad.season", { club: tenant.name, season: "2026/27" })}</p>
         <div class="grid grid--2">
           ${groups.map(([label, positions]) => {
       const group = players.filter((p) => positions.includes(p.position));
@@ -5648,7 +6902,7 @@ function squadView(ctx2, tenant, scope, visit) {
                       <li>
                         <span class="lineup__num">${p.shirtNumber}</span>
                         <span>${p.firstName} ${p.lastName}<br><span class="tiny muted">${p.position} · ${p.nationality}</span></span>
-                        <span class="tiny muted">${p.appearances} apps${p.goals ? ` \xB7 ${p.goals} goals` : ""}</span>
+                        <span class="tiny muted">${t("squad.appearances", { count: p.appearances })}${p.goals ? ` \xB7 ${t("squad.goals", { count: p.goals })}` : ""}</span>
                       </li>`)}
                   </ul>
                 </div>
@@ -5656,7 +6910,7 @@ function squadView(ctx2, tenant, scope, visit) {
     })}
         </div>
         <div class="card">
-          <div class="card__head"><h2>Coaching staff</h2></div>
+          <div class="card__head"><h2>${t("squad.staff")}</h2></div>
           <div class="card__body">
             <ul class="lineup">
               ${staff.map((s) => html`<li><span class="lineup__num">—</span><span>${s.name}</span><span class="tiny muted">${s.role}</span></li>`)}
@@ -5667,6 +6921,7 @@ function squadView(ctx2, tenant, scope, visit) {
   };
 }
 function videoView(ctx2, tenant, scope, visit, query) {
+  const t = ctx2.t;
   const isEnabled2 = ctx2.platform.flagFor(tenant);
   if (!isEnabled2("video_orchestration")) return notFound(tenant, "Video is not enabled for this club.");
   const viewer = {
@@ -5681,41 +6936,41 @@ function videoView(ctx2, tenant, scope, visit, query) {
     ads: [],
     markup: html`
       <div class="stack">
-        <h1 style="margin:0;font-size:24px">Video</h1>
-        ${notice(
-      "info",
-      "Rights are checked before a player is built.",
-      `Viewing as territory ${viewer.territory}, age ${viewer.age}${viewer.entitlements.length ? `, entitlement ${viewer.entitlements[0]}` : ", no entitlement"}. Geronimo embeds approved providers only \u2014 there is no owned ingest, CDN or DRM in this release.`
-    )}
+        <h1 style="margin:0;font-size:24px">${t("video.heading")}</h1>
+        ${notice("info", t("video.rights_title"), t("video.rights_body", {
+      territory: viewer.territory,
+      age: viewer.age,
+      entitlement: viewer.entitlements.length ? t("video.with_entitlement", { name: viewer.entitlements[0] }) : t("video.no_entitlement")
+    }))}
         <form class="card" data-form="video-viewer">
           <div class="card__body row" style="gap:12px;align-items:flex-end">
             <div class="form-row" style="flex:1 1 140px">
-              <label for="v-territory">Territory</label>
+              <label for="v-territory">${t("video.territory")}</label>
               <select id="v-territory" name="territory">
-                ${["GH", "KE", "MA", "NG", "GB"].map((t) => html`<option value="${t}" ${raw(t === viewer.territory ? "selected" : "")}>${t}</option>`)}
+                ${["GH", "KE", "MA", "NG", "GB"].map((t2) => html`<option value="${t2}" ${raw(t2 === viewer.territory ? "selected" : "")}>${t2}</option>`)}
               </select>
             </div>
             <div class="form-row" style="flex:1 1 100px">
-              <label for="v-age">Age</label>
+              <label for="v-age">${t("video.age")}</label>
               <input id="v-age" name="age" type="number" min="0" max="120" value="${viewer.age}" />
             </div>
             <div class="form-row" style="flex:1 1 160px">
-              <label for="v-ent">Entitlement</label>
+              <label for="v-ent">${t("video.entitlement")}</label>
               <select id="v-ent" name="entitlement">
-                <option value="">None</option>
+                <option value="">${t("video.none")}</option>
                 <option value="league_replay" ${raw(viewer.entitlements[0] === "league_replay" ? "selected" : "")}>league_replay</option>
               </select>
             </div>
-            <button type="submit" class="btn--subtle">Re-check rights</button>
+            <button type="submit" class="btn--subtle">${t("video.recheck")}</button>
           </div>
         </form>
         <div class="grid grid--2">
-          ${embeds.map((embed) => videoCard(ctx2, tenant, embed, viewer))}
+          ${embeds.map((embed) => videoCard(ctx2, tenant, embed, viewer, t))}
         </div>
       </div>`
   };
 }
-function videoCard(ctx2, tenant, embed, viewer) {
+function videoCard(ctx2, tenant, embed, viewer, t) {
   const resolution = ctx2.platform.providers.video.resolve(embed, viewer);
   const rights = embed.rights;
   return html`
@@ -5723,61 +6978,70 @@ function videoCard(ctx2, tenant, embed, viewer) {
       <div class="card__head">
         <h3>${embed.title}</h3>
         <span class="spacer"></span>
-        ${pill(resolution.state, resolution.state === "playable" ? "ok" : resolution.state === "restricted" ? "warn" : "bad")}
+        ${pill(t(`video.state_${resolution.state}`), resolution.state === "playable" ? "ok" : resolution.state === "restricted" ? "warn" : "bad")}
       </div>
       <div class="card__body stack">
         ${resolution.state === "playable" ? html`<div style="aspect-ratio:16/9;background:#000;border-radius:8px;display:grid;place-items:center;color:#94a3b8;font-size:13px;text-align:center;padding:12px">
-              ${resolution.providerLabel} player would load here<br>
+              ${t("video.player_here", { provider: resolution.providerLabel })}<br>
               <span class="mono tiny" style="opacity:.7;word-break:break-all">${resolution.embedUrl}</span>
             </div>` : html`<div style="aspect-ratio:16/9;background:var(--surface-3);border-radius:8px;display:grid;place-items:center;text-align:center;padding:16px">
               <div>
-                <strong style="display:block">${restrictionTitle(resolution)}</strong>
-                <span class="small muted">${restrictionDetail(resolution)}</span>
+                <strong style="display:block">${restrictionTitle(t, resolution)}</strong>
+                <span class="small muted">${restrictionDetail(t, resolution)}</span>
               </div>
             </div>`}
         <dl class="tiny muted" style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px">
-          <dt>Rights evidence</dt><dd style="margin:0" class="mono">${rights?.evidenceRef ?? "none on file"}</dd>
-          <dt>Holder</dt><dd style="margin:0">${rights?.holder ?? "\u2014"}</dd>
-          <dt>Territories</dt><dd style="margin:0">${rights?.territories?.join(", ") ?? "\u2014"}</dd>
-          <dt>Window</dt><dd style="margin:0">${rights ? `${formatDate(rights.availableFrom)} \u2192 ${formatDate(rights.availableUntil)}` : "\u2014"}</dd>
+          <dt>${t("video.evidence")}</dt><dd style="margin:0" class="mono">${rights?.evidenceRef ?? t("video.no_evidence_on_file")}</dd>
+          <dt>${t("video.holder")}</dt><dd style="margin:0">${rights?.holder ?? "\u2014"}</dd>
+          <dt>${t("video.territories")}</dt><dd style="margin:0">${rights?.territories?.join(", ") ?? "\u2014"}</dd>
+          <dt>${t("video.window")}</dt><dd style="margin:0">${rights ? `${formatDate(rights.availableFrom)} \u2192 ${formatDate(rights.availableUntil)}` : "\u2014"}</dd>
         </dl>
       </div>
     </div>`;
 }
-function restrictionTitle(resolution) {
-  return {
-    no_rights_evidence: "No rights evidence on file",
-    territory: "Not available in your territory",
-    blackout: "Blacked out in your territory",
-    age: "Age restricted",
-    entitlement: "Entitlement required",
-    window_closed: "This video is no longer available",
-    not_yet_available: "Not yet available",
-    provider_not_approved: "Provider not approved",
-    not_found: "Video not found"
-  }[resolution.reason] ?? "Unavailable";
+function restrictionTitle(t, resolution) {
+  const key = {
+    no_rights_evidence: "video.reason_no_rights",
+    territory: "video.reason_territory",
+    blackout: "video.reason_blackout",
+    age: "video.reason_age",
+    entitlement: "video.reason_entitlement",
+    window_closed: "video.reason_window_closed",
+    not_yet_available: "video.reason_not_yet",
+    provider_not_approved: "video.reason_provider"
+  }[resolution.reason];
+  return key ? t(key) : t("video.unavailable");
 }
-function restrictionDetail(resolution) {
-  if (resolution.reason === "no_rights_evidence") return "Geronimo will not display a stream without a rights record. Add one in the admin console.";
-  if (resolution.reason === "entitlement") return `Requires the "${resolution.entitlement}" entitlement.`;
-  if (resolution.reason === "age") return `Minimum age ${resolution.minimumAge}.`;
-  if (resolution.reason === "territory") return `Rights do not cover ${resolution.territory}.`;
-  if (resolution.reason === "not_yet_available") return `Available from ${formatDate(resolution.availableFrom)}.`;
-  return "Check the rights record in the admin console.";
+function restrictionDetail(t, resolution) {
+  switch (resolution.reason) {
+    case "no_rights_evidence":
+      return t("video.reason_no_rights_body");
+    case "entitlement":
+      return t("video.reason_entitlement_body", { name: resolution.entitlement });
+    case "age":
+      return t("video.reason_age_body", { age: resolution.minimumAge });
+    case "territory":
+      return t("video.reason_territory_body", { territory: resolution.territory });
+    case "not_yet_available":
+      return t("video.reason_not_yet_body", { when: formatDate(resolution.availableFrom) });
+    default:
+      return "";
+  }
 }
 function publishedArticles(scope) {
   return scope.list("contentItems", (c) => c.type === "article" && c.state === "published").sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
-function notFound(tenant, message) {
+function notFound(tenant, message, t = (k) => k) {
   return {
-    title: "Not found",
+    title: t("common.not_found"),
     ads: [],
-    markup: html`<div class="stack">${notice("warn", "Not found", message)}<a class="btn btn--ghost" href="#/c/${tenant.slug}">Back to the club home page</a></div>`
+    markup: html`<div class="stack">${notice("warn", t("common.not_found"), message)}<a class="btn btn--ghost" href="#/c/${tenant.slug}">${t("common.back_home")}</a></div>`
   };
 }
 
 // geronimo/app/public/match.js
 function matchView(ctx2, tenant, scope, visit, fixtureId) {
+  const t = ctx2.t;
   const fixture = scope.get("fixtures", fixtureId);
   if (!fixture) {
     return { title: "Match", ads: [], markup: html`<div class="empty">That fixture is not available.</div>` };
@@ -5785,7 +7049,7 @@ function matchView(ctx2, tenant, scope, visit, fixtureId) {
   const line = scoreline(scope, fixture);
   const events = timeline(scope, fixtureId);
   const lineup = scope.find("lineups", (l) => l.fixtureId === fixtureId);
-  const ad = sponsorSlot(scope, "match_sponsor", visit);
+  const ad = sponsorSlot(scope, "match_sponsor", visit, { t });
   const live = ["live", "half_time"].includes(fixture.state);
   const competition = fixture.competitionId ? scope.get("competitions", fixture.competitionId)?.name : "";
   const venue = fixture.venueId ? scope.get("venues", fixture.venueId)?.name : "";
@@ -5805,7 +7069,7 @@ function matchView(ctx2, tenant, scope, visit, fixtureId) {
             </div>
             <div>
               <div class="scoreboard__score" id="liveScore">${line.homeScore} – ${line.awayScore}</div>
-              ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>Live</span>` : pill(stateLabel(fixture.state))}
+              ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>${t("common.live")}</span>` : pill(stateLabel(t, fixture.state))}
             </div>
             <div class="scoreboard__team">
               ${crest(fixture.homeAway === "away" ? tenant.crest : line.opponent?.crest ?? "OPP", "crest--lg")}
@@ -5819,19 +7083,19 @@ function matchView(ctx2, tenant, scope, visit, fixtureId) {
         </div>
 
         ${live ? html`<div class="notice notice--info" id="liveStatus">
-          <div><strong>Live updates are on.</strong>
-          <div class="small" id="liveLatency">Waiting for the next event from the match operator…</div></div>
+          <div><strong>${t("match.live_updates_on")}</strong>
+          <div class="small" id="liveLatency">${t("match.waiting")}</div></div>
         </div>` : ""}
 
         ${fixture.state === "locked" ? notice(
       "ok",
-      "Final result locked",
-      `Confirmed ${formatDate(fixture.resultLockedAt, { withTime: true, timezone: tenant.timezone })}. This result is the source for club statistics and sponsor reporting.`
+      t("match.result_locked"),
+      t("match.result_locked_body", { when: formatDate(fixture.resultLockedAt, { withTime: true, timezone: tenant.timezone }) })
     ) : ""}
 
         ${(fixture.corrections ?? []).length ? notice(
       "warn",
-      "This result was corrected after locking",
+      t("match.corrected"),
       fixture.corrections.map((c) => `${c.from.homeScore}\u2013${c.from.awayScore} \u2192 ${c.to.homeScore}\u2013${c.to.awayScore}: ${c.reason}`).join(" ")
     ) : ""}
 
@@ -5839,18 +7103,18 @@ function matchView(ctx2, tenant, scope, visit, fixtureId) {
 
         <div class="grid grid--main">
           <div class="card">
-            <div class="card__head"><h2>Match events</h2><span class="spacer"></span>
+            <div class="card__head"><h2>${t("match.events")}</h2><span class="spacer"></span>
               <span class="small muted" id="eventCount">${formatNumber(events.length)}</span></div>
             <div class="card__body">
               <ul class="timeline" id="matchTimeline">
                 ${events.length ? events.map((e) => timelineItem(scope, e, tenant)) : ""}
               </ul>
-              ${events.length ? "" : emptyState("No events recorded yet.")}
+              ${events.length ? "" : emptyState(t("match.no_events"))}
             </div>
           </div>
 
           <div class="stack">
-            ${lineup ? lineupCard(scope, lineup) : html`<div class="card"><div class="card__body">${emptyState("Line-ups are published when the operator confirms the squads.")}</div></div>`}
+            ${lineup ? lineupCard(scope, lineup, t) : html`<div class="card"><div class="card__body">${emptyState(t("match.lineups_pending"))}</div></div>`}
           </div>
         </div>
       </div>`,
@@ -5873,7 +7137,7 @@ function matchView(ctx2, tenant, scope, visit, fixtureId) {
         const refreshed = scoreline(scope, current);
         scoreEl.textContent = `${refreshed.homeScore} \u2013 ${refreshed.awayScore}`;
         countEl.textContent = formatNumber(scope.list("matchEvents", (e) => e.fixtureId === fixtureId).length);
-        latencyEl.textContent = latencyMs <= LIVE_LATENCY_TARGET_MS ? `Last update delivered in ${latencyMs} ms \u2014 inside the ${LIVE_LATENCY_TARGET_MS / 1e3}s target.` : `Last update took ${latencyMs} ms, over the ${LIVE_LATENCY_TARGET_MS / 1e3}s target.`;
+        latencyEl.textContent = latencyMs <= LIVE_LATENCY_TARGET_MS ? t("match.delivered_in", { ms: latencyMs, target: LIVE_LATENCY_TARGET_MS / 1e3 }) : t("match.over_target", { ms: latencyMs, target: LIVE_LATENCY_TARGET_MS / 1e3 });
       });
       return unsubscribe;
     }
@@ -5894,7 +7158,7 @@ function timelineItem(scope, event, tenant) {
       </span>
     </li>`;
 }
-function lineupCard(scope, lineup) {
+function lineupCard(scope, lineup, t) {
   const byId = new Map(scope.list("players").map((p) => [p.id, p]));
   const render2 = (ids) => ids.map((id) => {
     const p = byId.get(id);
@@ -5902,32 +7166,35 @@ function lineupCard(scope, lineup) {
   });
   return html`
     <div class="card">
-      <div class="card__head"><h2>Line-up</h2></div>
+      <div class="card__head"><h2>${t("match.lineup")}</h2></div>
       <div class="card__body">
-        <p class="eyebrow">Starting eleven</p>
+        <p class="eyebrow">${t("match.starting_eleven")}</p>
         <ul class="lineup">${render2(lineup.starting)}</ul>
         ${lineup.bench?.length ? html`
-          <p class="eyebrow" style="margin-top:16px">Substitutes</p>
+          <p class="eyebrow" style="margin-top:16px">${t("match.substitutes")}</p>
           <ul class="lineup">${render2(lineup.bench)}</ul>` : ""}
       </div>
     </div>`;
 }
-function stateLabel(state) {
-  return {
-    scheduled: "Scheduled",
-    squads_confirmed: "Squads confirmed",
-    full_time: "Full time",
-    locked: "Final",
-    postponed: "Postponed",
-    abandoned: "Abandoned"
-  }[state] ?? state;
+function stateLabel(t, state) {
+  const key = {
+    scheduled: "match.state_scheduled",
+    squads_confirmed: "match.state_squads",
+    half_time: "match.state_half_time",
+    full_time: "match.state_full_time",
+    locked: "match.state_final",
+    postponed: "match.state_postponed",
+    abandoned: "match.state_abandoned"
+  }[state];
+  return key ? t(key) : state;
 }
 
 // geronimo/app/public/shop.js
 function shopView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const products = scope.list("products", (p) => p.state === "active");
-  const ad = sponsorSlot(scope, "shop_banner", visit);
+  const ad = sponsorSlot(scope, "shop_banner", visit, { t });
   const cart = currentCart(ctx2, tenant, scope);
   scope.track("page_view", { route: "shop", referrer: "internal" });
   return {
@@ -5937,21 +7204,20 @@ function shopView(ctx2, tenant, scope, visit) {
     markup: html`
       <div class="stack">
         <div class="row row--between">
-          <h1 style="margin:0;font-size:24px">Club shop</h1>
+          <h1 style="margin:0;font-size:24px">${t("shop.heading")}</h1>
           <a class="btn btn--ghost btn--sm" href="${base}/cart">
-            Basket${cart?.lines.length ? ` \xB7 ${formatNumber(cart.lines.reduce((n, l) => n + l.quantity, 0))}` : ""}
+            ${t("shop.basket")}${cart?.lines.length ? ` \xB7 ${formatNumber(cart.lines.reduce((n, l) => n + l.quantity, 0))}` : ""}
           </a>
         </div>
         <div data-ad-index="0">${ad.markup}</div>
-        ${products.length ? html`<div class="grid grid--3">${products.map((p) => productCard(scope, p, base, tenant))}</div>` : emptyState("No products on sale yet.")}
+        ${products.length ? html`<div class="grid grid--3">${products.map((p) => productCard(scope, p, base, tenant, t))}</div>` : emptyState(t("shop.none"))}
         <p class="tiny muted" style="margin:0">
-          Orders are fulfilled by ${tenant.name} or its named fulfilment partner. Payment is taken on the provider's
-          hosted page — Geronimo never receives or stores card details.
+          ${t("shop.fulfilment_note", { club: tenant.name })}
         </p>
       </div>`
   };
 }
-function productCard(scope, product, base, tenant) {
+function productCard(scope, product, base, tenant, t) {
   const variants = variantsFor(scope, product.id);
   const inStock = variants.reduce((n, v) => n + v.stock, 0);
   return html`
@@ -5962,14 +7228,15 @@ function productCard(scope, product, base, tenant) {
         <p class="small muted" style="margin:0;flex:1">${product.description}</p>
         <div class="row row--between">
           <span class="product-card__price">${formatMoney2(product.priceMinor, product.currency)}</span>
-          ${inStock > 0 ? pill(`${formatNumber(inStock)} in stock`, "ok") : pill("Sold out", "bad")}
+          ${inStock > 0 ? pill(t("shop.in_stock", { count: formatNumber(inStock) }), "ok") : pill(t("shop.sold_out"), "bad")}
         </div>
         <a class="btn btn--block ${inStock ? "" : "btn--subtle"}" href="${base}/shop/${product.id}"
-           ${raw(inStock ? "" : 'aria-disabled="true"')}>${inStock ? "View options" : "Sold out"}</a>
+           ${raw(inStock ? "" : 'aria-disabled="true"')}>${inStock ? t("shop.view_options") : t("shop.sold_out")}</a>
       </div>
     </div>`;
 }
 function productView(ctx2, tenant, scope, visit, productId) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const product = scope.get("products", productId);
   if (!product) return { title: "Product", ads: [], markup: emptyState("That product is not available.") };
@@ -5982,7 +7249,7 @@ function productView(ctx2, tenant, scope, visit, productId) {
     ads: [],
     markup: html`
       <div class="stack">
-        <a class="small muted" href="${base}/shop">← Back to shop</a>
+        <a class="small muted" href="${base}/shop">${t("shop.back_to_shop_link")}</a>
         <div class="grid grid--2">
           ${mediaBlock(scope.get("mediaAssets", product.imageAssetId), { className: "card", seed: product.id, theme: tenant.theme })}
           <div class="stack">
@@ -5993,22 +7260,22 @@ function productView(ctx2, tenant, scope, visit, productId) {
               <div class="card__body stack">
                 <input type="hidden" name="productId" value="${product.id}" />
                 <div class="field">
-                  <label for="variant">Size</label>
+                  <label for="variant">${t("shop.size")}</label>
                   <select id="variant" name="variantId" required>
                     ${variants.map((v) => html`<option value="${v.id}" ${raw(v.stock ? "" : "disabled")}>
-                      ${v.label}${v.stock ? ` \u2014 ${v.stock} left` : " \u2014 sold out"}
+                      ${v.label}${v.stock ? ` \u2014 ${v.stock}` : ` \u2014 ${t("shop.sold_out")}`}
                     </option>`)}
                   </select>
                 </div>
                 <div class="field">
-                  <label for="qty">Quantity</label>
+                  <label for="qty">${t("shop.quantity")}</label>
                   <input id="qty" name="quantity" type="number" min="1" max="5" value="1" />
                 </div>
-                <button type="submit" class="btn--block">Add to basket</button>
+                <button type="submit" class="btn--block">${t("shop.add_to_basket")}</button>
               </div>
             </form>
             <p class="tiny muted" style="margin:0">
-              Fulfilled by ${product.fulfilledBy === "partner" ? "a named fulfilment partner" : tenant.name}${source ? ` (${source.name})` : ""}.
+              ${t("shop.fulfilled_by", { who: product.fulfilledBy === "partner" ? t("shop.fulfiller_partner") : tenant.name })}${source ? ` (${source.name})` : ""}
             </p>
           </div>
         </div>
@@ -6016,6 +7283,7 @@ function productView(ctx2, tenant, scope, visit, productId) {
   };
 }
 function cartView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const cart = currentCart(ctx2, tenant, scope);
   const lines = cart?.lines ?? [];
@@ -6027,12 +7295,12 @@ function cartView(ctx2, tenant, scope, visit) {
     ads: [],
     markup: html`
       <div class="stack">
-        <h1 style="margin:0;font-size:24px">Your basket</h1>
+        <h1 style="margin:0;font-size:24px">${t("shop.your_basket")}</h1>
         ${lines.length ? html`
           <div class="card">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Item</th><th>Size</th><th class="num">Qty</th><th class="num">Price</th><th></th></tr></thead>
+                <thead><tr><th>${t("shop.col_item")}</th><th>${t("shop.size")}</th><th class="num">${t("shop.col_qty")}</th><th class="num">${t("shop.col_price")}</th><th></th></tr></thead>
                 <tbody>
                   ${lines.map((l) => html`
                     <tr>
@@ -6040,51 +7308,48 @@ function cartView(ctx2, tenant, scope, visit) {
                       <td>${l.variantLabel}</td>
                       <td class="num">${l.quantity}</td>
                       <td class="num">${formatMoney2(l.unitPriceMinor * l.quantity, tenant.currency)}</td>
-                      <td class="num"><button class="btn--subtle btn--sm" data-action="remove-line" data-variant="${l.variantId}">Remove</button></td>
+                      <td class="num"><button class="btn--subtle btn--sm" data-action="remove-line" data-variant="${l.variantId}">${t("shop.remove")}</button></td>
                     </tr>`)}
                 </tbody>
                 <tfoot>
-                  <tr><th colspan="3">Total</th><th class="num">${formatMoney2(total, tenant.currency)}</th><th></th></tr>
+                  <tr><th colspan="3">${t("shop.total")}</th><th class="num">${formatMoney2(total, tenant.currency)}</th><th></th></tr>
                 </tfoot>
               </table>
             </div>
             <div class="card__foot tiny muted">
-              Includes a Geronimo platform fee of ${formatMoney2(feeMinor, tenant.currency)} (2.5%), disclosed to the club on every order.
+              ${t("shop.fee_note", { fee: formatMoney2(feeMinor, tenant.currency) })}
             </div>
           </div>
 
           <form class="card" data-form="checkout">
-            <div class="card__head"><h2>Delivery and contact</h2></div>
+            <div class="card__head"><h2>${t("shop.delivery_heading")}</h2></div>
             <div class="card__body">
               <div class="field">
-                <label for="co-email">Email</label>
+                <label for="co-email">${t("shop.email")}</label>
                 <input id="co-email" name="email" type="email" required autocomplete="email" />
-                <span class="field__hint">Used for order confirmation and delivery updates only.</span>
+                <span class="field__hint">${t("shop.email_hint")}</span>
               </div>
               <div class="field">
-                <label for="co-name">Name</label>
+                <label for="co-name">${t("shop.name")}</label>
                 <input id="co-name" name="name" required autocomplete="name" />
               </div>
               <div class="field">
-                <label for="co-address">Delivery address</label>
+                <label for="co-address">${t("shop.address")}</label>
                 <textarea id="co-address" name="address" required autocomplete="street-address" style="min-height:80px"></textarea>
               </div>
-              ${notice(
-      "info",
-      "Payment happens on the provider's hosted page.",
-      "Geronimo never sees or stores your card details. You will be returned here with your order reference."
-    )}
+              ${notice("info", t("shop.hosted_title"), t("shop.hosted_body"))}
             </div>
             <div class="card__foot row row--end">
-              <button type="submit">Continue to payment · ${formatMoney2(total, tenant.currency)}</button>
+              <button type="submit">${t("shop.continue_payment", { total: formatMoney2(total, tenant.currency) })}</button>
             </div>
           </form>` : html`
-          ${emptyState("Your basket is empty.")}
-          <a class="btn btn--ghost" href="${base}/shop">Browse the shop</a>`}
+          ${emptyState(t("shop.empty_basket"))}
+          <a class="btn btn--ghost" href="${base}/shop">${t("shop.browse")}</a>`}
       </div>`
   };
 }
 function checkoutView(ctx2, tenant, scope, visit, orderId) {
+  const t = ctx2.t;
   const order = scope.get("orders", orderId);
   if (!order) return { title: "Payment", ads: [], markup: emptyState("That order is not available.") };
   const base = `#/c/${tenant.slug}`;
@@ -6094,13 +7359,16 @@ function checkoutView(ctx2, tenant, scope, visit, orderId) {
       ads: [],
       markup: html`
         <div class="stack">
-          <h1 style="margin:0;font-size:24px">Order ${order.id}</h1>
-          ${order.paymentState === "authorised" ? notice("ok", "Payment authorised", `Your order is with ${order.fulfilledBy === "partner" ? "the fulfilment partner" : tenant.name}. Confirmation sent to ${order.contactEmail}.`) : notice("bad", "Payment declined", "No money was taken and the stock has been released.")}
+          <h1 style="margin:0;font-size:24px">${t("shop.order_ref", { id: order.id })}</h1>
+          ${order.paymentState === "authorised" ? notice("ok", t("shop.authorised_title"), t("shop.authorised_body", {
+        fulfiller: order.fulfilledBy === "partner" ? t("shop.fulfiller_partner") : tenant.name,
+        email: order.contactEmail
+      })) : notice("bad", t("shop.declined_title"), t("shop.declined_body"))}
           <div class="card"><div class="card__body">
             <table class="table--compact">
               <tbody>
                 ${order.lines.map((l) => html`<tr><td>${l.name} (${l.variantLabel}) × ${l.quantity}</td><td class="num">${formatMoney2(l.unitPriceMinor * l.quantity, order.currency)}</td></tr>`)}
-                <tr><th>Total</th><th class="num">${formatMoney2(order.totalMinor, order.currency)}</th></tr>
+                <tr><th>${t("shop.total")}</th><th class="num">${formatMoney2(order.totalMinor, order.currency)}</th></tr>
               </tbody>
             </table>
             <p class="tiny muted" style="margin:12px 0 0">
@@ -6108,7 +7376,7 @@ function checkoutView(ctx2, tenant, scope, visit, orderId) {
               fulfilment: ${order.fulfilmentState.replace("_", " ")}
             </p>
           </div></div>
-          <a class="btn btn--ghost" href="${base}/shop">Back to the shop</a>
+          <a class="btn btn--ghost" href="${base}/shop">${t("shop.back_to_shop")}</a>
         </div>`
     };
   }
@@ -6129,7 +7397,7 @@ function checkoutView(ctx2, tenant, scope, visit, orderId) {
             <table class="table--compact">
               <tbody>
                 ${order.lines.map((l) => html`<tr><td>${l.name} (${l.variantLabel}) × ${l.quantity}</td><td class="num">${formatMoney2(l.unitPriceMinor * l.quantity, order.currency)}</td></tr>`)}
-                <tr><th>Total</th><th class="num">${formatMoney2(order.totalMinor, order.currency)}</th></tr>
+                <tr><th>${t("shop.total")}</th><th class="num">${formatMoney2(order.totalMinor, order.currency)}</th></tr>
               </tbody>
             </table>
           </div>
@@ -6154,74 +7422,70 @@ function currentCart(ctx2, tenant, scope) {
 
 // geronimo/app/public/fan.js
 function followView(ctx2, tenant, scope, visit, query) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const fan = fanSession.get(tenant.id);
-  if (fan) return { title: "Follow", ads: [], markup: html`<div class="stack">${notice("ok", "You already follow this club.", "Manage what you receive from your account page.")}<a class="btn" href="${base}/account">Go to my account</a></div>` };
+  if (fan) return { title: t("common.follow_club"), ads: [], markup: html`<div class="stack">${notice("ok", t("follow.already"), t("follow.already_body"))}<a class="btn" href="${base}/account">${t("follow.go_to_account")}</a></div>` };
   const pending = ctx2.pendingRegistration?.[tenant.id] ?? null;
   scope.track("page_view", { route: "follow", referrer: "internal" });
   return {
-    title: `Follow ${tenant.shortName}`,
+    title: t("follow.heading", { club: tenant.shortName }),
     ads: [],
     markup: html`
       <div class="stack" style="max-width:520px;margin:0 auto">
-        <h1 style="margin:0;font-size:24px">Follow ${tenant.name}</h1>
+        <h1 style="margin:0;font-size:24px">${t("follow.heading", { club: tenant.name })}</h1>
         <p class="muted" style="margin:0">
-          Join ${formatNumber(followerCount(scope))} supporters. No password — we send a six-digit code to your email.
+          ${t("follow.intro", { count: formatNumber(followerCount(scope)) })}
         </p>
 
         ${pending ? html`
           <form class="card" data-form="verify-code">
-            <div class="card__head"><h2>Enter your code</h2></div>
+            <div class="card__head"><h2>${t("follow.code_heading")}</h2></div>
             <div class="card__body stack">
               ${notice(
       "info",
-      `Code sent to ${pending.email}`,
-      `In this demo the code is shown here instead of being emailed: ${pending.demoCode}`
+      t("follow.code_sent_to", { email: pending.email }),
+      t("follow.demo_code", { code: pending.demoCode })
     )}
               <div class="field">
-                <label for="otp">Six-digit code</label>
+                <label for="otp">${t("follow.code_label")}</label>
                 <input id="otp" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required
                        pattern="[0-9]{6}" value="${pending.demoCode}" />
               </div>
               <div class="field">
-                <label for="dob">Date of birth <span class="field__hint">(optional)</span></label>
+                <label for="dob">${t("follow.dob_label")} <span class="field__hint">${t("follow.dob_optional")}</span></label>
                 <input id="dob" name="dateOfBirth" type="date" />
-                <span class="field__hint">
-                  Used only to apply the minors rule: supporters under 16 are never targeted with sponsor or
-                  personalised messages, whatever else is switched on.
-                </span>
+                <span class="field__hint">${t("follow.dob_hint")}</span>
               </div>
-              <button type="submit" class="btn--block">Verify and follow</button>
-              <button type="button" class="btn--subtle btn--block" data-action="cancel-registration">Use a different email</button>
+              <button type="submit" class="btn--block">${t("follow.verify")}</button>
+              <button type="button" class="btn--subtle btn--block" data-action="cancel-registration">${t("follow.different_email")}</button>
             </div>
           </form>` : html`
           <form class="card" data-form="start-registration">
-            <div class="card__head"><h2>Your email</h2></div>
+            <div class="card__head"><h2>${t("follow.email_label")}</h2></div>
             <div class="card__body stack">
               <div class="field">
-                <label for="email">Email address</label>
+                <label for="email">${t("follow.email_label")}</label>
                 <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
               </div>
-              <button type="submit" class="btn--block">Send my code</button>
-              <p class="tiny muted" style="margin:0">
-                ${tenant.name} is the controller of your data; Geronimo processes it for the club under contract.
-                You choose every optional message on the next screen, and you can withdraw or delete at any time.
-              </p>
+              <button type="submit" class="btn--block">${t("follow.send_code")}</button>
+              <p class="tiny muted" style="margin:0">${t("follow.controller_note", { club: tenant.name })}</p>
             </div>
           </form>`}
       </div>`
   };
 }
 function accountView(ctx2, tenant, scope, visit) {
+  const t = ctx2.t;
   const base = `#/c/${tenant.slug}`;
   const fan = fanSession.get(tenant.id);
   if (!fan) {
-    return { title: "Account", ads: [], markup: html`<div class="stack">${notice("info", "You are not signed in.", "Follow the club to manage your preferences.")}<a class="btn" href="${base}/follow">Follow ${tenant.shortName}</a></div>` };
+    return { title: t("common.my_account"), ads: [], markup: html`<div class="stack">${notice("info", t("account.not_signed_in"), t("account.not_signed_in_body"))}<a class="btn" href="${base}/follow">${t("home.supporters_cta", { club: tenant.shortName })}</a></div>` };
   }
   const identity = ctx2.platform.store.global("fanIdentities").find((f) => f.id === fan.id);
   if (!identity) {
     fanSession.clear(tenant.id);
-    return { title: "Account", ads: [], markup: notice("info", "Your data has been deleted.", "Nothing is held for you at this club any more.") };
+    return { title: t("common.my_account"), ads: [], markup: notice("info", t("account.deleted"), t("account.deleted_body")) };
   }
   const consents = consentState(scope, fan.id);
   const prefs = preferencesFor(scope, fan.id).channels;
@@ -6232,55 +7496,47 @@ function accountView(ctx2, tenant, scope, visit) {
   const notifications = scope.list("notificationEvents", (n) => n.fanId === fan.id);
   scope.track("page_view", { route: "account", referrer: "internal" });
   return {
-    title: "My account",
+    title: t("common.my_account"),
     ads: [],
     markup: html`
       <div class="stack" style="max-width:720px;margin:0 auto">
         <div class="row row--between">
-          <h1 style="margin:0;font-size:24px">Your ${tenant.shortName} account</h1>
-          <button class="btn--subtle btn--sm" data-action="sign-out">Sign out</button>
+          <h1 style="margin:0;font-size:24px">${t("account.heading", { club: tenant.shortName })}</h1>
+          <button class="btn--subtle btn--sm" data-action="sign-out">${t("common.sign_out")}</button>
         </div>
-        <p class="muted small" style="margin:0">${identity.email} · verified ${formatDate(identity.verifiedAt)}${identity.minor ? " \xB7 under 16" : ""}</p>
+        <p class="muted small" style="margin:0">${identity.email} · ${t("account.verified", { when: formatDate(identity.verifiedAt) })}${identity.minor ? ` \xB7 ${t("account.under_16")}` : ""}</p>
 
-        ${suppressed ? notice(
-      "warn",
-      "Messages to you are stopped.",
-      "You will not receive anything from this club, regardless of the settings below."
-    ) : ""}
+        ${suppressed ? notice("warn", t("account.suppressed_title"), t("account.suppressed_body")) : ""}
 
         <div class="card">
-          <div class="card__head"><h2>Following</h2></div>
+          <div class="card__head"><h2>${t("account.following_heading")}</h2></div>
           <div class="card__body row row--between">
-            <span class="small">${following ? `You follow ${tenant.name}.` : `You no longer follow ${tenant.name}.`}</span>
+            <span class="small">${following ? t("account.following_yes", { club: tenant.name }) : t("account.following_no", { club: tenant.name })}</span>
             <button class="${following ? "btn--subtle" : ""}" data-action="${following ? "unfollow" : "follow"}">
-              ${following ? "Unfollow" : "Follow again"}
+              ${following ? t("account.unfollow") : t("account.follow_again")}
             </button>
           </div>
         </div>
 
         <form class="card" data-form="save-consent">
-          <div class="card__head"><h2>What you receive</h2></div>
+          <div class="card__head"><h2>${t("account.consent_heading")}</h2></div>
           <div class="card__body">
             ${Object.entries(CONSENT_PURPOSES).map(([key, def]) => html`
               <div class="field field--inline">
                 <input type="checkbox" id="c-${key}" name="${key}" ${raw(consents[key] ? "checked" : "")}
                        ${raw(def.required ? "disabled checked" : "")} />
                 <div>
-                  <label for="c-${key}">${def.label}${def.required ? " (required)" : ""}</label>
-                  <span class="field__hint">${def.description} · lawful basis: ${def.lawfulBasis}</span>
+                  <label for="c-${key}">${t(`consent.${key}.label`)}${def.required ? ` ${t("account.required")}` : ""}</label>
+                  <span class="field__hint">${t(`consent.${key}.description`)} · ${t("account.lawful_basis", { basis: def.lawfulBasis })}</span>
                 </div>
               </div>`)}
-            ${identity.minor ? notice(
-      "info",
-      "Some options are unavailable.",
-      "Because this account is registered to someone under 16, sponsor and personalised messages are blocked regardless of these settings."
-    ) : ""}
+            ${identity.minor ? notice("info", t("account.minor_title"), t("account.minor_body")) : ""}
           </div>
-          <div class="card__foot row row--end"><button type="submit">Save consent</button></div>
+          <div class="card__foot row row--end"><button type="submit">${t("account.save_consent")}</button></div>
         </form>
 
         <form class="card" data-form="save-channels">
-          <div class="card__head"><h2>How we reach you</h2></div>
+          <div class="card__head"><h2>${t("account.channels_heading")}</h2></div>
           <div class="card__body">
             ${Object.entries(CHANNELS).map(([key, def]) => {
       const gated = def.flag && !ctx2.platform.flag(def.flag, tenant.id);
@@ -6288,31 +7544,28 @@ function accountView(ctx2, tenant, scope, visit) {
                 <div class="field field--inline">
                   <input type="checkbox" id="ch-${key}" name="${key}" ${raw(prefs[key] ? "checked" : "")} ${raw(gated ? "disabled" : "")} />
                   <div>
-                    <label for="ch-${key}">${def.label}</label>
-                    ${gated ? html`<span class="field__hint">Not available yet — this channel ships in Release ${def.release}.</span>` : ""}
+                    <label for="ch-${key}">${t(`channel.${key}`)}</label>
+                    ${gated ? html`<span class="field__hint">${t("account.channel_gated", { release: def.release })}</span>` : ""}
                   </div>
                 </div>`;
     })}
           </div>
-          <div class="card__foot row row--end"><button type="submit">Save channels</button></div>
+          <div class="card__foot row row--end"><button type="submit">${t("account.save_channels")}</button></div>
         </form>
 
         <div class="card">
-          <div class="card__head"><h2>Your data</h2></div>
+          <div class="card__head"><h2>${t("account.data_heading")}</h2></div>
           <div class="card__body stack">
-            <p class="small muted" style="margin:0">
-              You can take a copy of everything ${tenant.name} holds about you, or ask for it to be deleted.
-              A deletion request is actioned by the club and confirmed here.
-            </p>
+            <p class="small muted" style="margin:0">${t("account.data_body", { club: tenant.name })}</p>
             <div class="row">
-              <button class="btn--ghost" data-action="request-export">Download my data</button>
-              <button class="btn--danger" data-action="request-deletion">Request deletion</button>
+              <button class="btn--ghost" data-action="request-export">${t("account.download")}</button>
+              <button class="btn--danger" data-action="request-deletion">${t("account.request_deletion")}</button>
             </div>
             ${requests.length ? html`
               <ul class="audit-list">
                 ${requests.map((r) => html`<li>
-                  <span class="audit-list__action">${r.kind} request</span>
-                  <span class="audit-list__meta">Received ${formatDate(r.receivedAt, { withTime: true })} · ${r.state}</span>
+                  <span class="audit-list__action">${r.kind}</span>
+                  <span class="audit-list__meta">${t("account.request_received", { when: formatDate(r.receivedAt, { withTime: true }), state: r.state })}</span>
                 </li>`)}
               </ul>` : ""}
           </div>
@@ -6320,7 +7573,7 @@ function accountView(ctx2, tenant, scope, visit) {
 
         ${orders.length ? html`
           <div class="card">
-            <div class="card__head"><h2>Your orders</h2></div>
+            <div class="card__head"><h2>${t("account.orders_heading")}</h2></div>
             <div class="card__body">
               <table class="table--compact">
                 <thead><tr><th>Order</th><th>Status</th><th>Fulfilment</th></tr></thead>
@@ -6337,18 +7590,16 @@ function accountView(ctx2, tenant, scope, visit) {
 
         ${notifications.length ? html`
           <div class="card">
-            <div class="card__head"><h2>Messages we sent or withheld</h2></div>
+            <div class="card__head"><h2>${t("account.messages_heading")}</h2></div>
             <div class="card__body">
               <ul class="audit-list">
                 ${notifications.slice(-6).reverse().map((n) => html`<li>
                   <span class="audit-list__action">${n.kind} · ${n.channel}</span>
                   <span class="audit-list__meta">${formatDate(n.at, { withTime: true })} ·
-                    ${n.state === "sent" ? "sent" : `withheld (${n.reason})`}</span>
+                    ${n.state === "sent" ? t("account.sent") : t("account.withheld", { reason: n.reason })}</span>
                 </li>`)}
               </ul>
-              <p class="tiny muted" style="margin:10px 0 0">
-                Withheld messages are logged too, so the club can show that your choices were honoured.
-              </p>
+              <p class="tiny muted" style="margin:10px 0 0">${t("account.messages_note")}</p>
             </div>
           </div>` : ""}
       </div>`
@@ -6361,6 +7612,13 @@ function renderPublic(ctx2, { slug, view, params = {}, query = {} }) {
   const tenant = store.tenantBySlug(slug);
   if (!tenant) return renderMissingClub(ctx2, slug);
   applyTheme(tenant);
+  ctx2.locale = resolveLocale({
+    chosen: localeChoice.get(tenant.id),
+    tenantLocale: tenant.locale,
+    accepted: acceptedLanguages()
+  });
+  ctx2.t = translator(ctx2.locale);
+  applyLocale(ctx2.locale);
   const scope = store.publicScope(tenant.id);
   const isEnabled2 = ctx2.platform.flagFor(tenant);
   const result = pickView(ctx2, tenant, scope, view, params, query, isEnabled2);
@@ -6397,7 +7655,7 @@ function navRouteFor(view) {
   }[view] ?? "";
 }
 function pickView(ctx2, tenant, scope, view, params, query, isEnabled2) {
-  const gate = (flag, fn) => isEnabled2(flag) ? fn() : notFound(tenant, "That section is not enabled for this club.");
+  const gate = (flag, fn) => isEnabled2(flag) ? fn() : notFound(tenant, ctx2.t("common.not_found"), ctx2.t);
   switch (view) {
     case "home":
       return homeView(ctx2, tenant, scope, visitState);
@@ -6428,7 +7686,7 @@ function pickView(ctx2, tenant, scope, view, params, query, isEnabled2) {
     case "account":
       return gate("fan_identity", () => accountView(ctx2, tenant, scope, visitState));
     default:
-      return notFound(tenant, "That page does not exist.");
+      return notFound(tenant, ctx2.t("common.not_found"), ctx2.t);
   }
 }
 function wireActions(ctx2, tenant, scope, root) {
@@ -6437,6 +7695,13 @@ function wireActions(ctx2, tenant, scope, root) {
   const providers = ctx2.platform.providers;
   const isEnabled2 = ctx2.platform.flagFor(tenant);
   const reload = () => Router.go(Router.path().replace(/^#/, ""));
+  const offChange = onChange(root, {
+    "switch-locale": (el) => {
+      if (!isLocale(el.value)) return;
+      localeChoice.set(tenant.id, el.value);
+      reload();
+    }
+  });
   const offAction = onAction(root, {
     "sponsor-click": (el) => {
       recordClick(scope, {
@@ -6475,7 +7740,7 @@ function wireActions(ctx2, tenant, scope, root) {
       reload();
     },
     "request-deletion": () => {
-      if (!window.confirm(`Delete everything ${tenant.name} holds about you? This cannot be undone.`)) return;
+      if (!window.confirm(ctx2.t("account.confirm_deletion", { club: tenant.name }))) return;
       const fan = fanSession.get(tenant.id);
       const request = requestDeletion(store, tenant.id, fan.id);
       executeDeletion(store, clubOfficerSession(tenant), tenant.id, request.id);
@@ -6587,6 +7852,7 @@ function wireActions(ctx2, tenant, scope, root) {
   return () => {
     offAction();
     offSubmit();
+    offChange();
   };
 }
 function clubOfficerSession(tenant) {
@@ -6610,6 +7876,7 @@ function notifyOrder(ctx2, tenant, order) {
 }
 function renderMissingClub(ctx2, slug) {
   applyTheme(null);
+  applyLocale("en");
   setHtml(ctx2.root, html`
     <div class="stack" style="max-width:560px;margin:60px auto;padding:0 16px">
       <h1>No club at that address</h1>
@@ -6623,6 +7890,7 @@ function renderMissingClub(ctx2, slug) {
 // geronimo/app/public/network.js
 function renderNetwork(ctx2) {
   applyTheme(null);
+  applyLocale("en");
   applyMeta(null, { title: null, description: "The club operating system for African football." });
   const store = ctx2.platform.store;
   const dashboard = platformDashboard(store, SEED_SESSION);
@@ -9302,6 +10570,7 @@ function renderAdmin(ctx2, { section = "overview", id = null, query = {} } = {})
   const root = ctx2.root;
   if (!ctx2.adminSession) {
     applyTheme(null);
+    applyLocale("en");
     document.title = "Admin console | Geronimo.africa";
     setHtml(root, signInView(ctx2, ctx2.pendingMfa));
     return wireSignIn(ctx2, root);
@@ -9316,6 +10585,7 @@ function renderAdmin(ctx2, { section = "overview", id = null, query = {} } = {})
     };
   }
   applyTheme(tenant);
+  applyLocale("en");
   document.title = `${sectionLabel(section)} \xB7 ${tenant.shortName} | Geronimo admin`;
   const scope = store.scoped(ctx2.adminSession, tenant.id);
   const definition = SECTIONS.find((s) => s.key === section);

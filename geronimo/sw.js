@@ -6,10 +6,10 @@
  * on a failing connection still gets the site and the last data they loaded;
  * live updates resume when the connection does.
  *
- * Cache version: b404b47c5eef
+ * Cache version: 9c8c251ffa37
  */
 
-const VERSION = 'b404b47c5eef';
+const VERSION = '9c8c251ffa37';
 const CACHE = 'geronimo-' + VERSION;
 
 const PRECACHE = [
@@ -36,6 +36,7 @@ const PRECACHE = [
   "app/core-imports.js",
   "app/dom.js",
   "app/fan-session.js",
+  "app/locale-session.js",
   "app/main.js",
   "app/public/fan.js",
   "app/public/index.js",
@@ -55,6 +56,7 @@ const PRECACHE = [
   "core/adapters/video.js",
   "core/events.js",
   "core/flags.js",
+  "core/i18n.js",
   "core/platform.js",
   "core/rbac.js",
   "core/realtime.js",

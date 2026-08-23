@@ -50,17 +50,38 @@ export function setHtml(target, fragment) {
 
 // ------------------------------------------------------------- formatting
 
+/*
+ * Dates, numbers and money follow the locale being rendered, not the developer's.
+ * The spec's localisation requirement is "Unicode, timezone/date/score formats" —
+ * a translated page that still prints 13 Sept 2026 and 1,234 in every market has
+ * only done half the job. The admin console renders in English and sets this back
+ * to `en-GB`, so the two surfaces never bleed into each other.
+ */
+let formattingLocale = 'en-GB';
+
+export function setFormattingLocale(intlTag) {
+  formattingLocale = intlTag || 'en-GB';
+}
+
+export function currentFormattingLocale() {
+  return formattingLocale;
+}
+
 export function formatMoney(minor, currency = 'USD') {
   const value = (minor ?? 0) / 100;
   try {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
+    return new Intl.NumberFormat(formattingLocale, { style: 'currency', currency, maximumFractionDigits: value % 1 === 0 ? 0 : 2 }).format(value);
   } catch {
     return `${currency} ${value.toFixed(2)}`;
   }
 }
 
 export function formatNumber(value) {
-  return new Intl.NumberFormat('en-GB').format(value ?? 0);
+  try {
+    return new Intl.NumberFormat(formattingLocale).format(value ?? 0);
+  } catch {
+    return String(value ?? 0);
+  }
 }
 
 export function formatDate(iso, { withTime = false, timezone = undefined } = {}) {
@@ -69,12 +90,20 @@ export function formatDate(iso, { withTime = false, timezone = undefined } = {})
   if (Number.isNaN(date.getTime())) return '—';
   const options = { day: 'numeric', month: 'short', year: 'numeric', timeZone: timezone };
   if (withTime) Object.assign(options, { hour: '2-digit', minute: '2-digit' });
-  return new Intl.DateTimeFormat('en-GB', options).format(date);
+  try {
+    return new Intl.DateTimeFormat(formattingLocale, options).format(date);
+  } catch {
+    return date.toISOString().slice(0, 10);
+  }
 }
 
 export function formatTime(iso, timezone = undefined) {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
+  try {
+    return new Intl.DateTimeFormat(formattingLocale, { hour: '2-digit', minute: '2-digit', timeZone: timezone }).format(new Date(iso));
+  } catch {
+    return '—';
+  }
 }
 
 export function relativeTime(iso, nowMs) {
@@ -85,12 +114,16 @@ export function relativeTime(iso, nowMs) {
     ['year', 365 * 24 * 3600e3], ['month', 30 * 24 * 3600e3], ['day', 24 * 3600e3],
     ['hour', 3600e3], ['minute', 60e3]
   ];
-  for (const [unit, ms] of units) {
-    if (abs >= ms) {
-      return new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' }).format(Math.round(diff / ms), unit);
+  try {
+    for (const [unit, ms] of units) {
+      if (abs >= ms) {
+        return new Intl.RelativeTimeFormat(formattingLocale, { numeric: 'auto' }).format(Math.round(diff / ms), unit);
+      }
     }
+    return new Intl.RelativeTimeFormat(formattingLocale, { numeric: 'auto' }).format(0, 'second');
+  } catch {
+    return '—';
   }
-  return 'just now';
 }
 
 export function pluralise(n, singular, plural = `${singular}s`) {

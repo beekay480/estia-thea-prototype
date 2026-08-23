@@ -10,7 +10,7 @@
 
 import { setHtml, onAction, onSubmit, onChange, toast, downloadFile, html } from '../dom.js';
 import { Router } from '../router.js';
-import { applyTheme } from '../public/shell.js';
+import { applyTheme, applyLocale } from '../public/shell.js';
 import { adminShell, signInView, pageHeader, forbidden, SECTIONS, DEMO_USERS } from './shell.js';
 import { ROLES, can, isPlatformRole } from '../../core/rbac.js';
 
@@ -43,6 +43,7 @@ export function renderAdmin(ctx, { section = 'overview', id = null, query = {} }
   // --- not signed in -------------------------------------------------------
   if (!ctx.adminSession) {
     applyTheme(null);
+    applyLocale('en');
     document.title = 'Admin console | Geronimo.africa';
     setHtml(root, signInView(ctx, ctx.pendingMfa));
     return wireSignIn(ctx, root);
@@ -58,6 +59,7 @@ export function renderAdmin(ctx, { section = 'overview', id = null, query = {} }
     return () => {};
   }
   applyTheme(tenant);
+  applyLocale('en');   // the console is English; a club's locale must not leak into it
   document.title = `${sectionLabel(section)} · ${tenant.shortName} | Geronimo admin`;
 
   const scope = store.scoped(ctx.adminSession, tenant.id);

@@ -57,7 +57,8 @@ export function mediaBlock(asset, { className = '', seed = '', theme } = {}) {
  * `measure()` once the node is on screen, so an impression is only counted when
  * the unit was actually viewable — the definition the report depends on.
  */
-export function sponsorSlot(scope, placementKey, sessionState, { variant = '' } = {}) {
+export function sponsorSlot(scope, placementKey, sessionState, { variant = '', t = null } = {}) {
+  const label = t ? t('common.sponsored') : 'Sponsored';
   const selection = commercial.selectCreative(scope, placementKey, sessionState);
 
   if (selection.unfilled) {
@@ -74,9 +75,9 @@ export function sponsorSlot(scope, placementKey, sessionState, { variant = '' } 
        data-action="sponsor-click" data-campaign="${campaign.id}" data-creative="${creative.id}" data-placement="${placement.id}"
        aria-label="${creative.alt}"
        style="background:${creative.background};color:${creative.foreground}">
-      <span class="ad__label">Sponsored</span>
+      <span class="ad__label">${label}</span>
       <span class="ad__inner">
-        <span class="ad__text">
+        <span class="ad__text" dir="auto">
           <span class="ad__headline">${creative.headline}</span>
           <span class="ad__body">${creative.body}</span>
         </span>
@@ -143,7 +144,8 @@ export function observeSponsorUnits(root, measurements) {
 
 // --------------------------------------------------------------- fixtures
 
-export function fixtureRow(scope, fixture, { href = null } = {}) {
+export function fixtureRow(scope, fixture, { href = null, t = null } = {}) {
+  const label = t ?? ((key) => DEFAULT_FIXTURE_LABELS[key] ?? key);
   const line = scoreline(scope, fixture);
   const played = ['locked', 'full_time'].includes(fixture.state);
   const live = ['live', 'half_time'].includes(fixture.state);
@@ -160,10 +162,11 @@ export function fixtureRow(scope, fixture, { href = null } = {}) {
         ${crest(fixture.homeAway === 'away' ? scope.tenant.crest : (line.opponent?.crest ?? 'OPP'), 'crest--sm')}
       </span>
       <span class="fixture__meta">
-        ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>Live</span>` : ''}
-        ${fixture.state === 'locked' ? pill(clubResultFor(fixture) === 'W' ? 'Win' : clubResultFor(fixture) === 'L' ? 'Loss' : 'Draw',
+        ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>${label('common.live')}</span>` : ''}
+        ${fixture.state === 'locked' ? pill(
+            label(clubResultFor(fixture) === 'W' ? 'common.win' : clubResultFor(fixture) === 'L' ? 'common.loss' : 'common.draw'),
             clubResultFor(fixture) === 'W' ? 'ok' : clubResultFor(fixture) === 'L' ? 'bad' : '') : ''}
-        ${fixture.state === 'squads_confirmed' ? pill('Squads confirmed', 'info') : ''}
+        ${fixture.state === 'squads_confirmed' ? pill(label('match.state_squads'), 'info') : ''}
         <span>${formatDate(fixture.kickOff, { withTime: true, timezone: scope.tenant.timezone })}</span>
         ${competition ? html`<span>${competition}</span>` : ''}
         ${venue && fixture.homeAway === 'home' ? html`<span>${venue}</span>` : ''}
@@ -171,6 +174,12 @@ export function fixtureRow(scope, fixture, { href = null } = {}) {
     </a>`;
   return tag;
 }
+
+/** English labels for callers that render outside a localised club page (the console). */
+const DEFAULT_FIXTURE_LABELS = {
+  'common.live': 'Live', 'common.win': 'Win', 'common.loss': 'Loss', 'common.draw': 'Draw',
+  'match.state_squads': 'Squads confirmed'
+};
 
 function timeOf(fixture, scope) {
   try {
@@ -188,7 +197,7 @@ export function articleCard(scope, item, hrefBase) {
   return html`
     <a class="article-card" href="${hrefBase}/${item.slug}">
       ${mediaBlock(asset, { className: 'article-card__media', seed: item.id, theme: scope.tenant.theme })}
-      <span class="article-card__body">
+      <span class="article-card__body" dir="auto">
         <p class="eyebrow">${(item.tags ?? [])[0] ?? 'Club news'}</p>
         <h3>${item.title}</h3>
         <p>${item.standfirst}</p>
