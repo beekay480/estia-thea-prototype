@@ -169,6 +169,26 @@ application to the device first.
 
 ---
 
+## 7a. Design system
+
+One stylesheet, no per-club CSS — club identity arrives entirely through the
+`--club-*` custom properties the tenant theme sets at runtime, which is what keeps
+the site factory code-free.
+
+Two treatments sit on the same tokens. The public club site is editorial; the
+console is information design. Semantic colour is reserved for state and never
+overlaps a club's accent, so severity cannot be read as branding.
+
+Typefaces are embedded as woff2 data URIs rather than linked. Google Fonts would
+have worked, but it puts a blocking third-party request in front of first paint on
+the mobile networks section 14 sets an LCP target for, and it leaves the offline PWA
+shell rendering in a fallback face. `build-fonts.mjs` fetches them once; the result
+is committed, so a normal build needs no network.
+
+Layout is written on logical properties throughout, so the whole interface mirrors
+for Arabic from the `dir` attribute alone (§ localisation). The few genuinely
+physical values — the device's safe-area insets — stay physical on purpose.
+
 ## 8. Security and privacy decisions
 
 - **Sanitisation at the boundary.** Editor HTML is filtered against an allow-list on

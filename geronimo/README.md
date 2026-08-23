@@ -61,6 +61,39 @@ behind a sticky bar carrying the current section and club, so content starts at 
 top of every screen instead of below a full page of navigation. Tapping a section
 navigates and closes the drawer. Sign out lives inside it.
 
+## Design
+
+Two surfaces, two treatments. The **public club site** is the fan-facing brand
+surface and gets an editorial treatment; the **admin console** is an operator tool
+and gets information design — denser, calmer, state encoded in form as well as
+colour.
+
+**Type.** Archivo Black carries display — scorelines, page titles, the club name —
+and nothing else, so it keeps its force. Public Sans carries everything else,
+including dense operator tables, where open apertures matter more than personality.
+Both are embedded as woff2 data URIs in `assets/fonts.css` rather than linked, so
+the product makes no third-party request at first paint on a slow network, and the
+offline shell renders in the right face. Regenerate with
+`node geronimo/build-fonts.mjs` only when changing the typefaces.
+
+**Colour.** Club identity drives everything through the `--club-*` properties, set
+at runtime from tenant data. The neutrals around them are chosen, not inherited: a
+near-neutral with tiny chroma that has to sit under a green club, a red one and a
+blue one without fighting any of them. Semantic colour — good, warning, critical —
+is reserved for state and is never a club's accent, so "this needs attention" can
+never be confused with "this is the club's brand".
+
+**Both themes.** The palette is defined once on `:root` and only redefined in the
+dark blocks, so the un-stamped default — what most viewers see — resolves as a
+complete set. Dark is selected, not inverted: a warm-black ground that suits a
+floodlit evening, with the semantic colours re-stepped so they carry rather than glow.
+
+**Where the boldness goes.** Match day. The scoreboard gets the display face at full
+size, a club-colour touchline and a floodlight fall-off; everything around it stays
+quiet. There are no sparklines anywhere — the demo data has no honest time series
+behind it, and a trend line drawn from nothing is worse than no trend. Stat tiles
+carry a meter only where a real target exists, showing distance to that gate.
+
 ## Languages
 
 The supporter-facing site ships in English, French, Portuguese, Swahili and Arabic,

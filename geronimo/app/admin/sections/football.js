@@ -153,9 +153,11 @@ export function matchdaySection(ctx, scope, tenant, fixtureId) {
             <div class="scoreboard__team"><span>${line.homeName}</span></div>
             <div>
               <div class="scoreboard__score">${line.homeScore} – ${line.awayScore}</div>
-              ${['live', 'half_time'].includes(target.state)
-                ? html`<span class="pill pill--live"><span class="live-dot"></span>${target.state === 'half_time' ? 'Half time' : 'Live'}</span>`
-                : pill(target.state.replace('_', ' '))}
+              <div class="scoreboard__state">
+                ${['live', 'half_time'].includes(target.state)
+                  ? html`<span class="pill pill--live"><span class="live-dot"></span>${target.state === 'half_time' ? 'Half time' : 'Live'}</span>`
+                  : pill(target.state.replace('_', ' '))}
+              </div>
             </div>
             <div class="scoreboard__team"><span>${line.awayName}</span></div>
           </div>

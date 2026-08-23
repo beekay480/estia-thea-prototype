@@ -50,11 +50,25 @@ export function overviewSection(ctx, scope, tenant) {
       ${statCard('Followers', formatNumber(club.followers),
         club.followerConversionPct === null ? 'No registrations yet' : `${club.followerConversionPct}% of registrations`)}
       ${statCard('Posts this week', formatNumber(club.postsLastSevenDays),
-        `Target ${club.contentCadenceTarget} · last ${club.lastPublishedAt ? relativeTime(club.lastPublishedAt, scope.clock.now()) : 'never'}`)}
+        `Last published ${club.lastPublishedAt ? relativeTime(club.lastPublishedAt, scope.clock.now()) : 'never'}`,
+        { meter: {
+            value: club.postsLastSevenDays, target: club.contentCadenceTarget,
+            ceiling: Math.max(club.contentCadenceTarget * 2, club.postsLastSevenDays),
+            caption: `Cadence gate — target ${club.contentCadenceTarget} a week`
+          } })}
       ${statCard('Fixture compliance', club.fixtureCompliance.pct === null ? '—' : `${club.fixtureCompliance.pct}%`,
-        `${club.fixtureCompliance.onTime}/${club.fixtureCompliance.played} locked on time · target ${club.fixtureCompliance.target}%`)}
+        `${club.fixtureCompliance.onTime}/${club.fixtureCompliance.played} locked on time`,
+        club.fixtureCompliance.pct === null ? {} : { meter: {
+            value: club.fixtureCompliance.pct, target: club.fixtureCompliance.target, ceiling: 100,
+            caption: `Operator gate — target ${club.fixtureCompliance.target}%`
+          } })}
       ${statCard('Live update p95', club.liveLatencyP95Ms === null ? '—' : `${formatNumber(club.liveLatencyP95Ms)} ms`,
-        `Target ${LIVE_LATENCY_TARGET_MS / 1000}s · ${formatNumber(club.liveLatencySamples)} samples`)}
+        `${formatNumber(club.liveLatencySamples)} delivered events`,
+        club.liveLatencyP95Ms === null ? {} : { meter: {
+            value: club.liveLatencyP95Ms, target: LIVE_LATENCY_TARGET_MS, lowerIsBetter: true,
+            ceiling: LIVE_LATENCY_TARGET_MS * 1.4,
+            caption: `Reliability gate — target ${LIVE_LATENCY_TARGET_MS / 1000}s`
+          } })}
       ${statCard('Sponsor impressions', formatNumber(commercial.impressions),
         `${commercial.ctrPct}% CTR · fill ${commercial.fillRatePct ?? '—'}%`)}
       ${statCard('Support hours', formatNumber(economics.supportHours),
@@ -157,7 +171,10 @@ function attentionList(ctx, scope, tenant, club, commercial) {
   }
 
   if (!items.length) return emptyState('Nothing needs attention. Every gate is inside target for this club.');
-  return html`<div class="stack">${items.map(([kind, title, body]) => notice(kind, title, body))}</div>`;
+  // Most serious first: an operator reads down, and the ordering is the triage.
+  const rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+  items.sort((a, b) => rank[a[0]] - rank[b[0]]);
+  return html`<div class="stack">${items.map(([kind, title, body]) => notice(kind, title, body, { severity: true }))}</div>`;
 }
 
 function money(minor) {

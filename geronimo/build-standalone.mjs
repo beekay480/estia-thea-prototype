@@ -32,7 +32,8 @@ const result = await build({
 });
 
 const script = result.outputFiles[0].text;
-const css = await readFile(join(here, 'assets/styles.css'), 'utf8');
+const fonts = await readFile(join(here, 'assets/fonts.css'), 'utf8');
+const css = fonts + '\n' + await readFile(join(here, 'assets/styles.css'), 'utf8');
 
 const html = `<!doctype html>
 <html lang="en">

@@ -6,15 +6,16 @@
  * on a failing connection still gets the site and the last data they loaded;
  * live updates resume when the connection does.
  *
- * Cache version: 9c8c251ffa37
+ * Cache version: 01172ee3ece2
  */
 
-const VERSION = '9c8c251ffa37';
+const VERSION = '01172ee3ece2';
 const CACHE = 'geronimo-' + VERSION;
 
 const PRECACHE = [
   "index.html",
   "assets/styles.css",
+  "assets/fonts.css",
   "assets/icon-192.png",
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",

@@ -21,6 +21,7 @@ const PRECACHE_ROOTS = ['app', 'core'];
 const PRECACHE_FILES = [
   'index.html',
   'assets/styles.css',
+  'assets/fonts.css',
   'assets/icon-192.png',
   'assets/icon-512.png',
   'assets/icon-maskable-512.png',

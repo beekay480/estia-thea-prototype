@@ -45,6 +45,7 @@ export function homeView(ctx, tenant, scope, visit) {
           <a class="hero" href="${base}/news/${lead.slug}">
             ${mediaBlock(scope.get('mediaAssets', lead.heroAssetId), { className: 'hero__media', seed: lead.id, theme: tenant.theme })}
             <span class="hero__scrim"></span>
+            <span class="hero__mark" aria-hidden="true">${tenant.crest}</span>
             <span class="hero__body" dir="auto">
               <p class="eyebrow">${(lead.tags ?? [])[0] ?? t('common.club_news')}</p>
               <h1>${lead.title}</h1>

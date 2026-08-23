@@ -18,12 +18,40 @@ export function pill(label, kind = '') {
   return html`<span class="pill ${kind ? `pill--${kind}` : ''}">${label}</span>`;
 }
 
-export function statCard(label, value, note = '') {
+/**
+ * A stat tile.
+ *
+ * `meter` is optional and only belongs where a real target exists — the gates in
+ * section 10. It takes { value, target, lowerIsBetter, format } and draws the
+ * distance to that target, with a tick marking the target itself.
+ */
+export function statCard(label, value, note = '', { meter = null } = {}) {
   return html`
     <div class="stat">
       <p class="stat__label">${label}</p>
       <div class="stat__value">${value}</div>
       ${note ? html`<p class="stat__note">${note}</p>` : ''}
+      ${meter ? targetMeter(meter) : ''}
+    </div>`;
+}
+
+export function targetMeter({ value, target, lowerIsBetter = false, ceiling = null, caption = null }) {
+  if (value === null || value === undefined || !target) return '';
+  const top = ceiling ?? Math.max(target, value) * (lowerIsBetter ? 1 : 1.05);
+  const pct = (n) => Math.max(0, Math.min(100, (n / top) * 100));
+  const met = lowerIsBetter ? value <= target : value >= target;
+  // Just missing a gate is a different conversation from missing it badly.
+  const near = lowerIsBetter ? value <= target * 1.2 : value >= target * 0.8;
+  const state = met ? 'ok' : near ? 'warn' : 'bad';
+
+  return html`
+    <div class="meter">
+      <div class="meter__track">
+        <div class="meter__fill meter__fill--${state}" style="width:${pct(value).toFixed(1)}%"></div>
+        <div class="meter__target" style="inset-inline-start:${pct(target).toFixed(1)}%"
+             title="Target"></div>
+      </div>
+      ${caption ? html`<div class="meter__caption">${caption}</div>` : ''}
     </div>`;
 }
 
@@ -31,10 +59,16 @@ export function emptyState(message) {
   return html`<div class="empty">${message}</div>`;
 }
 
-export function notice(kind, title, body = null) {
+const SEVERITY_LABEL = { ok: 'Resolved', info: 'For information', warn: 'Needs attention', bad: 'Action required' };
+
+export function notice(kind, title, body = null, { severity = false } = {}) {
   return html`
     <div class="notice notice--${kind}">
-      <div><strong>${title}</strong>${body ? html`<div class="small">${body}</div>` : ''}</div>
+      <div>
+        ${severity ? html`<span class="notice__severity">${SEVERITY_LABEL[kind] ?? kind}</span>` : ''}
+        <strong>${title}</strong>
+        ${body ? html`<div class="small">${body}</div>` : ''}
+      </div>
     </div>`;
 }
 
@@ -61,12 +95,18 @@ export function sponsorSlot(scope, placementKey, sessionState, { variant = '', t
   const label = t ? t('common.sponsored') : 'Sponsored';
   const selection = commercial.selectCreative(scope, placementKey, sessionState);
 
+  /*
+   * An unfilled placement renders nothing.
+   *
+   * It previously showed "Sponsor inventory available — no campaign booked", which
+   * is a sentence written for a commercial manager sitting on a supporter's page.
+   * A fan should see the site, not a hole in it. The unfilled event is still
+   * recorded, so fill rate and its reasons are unaffected — that diagnosis belongs
+   * in the console, where it already is.
+   */
   if (selection.unfilled) {
     commercial.recordUnfilled(scope, selection.placement?.id ?? 'unknown', selection.unfilled);
-    return {
-      markup: html`<div class="ad--unfilled">Sponsor inventory available — ${unfilledLabel(selection.unfilled)}</div>`,
-      measure: () => {}
-    };
+    return { markup: html``, measure: () => {} };
   }
 
   const { creative, campaign, placement } = selection;

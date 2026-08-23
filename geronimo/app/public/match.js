@@ -44,16 +44,19 @@ export function matchView(ctx, tenant, scope, visit, fixtureId) {
             </div>
             <div>
               <div class="scoreboard__score" id="liveScore">${line.homeScore} – ${line.awayScore}</div>
-              ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>${t('common.live')}</span>` : pill(stateLabel(t, fixture.state))}
+              <div class="scoreboard__state">
+                ${live ? html`<span class="pill pill--live"><span class="live-dot"></span>${t('common.live')}</span>` : pill(stateLabel(t, fixture.state))}
+              </div>
             </div>
             <div class="scoreboard__team">
               ${crest(fixture.homeAway === 'away' ? tenant.crest : (line.opponent?.crest ?? 'OPP'), 'crest--lg')}
               <span>${line.awayName}</span>
             </div>
           </div>
-          <p class="scoreboard__state">
-            ${formatDate(fixture.kickOff, { withTime: true, timezone: tenant.timezone })}
-            ${competition ? ` · ${competition}` : ''}${venue ? ` · ${venue}` : ''}
+          <p class="scoreboard__meta">
+            <span>${formatDate(fixture.kickOff, { withTime: true, timezone: tenant.timezone })}</span>
+            ${competition ? html`<span>${competition}</span>` : ''}
+            ${venue ? html`<span>${venue}</span>` : ''}
           </p>
         </div>
 
