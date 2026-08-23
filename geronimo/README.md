@@ -17,6 +17,29 @@ python3 -m http.server 4177
 ES modules need to be served over HTTP — opening `index.html` from the filesystem
 will not work.
 
+## Or open the single-file build
+
+`dist/geronimo-standalone.html` is the whole product — stylesheet, every module and
+the three demo tenants — in one 407 KB file with no external requests. Serve it over
+HTTP and open it; nothing else is needed.
+
+Rebuild it after changing any source file:
+
+```bash
+npm i esbuild        # build-time only; the shipped page has no dependencies
+node geronimo/build-standalone.mjs
+```
+
+That writes two files: `dist/geronimo-standalone.html` (a complete document) and
+`dist/geronimo-artifact.html` (the same page without the document skeleton, for a
+host that supplies its own).
+
+Exports behave differently depending on where the page is running. At the top level
+they download. Published as an Artifact they go through the host's save surface, and
+the viewer confirms each one. In any other frame — where a sandbox blocks downloads
+outright — the export opens in a panel you can select and copy, rather than failing
+silently.
+
 ## Test it
 
 ```bash

@@ -260,6 +260,7 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       downloadFile(`${tenant.slug}-export-${el.dataset.fan}.json`, JSON.stringify(payload, null, 2), 'application/json');
       scope.update('dataRequests', el.dataset.request, { state: 'completed', completedAt: store.clock.iso() });
       toast('Export generated and the request closed.', 'ok');
+      // downloadFile reports the save outcome separately.
       reload();
     }),
     'fulfil-deletion': guard((el) => {
@@ -294,7 +295,6 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       downloadFile(`${tenant.slug}-${el.dataset.campaign}-delivery.csv`, csv);
       scope.track('report_exported', { reportType: 'sponsor_delivery', format: 'csv', rows: report.rows.length });
       scope.audit('report.exported', { reportType: 'sponsor_delivery', campaignId: el.dataset.campaign });
-      toast('Sponsor delivery report exported.', 'ok');
     }),
 
     // --- shop ------------------------------------------------------------
@@ -319,7 +319,6 @@ function wireAdmin(ctx, scope, tenant, root, route) {
       downloadFile(`${tenant.slug}-events.csv`, csv);
       scope.track('report_exported', { reportType: 'event_log', format: 'csv', rows: rows.length });
       scope.audit('report.exported', { reportType: 'event_log', rows: rows.length });
-      toast(`${rows.length} events exported.`, 'ok');
     }),
 
     // --- ops -------------------------------------------------------------
@@ -341,7 +340,6 @@ function wireAdmin(ctx, scope, tenant, root, route) {
     }),
     'export-backup': () => {
       downloadFile(`geronimo-backup-${new Date().toISOString().slice(0, 10)}.json`, store.exportBackup(), 'application/json');
-      toast('Backup downloaded. Restore it to complete the restore test.', 'ok');
     },
     'reset-demo': () => {
       if (!window.confirm('Rebuild the three demo tenants? Everything created in this session is lost.')) return;

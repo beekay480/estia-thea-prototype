@@ -57,8 +57,21 @@ export class LocalStoragePersistence {
   }
 }
 
-/** Chooses the right adapter for the runtime it finds itself in. */
+/**
+ * Chooses the right adapter for the runtime it finds itself in.
+ *
+ * Reading `localStorage` is not merely absent in some contexts — a browser with
+ * site data blocked, or a sandboxed frame, throws on the property access itself.
+ * A probe write is the only reliable test, and failing it is not an error: the
+ * session simply will not survive a reload.
+ */
 export function defaultPersistence() {
-  if (typeof globalThis.localStorage !== 'undefined') return new LocalStoragePersistence();
-  return new MemoryPersistence();
+  try {
+    const probe = '__geronimo_probe__';
+    globalThis.localStorage.setItem(probe, '1');
+    globalThis.localStorage.removeItem(probe);
+    return new LocalStoragePersistence();
+  } catch {
+    return new MemoryPersistence();
+  }
 }

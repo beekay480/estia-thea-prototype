@@ -166,8 +166,54 @@ export function toast(message, kind = 'info') {
   setTimeout(() => node.remove(), 4200);
 }
 
-/** Browser download for report exports. */
-export function downloadFile(filename, contents, type = 'text/csv') {
+/**
+ * True when the page is running inside another document's frame — a published
+ * artifact, an embed, a preview pane. Such frames are sandboxed, and a sandbox
+ * blocks any download the page starts itself, including blob and data URLs.
+ */
+export function isEmbedded() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true; // a cross-origin parent throws on access, which is itself the answer
+  }
+}
+
+/** Extensions a published artifact can save without the extended set enabled. */
+const BASE_SAVE_EXTENSIONS = new Set(['txt', 'json', 'md', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'mp4', 'webm']);
+
+/**
+ * Hand a generated file to the user.
+ *
+ * Three routes, in order of how good the outcome is:
+ *
+ *   1. Published as an artifact — the host's save surface, via the `downloads`
+ *      capability. The viewer confirms; a save is never silent.
+ *   2. Any other framed context — a panel showing the export, selectable and
+ *      copyable, because a sandbox blocks page-initiated downloads outright.
+ *   3. Top level — an ordinary download.
+ *
+ * Never rejects: every route ends in either a saved file, a visible panel, or a
+ * toast explaining what happened. An export button that appears to work and
+ * silently does nothing is worse than one that admits it cannot.
+ */
+export async function downloadFile(filename, contents, type = 'text/csv') {
+  try {
+    const downloads = await window.claude?.use?.('downloads') ?? null;
+    if (downloads) {
+      const saved = await saveThroughHost(downloads, filename, contents);
+      if (saved) return;
+      return; // saveThroughHost has already reported the outcome
+    }
+  } catch {
+    // The capability is unavailable or threw; fall through to the local routes.
+  }
+
+  if (isEmbedded()) {
+    showExportPanel(filename, contents);
+    return;
+  }
+
   const blob = new Blob([contents], { type: `${type};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -177,4 +223,110 @@ export function downloadFile(filename, contents, type = 'text/csv') {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Offer the file through the host. CSV sits in the extended extension set, which
+ * a given view may not have enabled; the contents are plain text either way, so a
+ * refusal on that ground is retried once as .txt rather than lost.
+ */
+async function saveThroughHost(downloads, filename, contents) {
+  const attempt = async (name) => {
+    await downloads.save({ filename: name, data: contents });
+    toast(`Saved ${name}.`, 'ok');
+    return true;
+  };
+
+  try {
+    return await attempt(filename);
+  } catch (error) {
+    const code = error?.code ?? 'unavailable';
+
+    if (code === 'extension_not_enabled') {
+      const extension = filename.split('.').pop()?.toLowerCase();
+      if (!BASE_SAVE_EXTENSIONS.has(extension)) {
+        const asText = `${filename.replace(/\.[^.]+$/, '')}.txt`;
+        try {
+          return await attempt(asText);
+        } catch (retryError) {
+          return reportSaveFailure(retryError?.code ?? 'unavailable', filename, contents);
+        }
+      }
+    }
+    return reportSaveFailure(code, filename, contents);
+  }
+}
+
+function reportSaveFailure(code, filename, contents) {
+  if (code === 'declined') {
+    toast('Save cancelled.');
+    return true;
+  }
+  if (code === 'rate_limited') {
+    toast('A save prompt is already open. Finish that one, then try again.', 'warn');
+    return true;
+  }
+  if (code === 'too_large') {
+    toast('That export is too large to save. Narrow the date range and try again.', 'bad');
+    return true;
+  }
+  // unavailable, not_granted, bad_request and the lifecycle codes: show the export
+  // rather than leaving the user with nothing.
+  showExportPanel(filename, contents);
+  return true;
+}
+
+/** The embedded fallback: the file's contents, selectable and copyable. */
+export function showExportPanel(filename, contents) {
+  document.getElementById('exportPanel')?.remove();
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'exportPanel';
+
+  const head = document.createElement('div');
+  head.className = 'modal__head';
+  const title = document.createElement('h2');
+  title.textContent = filename;
+  const note = document.createElement('p');
+  note.className = 'tiny muted';
+  note.style.margin = '4px 0 0';
+  note.textContent = 'This view cannot save files directly. Here is the export in full — select it and copy, or open the page in its own tab to download it.';
+  head.append(title, note);
+
+  const body = document.createElement('div');
+  body.className = 'modal__body';
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = contents;
+  field.className = 'mono';
+  field.style.minHeight = '340px';
+  field.style.whiteSpace = 'pre';
+  body.append(field);
+
+  const foot = document.createElement('div');
+  foot.className = 'modal__foot';
+  const copy = document.createElement('button');
+  copy.textContent = 'Copy to clipboard';
+  copy.addEventListener('click', async () => {
+    field.select();
+    try {
+      await navigator.clipboard.writeText(contents);
+      toast('Export copied to the clipboard.', 'ok');
+    } catch {
+      // Clipboard access can be refused in a sandbox; the text is selected either way.
+      toast('Selected — press Ctrl/Cmd+C to copy.');
+    }
+  });
+  const close = document.createElement('button');
+  close.className = 'btn--subtle';
+  close.textContent = 'Close';
+  close.addEventListener('click', () => dialog.close());
+  foot.append(close, copy);
+
+  dialog.append(head, body, foot);
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  field.focus();
+  field.select();
 }

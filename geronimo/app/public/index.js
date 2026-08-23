@@ -124,7 +124,6 @@ function wireActions(ctx, tenant, scope, root) {
       // the supporter can see exactly what is held.
       const payload = audience.buildExport(store, clubOfficerSession(tenant), tenant.id, fan.id);
       downloadFile(`${tenant.slug}-my-data.json`, JSON.stringify(payload, null, 2), 'application/json');
-      toast('Your data export has been generated.', 'ok');
       reload();
     },
 
