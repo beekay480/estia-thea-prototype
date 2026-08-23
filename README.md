@@ -52,3 +52,27 @@ https://<github-username>.github.io/estia-thea-prototype/
 - Tutor weak-area view.
 - Weekly report export / email preview.
 - Data capture into Airtable/Google Sheets before full app build.
+
+---
+
+## Geronimo.africa — Club Operating System (Release 1A Core MVP)
+
+This repository also carries a second, self-contained product build:
+**[`geronimo/`](geronimo/)** — the Release 1A Core MVP from the *Geronimo.africa
+Development Build Specification v2.3*.
+
+It is independent of the Estia/Thea prototype above and shares no code with it.
+
+```bash
+python3 -m http.server 4177     # then open http://127.0.0.1:4177/geronimo/
+node --test 'geronimo/tests/*.test.js'
+```
+
+- Three demo club tenants, the public club site, and a role-based admin console
+- Multi-tenant isolation, RBAC with MFA, audit trail, consent and suppression,
+  sponsor delivery, hosted-checkout commerce and a validated event taxonomy
+- 65 acceptance tests, one per gate in the specification
+
+See [`geronimo/README.md`](geronimo/README.md) for the walkthrough and
+[`docs/geronimo/`](docs/geronimo/) for the architecture, data model, event taxonomy,
+gate status and pilot scorecard.
