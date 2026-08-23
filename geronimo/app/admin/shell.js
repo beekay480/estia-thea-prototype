@@ -116,10 +116,21 @@ export function adminShell(ctx, section, body) {
     group.items.push(item);
   }
 
+  const current = SECTIONS.find((s) => s.key === section);
+
   return html`
     <a class="skip-link" href="#adminMain">Skip to content</a>
-    <div class="admin">
-      <nav class="admin__sidebar" aria-label="Admin sections">
+    <div class="admin" data-nav="closed">
+      <div class="admin__mobilebar">
+        <a class="platform-bar__brand" href="#/" style="padding:0">G<span>.a</span></a>
+        <span class="admin__mobilebar-title">
+          <strong>${current?.label ?? 'Admin'}</strong>
+          <span>${tenant?.name ?? ''}</span>
+        </span>
+        <button class="admin__menu-toggle" data-action="toggle-admin-nav"
+                aria-expanded="false" aria-controls="adminNav">Menu</button>
+      </div>
+      <nav class="admin__sidebar" id="adminNav" aria-label="Admin sections">
         <a class="admin__brand" href="#/">Geronimo<span>.africa</span></a>
 
         ${isPlatformRole(session.role) ? html`

@@ -49,6 +49,16 @@ node --test 'geronimo/tests/*.test.js'
 65 acceptance tests, one per gate in the specification. See
 [`docs/geronimo/GATES.md`](../docs/geronimo/GATES.md) for the mapping.
 
+## On a phone
+
+The same page. It is responsive from 320px and Android-first, per the specification's
+non-functional requirements — there is no separate mobile build.
+
+The admin console adapts rather than shrinking: below 900px the sidebar collapses
+behind a sticky bar carrying the current section and club, so content starts at the
+top of every screen instead of below a full page of navigation. Tapping a section
+navigates and closes the drawer. Sign out lives inside it.
+
 ## Where to start
 
 | I want to see… | Go to |

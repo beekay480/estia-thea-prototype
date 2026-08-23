@@ -171,6 +171,19 @@ function wireAdmin(ctx, scope, tenant, root, route) {
   };
 
   const offAction = onAction(root, {
+    /*
+     * The phone nav drawer. Toggled on the element rather than through a
+     * re-render, so opening the menu costs nothing — and because every nav link
+     * navigates, the next render closes it without any state to carry.
+     */
+    'toggle-admin-nav': (el) => {
+      const shell = root.querySelector('.admin');
+      const open = shell.dataset.nav !== 'open';
+      shell.dataset.nav = open ? 'open' : 'closed';
+      el.setAttribute('aria-expanded', String(open));
+      el.textContent = open ? 'Close' : 'Menu';
+    },
+
     'sign-out-admin': () => {
       ctx.adminSession = null;
       ctx.adminTenantId = null;

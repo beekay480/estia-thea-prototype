@@ -60,6 +60,9 @@ body {
   color: var(--ink);
   background: var(--surface-2);
   -webkit-font-smoothing: antialiased;
+  /* Keep content clear of a notch or rounded corner in landscape. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 img { max-width: 100%; display: block; }
@@ -100,6 +103,7 @@ a { color: inherit; }
 }
 .platform-bar__brand span { color: var(--club-accent); }
 .platform-bar__spacer { flex: 1 1 auto; }
+@media (max-width: 600px) { .platform-bar__spacer { display: none; } }
 .platform-bar a {
   color: #cbd5e1; text-decoration: none; padding: 4px 8px; border-radius: 6px;
 }
@@ -155,7 +159,7 @@ a { color: inherit; }
 }
 .sponsor-lockup strong { color: var(--ink); letter-spacing: 0; text-transform: none; font-size: 13px; }
 
-main { max-width: var(--max); margin: 0 auto; padding: 20px 16px 64px; }
+main { max-width: var(--max); margin: 0 auto; padding: 20px 16px calc(64px + env(safe-area-inset-bottom)); }
 
 /* ------------------------------------------------------------------- layout */
 
@@ -206,6 +210,13 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px 64px; }
 .section-title a:hover { color: var(--club-primary); }
 
 /* -------------------------------------------------------------------- hero */
+
+/*
+ * Card-shaped links. These are whole surfaces you click, not runs of text, so
+ * they carry no underline and inherit their own colour — the card is the
+ * affordance. Text links inside prose keep the default treatment.
+ */
+.hero, .fixture, .article-card, .club-tile, .ad { text-decoration: none; color: inherit; }
 
 .hero {
   border-radius: var(--radius); overflow: hidden; position: relative;
@@ -341,7 +352,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 20px 16px 64px; }
 /* ------------------------------------------------------------------ sponsors */
 
 .ad {
-  border-radius: var(--radius); overflow: hidden; text-decoration: none;
+  border-radius: var(--radius); overflow: hidden;
   display: block; color: #fff; position: relative;
 }
 .ad__inner { padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
@@ -413,7 +424,36 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
 
 /* -------------------------------------------------------------------- admin */
 
+/*
+ * Admin console.
+ *
+ * On a phone the sidebar would be a 470px wall of navigation above every single
+ * screen — you would scroll past the whole menu to reach any content, on every
+ * page. Below 900px it collapses behind a sticky bar instead, and re-rendering
+ * on navigation closes it again, which is the behaviour you want anyway.
+ */
 .admin { display: grid; grid-template-columns: 1fr; min-height: 100vh; background: var(--surface-2); }
+
+.admin__mobilebar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  padding-left: calc(14px + env(safe-area-inset-left));
+  padding-right: calc(14px + env(safe-area-inset-right));
+  background: #0b1220; color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.admin__mobilebar-title { min-width: 0; flex: 1; }
+.admin__mobilebar-title strong { display: block; font-size: 14px; line-height: 1.2; }
+.admin__mobilebar-title span {
+  display: block; font-size: 11px; color: #94a3b8;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.admin__menu-toggle {
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2);
+  min-height: 38px; padding: 8px 13px; font-size: 13px;
+}
+.admin__menu-toggle:hover { background: rgba(255,255,255,.2); filter: none; }
 .admin__sidebar {
   background: #0b1220; color: #cbd5e1; padding: 14px 12px;
   display: flex; flex-direction: column; gap: 4px;
@@ -440,15 +480,22 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: auto; }
   padding: 14px 10px 4px; font-weight: 700;
 }
 .admin__user { margin-top: auto; padding: 12px 10px 4px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; }
-.admin__main { padding: 18px 16px 64px; min-width: 0; }
+.admin__main { padding: 18px 16px calc(64px + env(safe-area-inset-bottom)); min-width: 0; }
 .admin__header { margin-bottom: 18px; }
 .admin__header h1 { margin: 0 0 4px; font-size: 22px; }
 .admin__header p { margin: 0; color: var(--ink-3); font-size: 14px; max-width: 78ch; }
+
+@media (max-width: 899px) {
+  .admin__sidebar { display: none; }
+  .admin[data-nav="open"] .admin__sidebar { display: flex; }
+  .admin__brand { display: none; }          /* the sticky bar already carries it */
+}
 
 @media (min-width: 900px) {
   .admin { grid-template-columns: 244px minmax(0, 1fr); }
   .admin__sidebar { min-height: 100vh; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
   .admin__main { padding: 24px 28px 80px; }
+  .admin__mobilebar { display: none; }
 }
 
 .stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -6348,10 +6395,20 @@ function adminShell(ctx2, section, body) {
     if (!group) groups.push(group = { name: item.group, items: [] });
     group.items.push(item);
   }
+  const current = SECTIONS.find((s) => s.key === section);
   return html`
     <a class="skip-link" href="#adminMain">Skip to content</a>
-    <div class="admin">
-      <nav class="admin__sidebar" aria-label="Admin sections">
+    <div class="admin" data-nav="closed">
+      <div class="admin__mobilebar">
+        <a class="platform-bar__brand" href="#/" style="padding:0">G<span>.a</span></a>
+        <span class="admin__mobilebar-title">
+          <strong>${current?.label ?? "Admin"}</strong>
+          <span>${tenant?.name ?? ""}</span>
+        </span>
+        <button class="admin__menu-toggle" data-action="toggle-admin-nav"
+                aria-expanded="false" aria-controls="adminNav">Menu</button>
+      </div>
+      <nav class="admin__sidebar" id="adminNav" aria-label="Admin sections">
         <a class="admin__brand" href="#/">Geronimo<span>.africa</span></a>
 
         ${isPlatformRole(session.role) ? html`
@@ -8697,6 +8754,18 @@ function wireAdmin(ctx2, scope, tenant, root, route) {
     }
   };
   const offAction = onAction(root, {
+    /*
+     * The phone nav drawer. Toggled on the element rather than through a
+     * re-render, so opening the menu costs nothing — and because every nav link
+     * navigates, the next render closes it without any state to carry.
+     */
+    "toggle-admin-nav": (el) => {
+      const shell = root.querySelector(".admin");
+      const open = shell.dataset.nav !== "open";
+      shell.dataset.nav = open ? "open" : "closed";
+      el.setAttribute("aria-expanded", String(open));
+      el.textContent = open ? "Close" : "Menu";
+    },
     "sign-out-admin": () => {
       ctx2.adminSession = null;
       ctx2.adminTenantId = null;
