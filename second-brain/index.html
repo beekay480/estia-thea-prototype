@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brian's Second Brain</title>
+  <meta name="description" content="Ask a question, get Brian's position: decision framework, portfolio doctrine, venture detail and who decides." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1621'/%3E%3Ctext x='16' y='22' font-family='Inter,sans-serif' font-size='18' font-weight='800' fill='%23fff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="brain.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="logo">B</div>
+      <div>
+        <h1>Brian&rsquo;s Second Brain</h1>
+        <div class="sub">Pose a question &mdash; get the answer Brian would give</div>
+      </div>
+      <div class="masthead-spacer"></div>
+      <span class="pill" id="updated">Updated</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" id="tab-ask" role="tab" aria-selected="true" aria-controls="panel-ask">Ask</button>
+      <button class="tab" id="tab-ventures" role="tab" aria-selected="false" aria-controls="panel-ventures">Ventures</button>
+      <button class="tab" id="tab-doctrine" role="tab" aria-selected="false" aria-controls="panel-doctrine">How Brian decides</button>
+      <button class="tab" id="tab-filter" role="tab" aria-selected="false" aria-controls="panel-filter">Decision filter</button>
+    </nav>
+
+    <!-- ASK -->
+    <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask">
+      <div class="ask-card">
+        <div class="ask-label">Your question</div>
+        <div class="ask-row">
+          <textarea id="q" placeholder="e.g. A retailer wants Umbro product on 90-day terms. What do we say?"></textarea>
+          <button class="btn" id="askBtn">Ask</button>
+        </div>
+        <div class="ask-label" style="margin:18px 0 0">Or start from one of these</div>
+        <div class="starters" id="starters"></div>
+      </div>
+      <div class="answer" id="answer"></div>
+    </section>
+
+    <!-- VENTURES -->
+    <section id="panel-ventures" role="tabpanel" aria-labelledby="tab-ventures" hidden></section>
+
+    <!-- DOCTRINE -->
+    <section id="panel-doctrine" role="tabpanel" aria-labelledby="tab-doctrine" hidden></section>
+
+    <!-- FILTER -->
+    <section id="panel-filter" role="tabpanel" aria-labelledby="tab-filter" hidden></section>
+
+    <p class="foot">
+      Answers are composed from a written knowledge base, not generated on the fly &mdash; nothing here is invented at answer time.<br />
+      No financial figures are held. Where a number is needed, the brief names what to pull and from whom.<br />
+      Anything marked <em>assumption</em> needs Brian&rsquo;s confirmation before it is repeated outside the group.
+    </p>
+  </div>
+
+  <script src="knowledge.js"></script>
+  <script src="brain.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

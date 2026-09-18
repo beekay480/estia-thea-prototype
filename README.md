@@ -1,5 +1,11 @@
 # EstiaTuition Parent Portal + Thea Diagnostic Prototype
 
+> **Also in this repo:** [`second-brain/`](second-brain/) — Brian's Second Brain, a
+> browser tool that lets Hege pose a question and get the answer Brian would give, with
+> his decision framework, the nine ventures, and a clear split of what she can decide
+> versus what needs him. Deploys to `/second-brain/`.
+
+
 A browser prototype for showing the core product journey to Brian:
 
 1. Parent Portal
