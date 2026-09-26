@@ -987,6 +987,18 @@ window.BRAIN = {
   ],
 
   /* ------------------------------------------------------------------ *
+   * DECISIONS — the precedent log.
+   *
+   * Deliberately empty. These are things Brian has actually decided, and none
+   * have been supplied, so none are invented here. Brian logs them in Capture;
+   * they persist on his device and export with the rest of the brain.
+   *
+   * Shape: { id, date, subject, ventureId, decision, reasoning, rule, tags[] }
+   * A decision with `rule` set becomes standing doctrine, not just a precedent.
+   * ------------------------------------------------------------------ */
+  decisions: [],
+
+  /* ------------------------------------------------------------------ *
    * STARTER QUESTIONS
    * ------------------------------------------------------------------ */
   starters: [

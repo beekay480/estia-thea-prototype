@@ -14,7 +14,7 @@
       <div class="logo">B</div>
       <div>
         <h1>Brian&rsquo;s Second Brain</h1>
-        <div class="sub">Pose a question &mdash; get the answer Brian would give</div>
+        <div class="sub">Ask it, solve with it, brief from it, feed it</div>
       </div>
       <div class="masthead-spacer"></div>
       <span class="pill" id="updated">Updated</span>
@@ -24,9 +24,11 @@
   <div class="wrap">
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" id="tab-ask" role="tab" aria-selected="true" aria-controls="panel-ask">Ask</button>
+      <button class="tab" id="tab-solve" role="tab" aria-selected="false" aria-controls="panel-solve">Solve</button>
+      <button class="tab" id="tab-packs" role="tab" aria-selected="false" aria-controls="panel-packs">Context packs</button>
       <button class="tab" id="tab-ventures" role="tab" aria-selected="false" aria-controls="panel-ventures">Ventures</button>
-      <button class="tab" id="tab-doctrine" role="tab" aria-selected="false" aria-controls="panel-doctrine">How Brian decides</button>
-      <button class="tab" id="tab-filter" role="tab" aria-selected="false" aria-controls="panel-filter">Decision filter</button>
+      <button class="tab" id="tab-doctrine" role="tab" aria-selected="false" aria-controls="panel-doctrine">Playbook</button>
+      <button class="tab" id="tab-capture" role="tab" aria-selected="false" aria-controls="panel-capture">Capture</button>
     </nav>
 
     <!-- ASK -->
@@ -43,24 +45,35 @@
       <div class="answer" id="answer"></div>
     </section>
 
+    <!-- SOLVE -->
+    <section id="panel-solve" role="tabpanel" aria-labelledby="tab-solve" hidden></section>
+
+    <!-- CONTEXT PACKS -->
+    <section id="panel-packs" role="tabpanel" aria-labelledby="tab-packs" hidden></section>
+
     <!-- VENTURES -->
     <section id="panel-ventures" role="tabpanel" aria-labelledby="tab-ventures" hidden></section>
 
-    <!-- DOCTRINE -->
+    <!-- PLAYBOOK -->
     <section id="panel-doctrine" role="tabpanel" aria-labelledby="tab-doctrine" hidden></section>
 
-    <!-- FILTER -->
-    <section id="panel-filter" role="tabpanel" aria-labelledby="tab-filter" hidden></section>
+    <!-- CAPTURE -->
+    <section id="panel-capture" role="tabpanel" aria-labelledby="tab-capture" hidden></section>
 
     <p class="foot">
       Answers are composed from a written knowledge base, not generated on the fly &mdash; nothing here is invented at answer time.<br />
       No financial figures are held. Where a number is needed, the brief names what to pull and from whom.<br />
-      Anything marked <em>assumption</em> needs Brian&rsquo;s confirmation before it is repeated outside the group.
+      Anything marked <em>assumption</em> needs Brian&rsquo;s confirmation before it is repeated outside the group.<br />
+      Anything added in <strong>Capture</strong> is saved in this browser only &mdash; export it to move it or to share it.
     </p>
   </div>
 
   <script src="knowledge.js"></script>
+  <script src="store.js"></script>
   <script src="brain.js"></script>
+  <script src="solve.js"></script>
+  <script src="packs.js"></script>
   <script src="ui.js"></script>
+  <script src="ui2.js"></script>
 </body>
 </html>

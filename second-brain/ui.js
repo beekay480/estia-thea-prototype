@@ -423,8 +423,9 @@
    * ---------------------------------------------------------------- */
   var filterScores = KB.owner.optimiseFor.map(function () { return 1; });
 
-  function renderFilter() {
-    els.filter.innerHTML =
+  function renderFilter(host) {
+    host = host || els.filter;
+    host.innerHTML =
       '<div class="detail">' +
       '<div class="block">' +
       '<div class="headline">Run an opportunity through Brian’s filter</div>' +
@@ -442,7 +443,7 @@
       '</div></div>' +
       '<div id="verdictOut"></div></div>';
 
-    Array.prototype.forEach.call(els.filter.querySelectorAll('.seg'), function (seg) {
+    Array.prototype.forEach.call(host.querySelectorAll('.seg'), function (seg) {
       var i = parseInt(seg.getAttribute('data-i'), 10);
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
         b.onclick = function () {
@@ -472,22 +473,40 @@
     };
     $('#resetFilter').onclick = function () {
       filterScores = KB.owner.optimiseFor.map(function () { return 1; });
-      renderFilter();
+      renderFilter(host);
     };
   }
 
   /* ---------------------------------------------------------------- *
    * Tabs + boot
    * ---------------------------------------------------------------- */
+  var TABS = ['ask', 'solve', 'packs', 'ventures', 'doctrine', 'capture'];
+  var current = 'ask';
+
   function showTab(name) {
-    ['ask', 'ventures', 'doctrine', 'filter'].forEach(function (t) {
-      els[t].hidden = t !== name;
+    current = name;
+    TABS.forEach(function (t) {
+      if (els[t]) els[t].hidden = t !== name;
       var btn = $('#tab-' + t);
       if (btn) btn.setAttribute('aria-selected', String(t === name));
     });
     if (name === 'ventures' && !els.ventures.innerHTML) renderVentures();
     if (name === 'doctrine' && !els.doctrine.innerHTML) renderDoctrine();
-    if (name === 'filter' && !els.filter.innerHTML) renderFilter();
+    if (name === 'solve' && !els.solve.innerHTML) window.UI2.renderSolve(els.solve);
+    if (name === 'packs' && !els.packs.innerHTML) window.UI2.renderPacks(els.packs);
+    // Capture always re-renders: it lists data the last action may have changed.
+    if (name === 'capture') window.UI2.renderCapture(els.capture);
+  }
+
+  /* Anything written to the store changes what these panels should show, so
+     drop their cached markup and let showTab rebuild them on next view. */
+  function invalidate() {
+    ['ventures', 'doctrine', 'packs', 'solve'].forEach(function (t) {
+      if (els[t]) els[t].innerHTML = '';
+    });
+    var u = $('#updated');
+    if (u) u.textContent = 'Updated ' + KB.meta.updated;
+    if (TABS.indexOf(current) > -1) showTab(current);
   }
 
   function ask(text) {
@@ -503,9 +522,11 @@
     els.q = $('#q');
     els.answer = $('#answer');
     els.ask = $('#panel-ask');
+    els.solve = $('#panel-solve');
+    els.packs = $('#panel-packs');
     els.ventures = $('#panel-ventures');
     els.doctrine = $('#panel-doctrine');
-    els.filter = $('#panel-filter');
+    els.capture = $('#panel-capture');
 
     $('#askBtn').onclick = function () { ask(); };
     els.q.addEventListener('keydown', function (e) {
@@ -519,7 +540,7 @@
       b.onclick = function () { ask(b.textContent); };
     });
 
-    ['ask', 'ventures', 'doctrine', 'filter'].forEach(function (t) {
+    TABS.forEach(function (t) {
       var btn = $('#tab-' + t);
       if (btn) btn.onclick = function () { showTab(t); };
     });
@@ -532,6 +553,18 @@
       if (last) els.q.value = last;
     } catch (e) { /* private mode */ }
   }
+
+  window.UI = {
+    esc: esc,
+    toast: toast,
+    copy: copy,
+    srcBadge: srcBadge,
+    revTable: revTable,
+    renderFilter: renderFilter,
+    showTab: showTab,
+    invalidate: invalidate,
+    ask: ask
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

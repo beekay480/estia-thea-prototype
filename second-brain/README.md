@@ -1,7 +1,8 @@
 # Brian's Second Brain
 
-A browser tool that lets Hege pose a question and get the answer Brian would give —
-grounded in his decision framework, his portfolio, and his standing rules.
+A browser tool that holds how Brian decides, what the portfolio is, and what he has
+already decided — then answers questions from it, works situations through, and
+generates briefings he can hand to other people.
 
 Open `second-brain/index.html` in a browser, or from the repo root:
 
@@ -12,83 +13,99 @@ python3 -m http.server 4177
 then visit `http://127.0.0.1:4177/second-brain/`. It deploys to GitHub Pages with the
 rest of the repo at `/second-brain/`. No build step, no backend, no API key.
 
-## What it does
+## The six tabs
 
-**Ask** — type a question in plain English. The tool works out what kind of question it
-is (pricing, capital, expansion, risk, hiring, synergy, decision rights…), which venture
-it concerns, and returns:
+**Ask** — a question in plain English. Returns Brian's position, the venture's default
+play, revenue lines ranked by speed to cash, risks, portfolio leverage, next actions,
+**who decides** (Brian or not), and what the brief does not know.
 
-| Section | What it gives Hege |
-| --- | --- |
-| The read | How Brian would frame the question, and the angle he'd take |
-| Brian's position | The standing doctrine that applies, with its source marked |
-| What he'd do | That venture's default play, in order |
-| Revenue lines | Every line ranked by speed to cash, with margin and capital intensity |
-| Risk & upside | Named exposures with mitigations |
-| Portfolio leverage | Where the answer compounds into another venture |
-| Next actions | Three to five concrete steps |
-| **Who decides** | Whether Hege can act or it is Brian's call |
-| What is not known | Exactly what to pull, and from whom |
+**Solve** — a *situation* rather than a question. Returns the structural options with
+each one marked **Preferred / Fallback / Avoid**, rated on cash, capital and scale; a
+recommendation; any precedent from decisions already logged; risks to price in; moves
+for this week and this quarter; and who to involve. The decision filter (GO / SHAPE /
+PASS against the seven criteria) sits underneath it.
 
-**Ventures** — the full card on each of the nine businesses.
+**Context packs** — the output side. Pick an audience and a set of ventures, get a
+paste-ready briefing document. Copy it or download it as Markdown.
 
-**How Brian decides** — the framework, the doctrine, the reusable plays, the synergy map,
-and the decision-rights list.
+**Ventures** · **Playbook** — the reference layer: full card per business; the
+framework, doctrine, plays, synergy map and decision-rights list.
 
-**Decision filter** — score an opportunity against Brian's seven criteria and get
-**GO / SHAPE / PASS**, with the specific reasons it fails. Run this before putting
-anything in front of him.
+**Capture** — the input side. Log a decision, add a standing rule, add or edit a
+venture. No code, no developer.
 
-## The two rules that make it trustworthy
+## The loop that makes it a product
 
-**1. Nothing is invented at answer time.** The engine matches the question to entries in
-`knowledge.js` and frames them. It does not generate prose. If the knowledge base has
-nothing on a subject, the answer says *"Nothing in Brian's brief covers this"* rather than
-producing something plausible. That is deliberate — a second brain that bluffs is worse
-than no second brain.
+```
+Capture a decision  →  it becomes precedent in Solve
+                    →  its rule becomes doctrine driving every Ask answer
+                    →  it appears in the packs Brian hands out
+```
 
-**2. Every claim is sourced.** Each entry carries a marker shown in the UI:
+Logging a decision with a **standing rule** writes that rule into doctrine
+automatically, carrying the decision as its provenance. Delete the decision and the
+rule goes with it, so the two never drift apart.
 
-- 🟢 **Brian's stated position** — from his operating brief. Hege can repeat it as policy.
-- 🔵 **Follows from Brian's rules** — a direct consequence of doctrine. Safe default.
-- 🟡 **Assumption — confirm with Brian** — a reasonable strategic default, *not* confirmed.
-  Never repeat outside the group without checking.
+## Context packs: the internal/external split
 
-**No financial figures are held anywhere in this tool.** None were supplied, so none were
-invented. Every venture card instead lists its open questions — what to pull and from
-whom — and the answer surfaces those before any external conversation.
+This is the part that matters most, because the failure mode is pasting internal
+material into a partner email.
 
-## When it can't answer
+| Audience | Scope | Gets |
+| --- | --- | --- |
+| New venture head / team member | Internal | Everything, including open questions and decision rights |
+| Hege / chief of staff | Internal | Everything, weighted to acting on Brian's behalf |
+| Partner or counterparty | **External** | Positioning, what we bring, what we're looking for |
+| Investor or lender | **External** | Portfolio shape and the enterprise-value logic |
+| An AI assistant | Internal | The full operating context as a prompt |
 
-Every answer has a **Copy full context prompt for Claude** button. That assembles Brian's
-whole framework plus the relevant venture detail into a prompt to paste into Claude — for
-anything the written base cannot settle on its own. There is also **Copy one-page brief
-for Brian**, which lays the question out in the structure he reads: the ask, framework
-fit, cash and liquidity impact, risk, unknowns, recommendation.
+External packs have internal risk mitigations, open questions, decision rights and any
+**unconfirmed assumption** stripped out by the generator — not by whoever is copying.
 
-## Keeping it current
+## The three rules that make it trustworthy
 
-`knowledge.js` is the asset; everything else is plumbing. To extend it, edit that file
-only — matching is driven by `tags` and `aliases`, so no engine changes are needed.
+**1. Nothing is invented at answer time.** The engine matches to written entries and
+frames them. Ask it something outside coverage and it says *"Nothing in Brian's brief
+covers this"* rather than producing something plausible. Solve says the options are the
+standing structural choices, not a position Brian has taken.
 
-- **New venture** → add to `ventures`. Give it generous `aliases` (how people actually
-  refer to it in conversation) and `tags` (the concepts it should match on).
-- **New rule Brian has set** → add to `doctrine` with `src: 'brian'`.
-- **New repeatable pattern** → add to `plays`.
-- **New cross-venture link** → add to `synergies` and reference its id from each
-  venture's `synergyIds`.
-- **Decision rights changed** → edit `escalation`.
+**2. Every claim is sourced.** 🟢 Brian's stated position · 🔵 follows from his rules ·
+🟡 assumption, confirm before repeating outside.
 
-Bump `meta.updated` when you do; it shows in the header.
+**3. No financial figures are held anywhere.** None were supplied, so none were
+invented. Each venture lists what to pull and from whom instead.
 
-Two things to watch when adding a venture:
+## Where the data lives — read this before relying on it
 
-- Keep single-word `aliases` genuinely distinctive. A generic alias such as `retail` would
-  drag that venture into every retail question. Multi-word aliases are safe — they only
-  match as whole phrases.
-- Generic words inside a venture's *name* (`portfolio`, `ventures`, `design`, `africa`)
-  are deliberately down-weighted in `brain.js`, so "portfolio gross margin" doesn't match
-  Kloof Street **Portfolio**. Add to `GENERIC_NAME_WORDS` if a new name needs it.
+The app ships with a written base in `knowledge.js`. **Everything added in Capture is
+saved in that browser only.** It does not reach Hege, another device, or anyone who
+receives a pack. Three ways to move it:
+
+- **Export** writes a `.json` of your additions. **Import** merges it on another device.
+- Hand that `.json` to a developer to fold into `knowledge.js` and it becomes canonical
+  for everyone on the deployed site.
+- If the browser blocks local storage (private window, site data disabled), Capture says
+  so in red and keeps working for the session only.
+
+Making captured knowledge shared and multi-device needs a backend or a hosted artifact
+with a shared database — a deliberate next step, not something this static build does.
+
+## Extending the shipped base
+
+`knowledge.js` is the asset; everything else is plumbing. `ventures`, `doctrine`,
+`plays`, `synergies`, `decisions` and `escalation` are matched on `tags` and `aliases`,
+so new entries need no engine changes. Two traps:
+
+- Keep single-word `aliases` distinctive. A generic alias like `retail` drags that
+  venture into every retail question. Multi-word aliases only match as whole phrases, so
+  they are safe.
+- Generic words inside a venture *name* (`portfolio`, `ventures`, `design`, `africa`)
+  are down-weighted in `brain.js` so "portfolio gross margin" doesn't match Kloof Street
+  **Portfolio**. Add to `GENERIC_NAME_WORDS` if a new name needs it.
+
+Solve's options live in `OPTION_SETS` in `solve.js` — one set per kind of situation,
+authored in Brian's preference order. Pack audiences and what each may see live in
+`AUDIENCES` and `SECTIONS` in `packs.js`.
 
 ## Files
 
@@ -96,7 +113,11 @@ Two things to watch when adding a venture:
 second-brain/
   index.html     page shell
   knowledge.js   THE ASSET — doctrine, ventures, plays, synergies, decision rights
+  store.js       makes it writable: overlay, merge, export/import
   brain.js       retrieval, intent detection, answer composition, decision filter
-  ui.js          rendering
+  solve.js       situation → options → recommendation, precedent matching
+  packs.js       briefing generation + the internal/external filter
+  ui.js          Ask, Ventures, Playbook, filter
+  ui2.js         Solve, Context packs, Capture
   brain.css      styling (light and dark)
 ```

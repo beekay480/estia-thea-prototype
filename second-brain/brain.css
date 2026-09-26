@@ -216,3 +216,71 @@ button.vcard:hover { border-color: var(--accent); }
   .block, .ask-card, .vcard { padding: 16px; }
   .headline { font-size: 18px; }
 }
+
+/* ---------- forms (Capture, Packs, Solve) ---------- */
+.fld { display: block; margin-bottom: 14px; }
+.fld > span {
+  display: block; font-size: 12px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.fld > small { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+.fld code { background: var(--line-soft); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.fld input, .fld select, .fld textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.fld textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.form-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); align-items: end; }
+.form-row .btn { margin-bottom: 14px; }
+
+#sit { width: 100%; min-height: 96px; resize: vertical; font: inherit; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+#sit:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- pickers ---------- */
+.pick-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.pick { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line);
+  background: var(--bg); border-radius: 12px; padding: 13px; cursor: pointer; }
+.pick:hover { border-color: var(--accent); }
+.pick input { margin-top: 3px; flex: none; accent-color: var(--accent); }
+.pick:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.pick-body { display: block; }
+.pick-body b { display: block; font-size: 14.5px; margin-bottom: 5px; }
+.pick-body .badge { margin-bottom: 6px; }
+.pick-body em { display: block; font-style: normal; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+.check-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.check { display: flex; gap: 9px; align-items: center; border: 1px solid var(--line);
+  background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; cursor: pointer; }
+.check:hover { border-color: var(--accent); }
+.check input { accent-color: var(--accent); }
+.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- solve options ---------- */
+.opt { border: 1px solid var(--line); border-left: 3px solid var(--muted); border-radius: 12px;
+  padding: 15px; margin-bottom: 12px; }
+.opt:last-child { margin-bottom: 0; }
+.opt.preferred { border-left-color: var(--green); }
+.opt.fallback { border-left-color: var(--gold); }
+.opt.avoid { border-left-color: var(--red); opacity: .82; }
+.opt-head { display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; margin-bottom: 8px; }
+.opt-head h4 { font-size: 15.5px; letter-spacing: -.01em; }
+.opt p { font-size: 14px; color: var(--ink-soft); }
+.opt-rates { display: flex; flex-wrap: wrap; gap: 14px; margin: 11px 0; }
+.rate { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.opt-why { font-size: 13.5px; margin-top: 8px; }
+
+.accent-block { border-color: var(--accent); background: var(--accent-soft); }
+.warn-block { border-color: var(--red); background: var(--red-soft); }
+
+/* ---------- pack preview ---------- */
+.pack-preview {
+  margin: 14px 0 0; padding: 16px; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 12px; max-height: 560px; overflow: auto; white-space: pre-wrap;
+  word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px; line-height: 1.65; color: var(--ink-soft);
+}
+
+.list-item .btn.sm { margin-left: auto; flex: none; }
