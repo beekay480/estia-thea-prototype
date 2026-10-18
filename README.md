@@ -52,3 +52,7 @@ https://<github-username>.github.io/estia-thea-prototype/
 - Tutor weak-area view.
 - Weekly report export / email preview.
 - Data capture into Airtable/Google Sheets before full app build.
+
+## ClearMark demo
+
+A separate working demo of the ClearMark trademark-screening product lives in [`clearmark/`](clearmark/README.md) and is served at `/clearmark/` on the same Pages site.
