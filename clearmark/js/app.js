@@ -31,7 +31,19 @@ function modal(html, onMount) {
   onMount?.(m);
 }
 const closeModal = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
-const go = (hash) => { location.hash = hash; };
+// Clipboard writes can be refused in some frames: fall back to showing the text selected.
+function copyText(text, done, after) {
+  const fallback = () => {
+    modal(`<h3>Copy this text</h3><textarea id="copyBox" style="min-height:240px">${esc(text)}</textarea><div class="row" style="margin-top:.6rem"><button data-close>Done</button></div>`, () => { $('#copyBox').select(); });
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast(done), fallback); } catch { fallback(); }
+  after?.();
+}
+// In-memory router: works on a static host and inside an embedded frame alike.
+let route = typeof location !== 'undefined' && location.hash.startsWith('#/') ? location.hash : '#/';
+const go = (hash) => { route = hash; render(); };
+// Printing is unavailable when the page runs inside an embedded frame.
+const canPrint = window.self === window.top;
 const snapshots = () => D.sourceSnapshots(Date.now(), S.settings().staleDays);
 const phase = () => S.settings().phase;
 const PHASE_LABEL = { 1: 'Phase 1 · Web presence', 2: 'Phase 2 · Trademark register', 3: 'Phase 3 · Judgement layer' };
@@ -63,12 +75,12 @@ function renderTop() {
   $('#demoBanner').innerHTML = `<b>ClearMark demo</b> · ${esc(D.DATA_NOTICE)} Payments, email and the crawl provider are simulated.`;
   if (!u) { $('#top').innerHTML = `<a class="logo" href="#/"><i></i>ClearMark</a>`; return; }
   const b = S.balance(u.email);
-  const route = location.hash.split('/')[1] || 'screen';
+  const here = route.split('/')[1] || 'screen';
   const links = [['screen', 'Screen'], ['register', 'Register'], ['reports', 'Reports'], ['shortlists', 'Shortlists'], ['billing', 'Billing']];
   if (u.role === 'admin') links.push(['admin', 'Admin']);
   $('#top').innerHTML = `
     <a class="logo" href="#/screen"><i></i>ClearMark</a>
-    <nav class="nav">${links.map(([k, l]) => `<a href="#/${k}" class="${route === k ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <nav class="nav">${links.map(([k, l]) => `<a href="#/${k}" class="${here === k ? 'on' : ''}">${l}</a>`).join('')}</nav>
     <div class="right">
       <span class="chip brand" title="Delivery phase switched on in this demo">${esc(PHASE_LABEL[phase()])}</span>
       <a class="chip" href="#/billing" title="Screening runs left">${b.total} run${b.total === 1 ? '' : 's'} left</a>
@@ -223,7 +235,7 @@ function viewReport(id) {
       <div class="row">
         <button class="ghost sm" id="copySummary">Copy summary</button>
         <button class="ghost sm" id="emailCounsel">Email to counsel</button>
-        <button class="sm" id="pdf">Export PDF</button>
+        ${canPrint ? '<button class="sm" id="pdf">Export PDF</button>' : ''}
       </div>
     </div>
     <div class="card">
@@ -260,8 +272,8 @@ function viewReport(id) {
       <p class="tiny muted" style="margin-top:.5rem">Run cost: ${eur(r.cost)} (crawl and company-register lookups). Credit taken from the ${esc(r.bucket)} balance.</p>
     </div>`,
     mount() {
-      $('#pdf').onclick = () => { S.trackAndSave('report_exported', u.email, { reportId: r.id }); window.print(); };
-      $('#copySummary').onclick = async () => { try { await navigator.clipboard.writeText(summaryText(r)); toast('Summary copied.'); } catch { modal(`<h3>Summary</h3><pre class="email-preview">${esc(summaryText(r))}</pre><button data-close>Close</button>`); } };
+      $('#pdf') && ($('#pdf').onclick = () => { S.trackAndSave('report_exported', u.email, { reportId: r.id }); window.print(); });
+      $('#copySummary').onclick = () => copyText(summaryText(r), 'Summary copied.', () => S.trackAndSave('report_exported', u.email, { reportId: r.id }));
       $('#emailCounsel').onclick = () => counselModal(r);
       $$('[data-jump]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); document.getElementById(a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }; });
     },
@@ -375,17 +387,18 @@ function summaryText(r) {
 }
 function counselModal(r) {
   const u = S.currentUser();
-  const body = `Hi,\n\nWe are considering the names below and screened them with ClearMark. Could you review the short list before we commit budget?\n\n${summaryText(r)}\n\nThe full report with evidence and audit log is attached as PDF.\n\nThanks`;
+  const body = `Hi,\n\nWe are considering the names below and screened them with ClearMark. Could you review the short list before we commit budget?\n\n${summaryText(r)}\n\n${canPrint ? 'The full report with evidence and audit log is attached as PDF.' : `The full report with evidence and audit log is ClearMark report ${r.id}; I can share it on screen.`}\n\nThanks`;
   modal(`<h3>Counsel handoff</h3>
     <div class="field"><label for="counselEmail">Counsel email</label><input id="counselEmail" type="email" placeholder="counsel@lawfirm.com" /></div>
     <pre class="email-preview">${esc(body)}</pre>
-    <div class="row" style="margin-top:.8rem"><button id="sendCounsel">Open in email app</button><button class="ghost" id="pdf2">Export PDF to attach</button><button class="ghost" data-close>Close</button></div>`, () => {
-    $('#sendCounsel').onclick = () => {
-      const to = $('#counselEmail').value.trim();
-      S.trackAndSave('handoff_sent', u.email, { reportId: r.id });
-      location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(`Trademark screening: ${r.input.names.join(', ')}`)}&body=${encodeURIComponent(body)}`;
-    };
-    $('#pdf2').onclick = () => { closeModal(); S.trackAndSave('report_exported', u.email, { reportId: r.id }); setTimeout(() => window.print(), 50); };
+    <p class="tiny muted">Copy the email and paste it into your mail app. The email app link is a convenience and may not open from every browser.</p>
+    <div class="row" style="margin-top:.8rem"><button id="copyCounsel">Copy email</button><a class="btn ghost" id="mailCounsel" href="#">Open in email app</a>${canPrint ? '<button class="ghost" id="pdf2">Export PDF to attach</button>' : ''}<button class="ghost" data-close>Close</button></div>`, () => {
+    const mark = () => S.trackAndSave('handoff_sent', u.email, { reportId: r.id });
+    $('#copyCounsel').onclick = () => copyText(body, 'Email copied. Paste it into your mail app.', mark);
+    $('#mailCounsel').href = `mailto:?subject=${encodeURIComponent(`Trademark screening: ${r.input.names.join(', ')}`)}&body=${encodeURIComponent(body)}`;
+    $('#counselEmail').oninput = (e) => { $('#mailCounsel').href = `mailto:${encodeURIComponent(e.target.value.trim())}?subject=${encodeURIComponent(`Trademark screening: ${r.input.names.join(', ')}`)}&body=${encodeURIComponent(body)}`; };
+    $('#mailCounsel').onclick = mark;
+    $('#pdf2') && ($('#pdf2').onclick = () => { closeModal(); S.trackAndSave('report_exported', u.email, { reportId: r.id }); setTimeout(() => window.print(), 50); });
   });
 }
 
@@ -455,7 +468,12 @@ function viewRegister(params) {
       const read = () => Object.assign(regQuery, { q: $('#rq').value, mode: $('#rmode').value, cls: $('#rcls').value, status: $('#rstatus').value, office: $('#roffice').value, owner: $('#rowner').value, from: $('#rfrom').value, to: $('#rto').value });
       $('#regForm').onsubmit = (e) => { e.preventDefault(); read(); render(); };
       $('#clearSearch').onclick = () => { Object.keys(regQuery).forEach((k) => { regQuery[k] = k === 'mode' ? 'fuzzy' : ''; }); go('#/register'); render(); };
-      $('#saveSearch').onclick = () => { read(); const name = prompt('Name this search', regQuery.q || 'Search'); if (name) { S.saveSearch(u.email, name, { ...regQuery }); render(); } };
+      $('#saveSearch').onclick = () => {
+        read();
+        modal(`<h3>Save this search</h3><div class="field"><label for="ssName">Name</label><input id="ssName" value="${esc(regQuery.q || 'Search')}" /></div><div class="row"><button id="ssSave">Save search</button><button class="ghost" data-close>Cancel</button></div>`, () => {
+          $('#ssSave').onclick = () => { const name = $('#ssName').value.trim() || 'Search'; S.saveSearch(u.email, name, { ...regQuery }); closeModal(); toast(`Saved "${name}".`); render(); };
+        });
+      };
       $$('[data-del]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); S.deleteSearch(a.dataset.del); render(); }; });
       bindShortlist();
     },
@@ -761,19 +779,21 @@ function adminPlatform() {
     <div class="card"><h3>Demo data</h3><p class="small muted">Clears accounts, ledger, reports and events in this browser and restores the seeded state.</p><button class="danger" id="resetAll">Reset demo</button></div>`,
     mount() {
       $('#savePlatform').onclick = () => { S.updateSettings({ phase: Number($('input[name=phase]:checked').value), staleDays: Math.max(0, Number($('#stale').value) || 0), liveRdap: $('#rdap').checked }); toast('Platform settings saved.'); render(); };
-      $('#resetAll').onclick = () => { if (confirm('Reset all demo data in this browser?')) { S.reset(); go('#/signin'); } };
+      $('#resetAll').onclick = () => modal(`<h3>Reset the demo?</h3><p>This clears accounts, the credit ledger, reports and events in this browser and restores the seeded state.</p><div class="row"><button class="danger" id="resetYes">Reset demo</button><button class="ghost" data-close>Keep my data</button></div>`, () => {
+        $('#resetYes').onclick = () => { closeModal(); S.reset(); go('#/signin'); toast('Demo reset.'); };
+      });
     } };
 }
 
 // ---------------------------------------------------------------- router
 
 function render() {
-  const [path, query = ''] = location.hash.slice(1).split('?');
+  const [path, query = ''] = route.slice(1).split('?');
   const parts = path.split('/').filter(Boolean);
   const params = new URLSearchParams(query);
   const u = S.currentUser();
   let view;
-  if (!u) { if (parts[0] !== 'signin' && location.hash) history.replaceState(null, '', '#/signin'); view = viewSignIn(); }
+  if (!u) { route = '#/signin'; view = viewSignIn(); }
   else {
     switch (parts[0]) {
       case 'report': view = viewReport(parts[1]); break;
@@ -794,5 +814,11 @@ function render() {
 }
 
 S.init();
-window.addEventListener('hashchange', render);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (!a) return;
+  e.preventDefault();
+  closeModal();
+  go(a.getAttribute('href'));
+});
 render();
