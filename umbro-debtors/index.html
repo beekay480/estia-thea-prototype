@@ -7,60 +7,86 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a credit controller's daily sheet: blunt, numeric, no decoration.
-   IDEA: a Swiss timetable board, with debtors in place of departures and the amount owed as the big hanging figure.
-   PICTURE: the working ledger itself, with a category bar strip above that doubles as the filter.
-   COLOUR and TYPE: white and black, signal red only for overdue chases; Archivo wide 800 for figures, Archivo for text.
-   LAYOUT: black title band with the total, category strip, controls, then the table grouped or flat; stacks on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f1f1f1);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--band:#0b0b0b}
+/* VOICE: a credit control dashboard: blunt, numeric, no decoration.
+   IDEA: a Swiss timetable board; every debtor is a departure card, and the summary board on top is the station clock.
+   PICTURE: the summary tiles and breakdown bars on top, then a grid of debtor boxes across the page.
+   COLOUR and TYPE: white and black, signal red only for chases and overdue; Archivo wide 800 for figures, Archivo for text.
+   LAYOUT: black header with actions, summary board (hidden until data), filter bar, card grid grouped by category; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#0b0b0b);--card:light-dark(#fff,#161616);--ink:light-dark(#0b0b0b,#f1f1f1);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#efefef,#222);--red:#e4002b;--green:light-dark(#0a6b3a,#4fd18b);--band:#0b0b0b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,3.4vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1320px;margin:0 auto}
 header{background:var(--band);color:#fff;border-top:6px solid var(--red)}
-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
-h1{font:800 clamp(30px,4.4vw,50px)/1.05 Archivo;font-stretch:112%;margin:0;text-wrap:balance}
-.sub{color:#bdbdbd;margin:8px 0 0;max-width:60ch}
-.big{text-align:right}.big b{display:block;font:800 clamp(34px,6vw,64px)/1 Archivo;font-stretch:112%;white-space:nowrap}
-.big span{color:#bdbdbd;font-size:14px}
-.kpis{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:22px;grid-column:1/-1;border-top:1px solid #333;padding-top:14px}
-.kpis div{font-size:14px;color:#bdbdbd}.kpis b{display:block;color:#fff;font-size:20px;font-weight:700;white-space:nowrap}
-.kpis .hot b{color:#ff4d6a}
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.cat{all:unset;cursor:pointer;display:block;padding:12px 14px;border:1px solid var(--line);border-top:4px solid var(--ink);min-height:44px}
-.cat:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.cat.on{background:var(--ink);color:var(--bg)}
-.cat .n{font-size:14px;color:var(--mut)}.cat.on .n{color:inherit;opacity:.75}
-.cat b{display:block;font-size:22px;font-weight:800;font-stretch:110%;white-space:nowrap}
-.bar{height:6px;background:var(--soft);margin-top:8px}.bar i{display:block;height:100%;background:var(--red)}
-.cat.on .bar{background:#555}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 14px}
-input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:10px 12px;min-height:44px}
-#q{flex:1 1 220px}#srt{display:none}
-button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font:800 clamp(28px,4vw,46px)/1.05 Archivo;font-stretch:112%;margin:0;text-wrap:balance}
+.sub{color:#bdbdbd;margin:6px 0 0;max-width:62ch}
+.hbtn{display:flex;gap:10px;flex-wrap:wrap}
+header button{border-color:#fff;background:transparent;color:#fff}
+button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri,header button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.sm{min-height:36px;padding:0 10px;font-size:14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.lbl{font-size:14px;color:var(--mut)}
+.fig{display:block;font:800 clamp(18px,1.75vw,26px)/1.1 Archivo;font-stretch:100%;white-space:nowrap;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpis .lead{grid-column:span 2;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis .lead .lbl{color:inherit;opacity:.7}.kpis .lead .fig{font-size:clamp(32px,4.4vw,52px)}
+.kpis .hot{border-top:4px solid var(--red)}.kpis .hot .fig{color:var(--red)}
+.sm-note{font-size:13px;color:var(--mut);margin-top:2px}
+.lead .sm-note{color:inherit;opacity:.7}
+.breaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.brow{all:unset;display:block;width:100%;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.brow .t b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.brow .bar{height:6px;background:var(--soft);margin-top:5px}.brow .bar i{display:block;height:100%;background:var(--ink)}
+.brow.on .t{font-weight:800}.brow.on .bar i,.brow.r .bar i{background:var(--red)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chip{font-weight:600;font-size:14px;min-height:38px;padding:0 12px;border-color:var(--line)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:9px 12px;min-height:44px}
+#q{flex:1 1 220px}
 label.tg{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:44px}
 label.tg input{min-height:auto;width:18px;height:18px}
-table{width:100%;border-collapse:collapse;font-size:15px}
+.seg{display:flex}.seg button{border-color:var(--line)}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);margin:22px 0 12px;padding-bottom:6px}
+.ghead h3{margin:0;font:800 20px Archivo;font-stretch:108%}.ghead b{font-size:20px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--ink)}
+.card.late{border-top-color:var(--red)}
+.card.paid{opacity:.55}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card .nm{font-weight:800;font-size:17px;line-height:1.25}
+.card .amt{font:800 26px/1 Archivo;font-stretch:110%;white-space:nowrap}
+.card.paid .amt{text-decoration:line-through}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:14px}
+.card dt{color:var(--mut)}.card dd{margin:0}
+.card .nx{font-size:14px;background:var(--soft);padding:8px 10px}
+.card .acts{display:flex;gap:6px;margin-top:auto}
+.late-t{color:var(--red);font-weight:700}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
+.pill.Disputed{color:var(--red)}.pill.Promised{color:var(--green)}.pill.Paid{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card)}
 th{text-align:left;font-weight:700;font-size:13px;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px;white-space:nowrap}
-th[data-k]{cursor:pointer;user-select:none}th[data-k]:hover{color:var(--ink)}
 td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.amt{font-weight:700}
-tr.grp td{background:var(--soft);font-weight:800;border-bottom:1px solid var(--ink);padding-top:14px}
-tr.tot td{font-weight:800;font-size:18px;border-top:3px solid var(--ink);border-bottom:0}
 tr.paid td{color:var(--mut);text-decoration:line-through}
-tr.paid td.acts{text-decoration:none}
-.late{color:var(--red);font-weight:700}
-.pill{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
-.pill.Disputed{color:var(--red)}.pill.Promised{color:light-dark(#0a6b3a,#4fd18b)}
-.acts{white-space:nowrap;text-align:right}
-.acts button+button{margin-left:6px}
-.note{font-size:14px;color:var(--mut);margin:10px 0 0}
-.empty{padding:40px 8px;text-align:center;color:var(--mut)}
-dialog{border:0;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);border-top:6px solid var(--red)}
+.totline{display:flex;justify-content:space-between;gap:12px;border-top:3px solid var(--ink);margin-top:20px;padding-top:12px;font:800 20px Archivo}
+.totline b{white-space:nowrap}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.note{font-size:14px;color:var(--mut)}
+.empty{text-align:center;padding:48px 20px}
+.empty h2{font:800 26px Archivo;margin:0 0 8px}
+.empty p{color:var(--mut);margin:0 auto 18px;max-width:52ch}
+.empty .hbtn{justify-content:center}
+#imp-box{margin-top:16px}
+textarea{width:100%;min-height:140px;margin:8px 0}
+dialog{border:0;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink);border-top:6px solid var(--red)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog form{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 dialog h2{grid-column:1/-1;margin:0;font:800 24px Archivo;font-stretch:110%}
@@ -68,47 +94,56 @@ dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 dialog .full{grid-column:1/-1}
 dialog .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 dialog .row .del{margin-right:auto;border-color:var(--red);color:var(--red)}
-details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-textarea{width:100%;min-height:140px;margin:10px 0}
 pre,.scroll{overflow-x:auto}
-@media(max-width:600px){#srt{display:block}header .wrap{grid-template-columns:1fr}.big{text-align:left}dialog form{grid-template-columns:1fr}
-table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}.stack tr.grp td,.stack tr.tot td{padding-inline-start:0}.stack tr.grp td::before,.stack tr.tot td::before{display:none}.acts{text-align:left}}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .lead{grid-column:1/-1}.breaks{grid-template-columns:1fr 1fr}.breaks .box:first-child{grid-column:1/-1}}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.breaks{grid-template-columns:1fr}dialog form{grid-template-columns:1fr}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
   <div><h1>Umbro debtors follow-up</h1>
-  <p class="sub">Outstanding balances, owners and the last time each account was chased. Accounts not followed up in 7 days or more are marked red.</p></div>
-  <div class="big"><span id="bigLbl">Total outstanding · all categories</span><b id="big">R 0</b></div>
-  <div class="kpis" id="kpis"></div>
+  <p class="sub">Who owes what, who is chasing it, and when it was last followed up. Anything not chased in 7 days turns red.</p></div>
+  <div class="hbtn"><button id="pasteBtn">Paste list</button><button class="pri" id="add">Add debtor</button></div>
 </div></header>
 
 <main class="band"><div class="wrap">
-  <div class="cats" id="cats" role="group" aria-label="Filter by category"></div>
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search customer, owner or action" aria-label="Search">
-    <select id="own" aria-label="Filter by person responsible"></select>
-    <select id="srt" aria-label="Sort by"><option value="amount">Sort: amount</option><option value="days">Sort: days since chase</option><option value="customer">Sort: customer</option><option value="owner">Sort: responsible</option><option value="last">Sort: last follow-up</option><option value="status">Sort: status</option></select>
-    <label class="tg"><input type="checkbox" id="grp" checked> Group by category</label>
-    <label class="tg"><input type="checkbox" id="showPaid"> Show paid</label>
-    <button class="pri" id="add">Add debtor</button>
-  </div>
-  <div class="scroll"><table class="stack" id="tbl">
-    <thead><tr>
-      <th data-k="customer">Customer</th><th data-k="category">Category</th><th data-k="amount" class="num">Amount</th>
-      <th data-k="owner">Responsible</th><th data-k="last">Last follow-up</th><th data-k="days" class="num">Days</th>
-      <th data-k="next">Next action</th><th data-k="status">Status</th><th></th>
-    </tr></thead>
-    <tbody id="rows"><tr><td colspan="9" class="empty">Loading debtors…</td></tr></tbody>
-  </table></div>
-  <p class="note" id="note"></p>
-  <div class="tools"><button id="copy">Copy as CSV</button><button id="dl" hidden>Download CSV</button></div>
+  <section id="summary" hidden aria-label="Summary">
+    <div class="kpis" id="kpis"></div>
+    <div class="breaks">
+      <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
+      <div class="box"><h2>By person responsible <span class="lbl" id="clrOwn"></span></h2><div id="bOwn"></div></div>
+      <div class="box"><h2>Days since last follow-up</h2><div id="bAge"></div></div>
+    </div>
+  </section>
 
-  <details><summary>Paste your own debtors list</summary>
-    <p class="note">Paste rows from Excel or CSV in this order: Customer, Category, Amount, Responsible, Last follow-up (YYYY-MM-DD), Next action, Status. A header row is skipped. Rows are added to the list; nothing is removed.</p>
+  <section id="emptyBox" class="box empty" hidden>
+    <h2>No debtors entered yet</h2>
+    <p>Add accounts one at a time, or paste your debtors list from Excel. The summary of totals by category, person and follow-up age appears here as soon as the first account is in.</p>
+    <div class="hbtn"><button class="pri" id="add2">Add debtor</button><button id="paste2">Paste list</button></div>
+  </section>
+
+  <section id="list" hidden>
+    <div class="filters">
+      <div class="chips" id="chips" role="group" aria-label="Category"></div>
+      <input id="q" type="search" placeholder="Search customer, owner or action" aria-label="Search">
+      <select id="own" aria-label="Person responsible"></select>
+      <select id="srt" aria-label="Sort by"><option value="amount">Sort: largest amount</option><option value="days">Sort: longest since chase</option><option value="customer">Sort: customer A–Z</option><option value="owner">Sort: responsible</option><option value="status">Sort: status</option></select>
+      <label class="tg"><input type="checkbox" id="grp"> Group by category</label>
+      <label class="tg"><input type="checkbox" id="showPaid"> Show paid</label>
+      <div class="seg" role="group" aria-label="View"><button class="sm on" data-v="boxes">Boxes</button><button class="sm" data-v="table">Table</button></div>
+    </div>
+    <div id="out"></div>
+    <div class="totline"><span id="totL">Total shown</span><b id="totV">R 0</b></div>
+    <div class="foot"><button id="copy">Copy as CSV</button><button id="dl" hidden>Download CSV</button><span class="note" id="note"></span></div>
+  </section>
+
+  <section id="imp-box" class="box" hidden>
+    <h2 style="margin:0;font:800 20px Archivo">Paste your debtors list</h2>
+    <p class="note">Copy rows from Excel or CSV in this column order: Customer, Category, Amount, Responsible, Last follow-up (YYYY-MM-DD), Next action, Status. A header row is skipped. Rows are added; nothing is removed.</p>
     <textarea id="paste" aria-label="Rows to import"></textarea>
-    <button id="imp">Import rows</button> <span class="note" id="impMsg"></span>
-  </details>
+    <div class="foot"><button class="pri" id="imp">Import rows</button><button id="impX">Close</button><span class="note" id="impMsg"></span></div>
+  </section>
+  <p class="note" id="status">Loading debtors…</p>
 </div></main>
 
 <dialog id="dlg"><form id="frm" method="dialog">
@@ -120,27 +155,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Last follow-up<input name="last" type="date"></label>
   <label class="full">Next action<input name="next" placeholder="e.g. Call finance manager, request proof of payment"></label>
   <label>Status<select name="status"><option>Open</option><option>Promised</option><option>Disputed</option><option>Paid</option></select></label>
-  <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri" id="save">Save</button></div>
+  <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
 <datalist id="owners"></datalist>
 
 <script>
 {
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
-const SAMPLE=[
- ['Highveld United FC','Clubs',486500,'Thabo M.','2026-11-27','Call CFO for payment date','Open'],
- ['Coastal Sports Retail (Pty) Ltd','Retail',1124000,'Lerato K.','2026-12-03','Proof of payment due Friday','Promised'],
- ['Northern Cape Schools League','Schools & academies',212750,'Sipho N.','2026-11-18','Resend statement and invoice copies','Open'],
- ['Lakeside Athletic','Clubs',95300,'Thabo M.','2026-12-04','Confirm second instalment','Promised'],
- ['Savanna Distribution','Distributors',2380000,'Brian K.','2026-11-30','Escalate to MD, agree payment plan','Disputed'],
- ['Regional Football Association East','Federations',1675000,'Brian K.','2026-11-20','Chase federation treasurer','Open'],
- ['Metro Corporate Wellness','Corporate',68400,'Lerato K.','2026-12-01','Invoice queried, send signed delivery note','Disputed'],
- ['Golden City Sports','Retail',342900,'Sipho N.','2026-12-05','Awaiting remittance','Promised'],
- ['Valley Rovers Academy','Schools & academies',57200,'Sipho N.','2026-11-12','Visit academy office','Open'],
- ['Atlantic Teamwear Partners','Distributors',618000,'Thabo M.','2026-11-25','Reconcile credit note','Open'],
- ['Riverside City FC','Clubs',129800,'Lerato K.','2026-11-10','Paid in full','Paid']
-].map((r,i)=>({id:'s'+i,customer:r[0],category:r[1],amount:r[2],owner:r[3],last:r[4],next:r[5],status:r[6]}));
-
+const CHASE=7;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>'R '+Math.round(+n||0).toLocaleString('en-ZA');
@@ -149,89 +171,115 @@ const now=new Date();const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=s=>{const d=pd(s);return d?Math.round((pd(TODAY)-d)/864e5):null};
 const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Never'};
-const CHASE=7;
-
-let rows=[],db=null,cat='All',sortK='amount',sortD=-1,editId=null,local=false,dl=null;
-const st={};try{Object.assign(st,JSON.parse(localStorage.getItem('udf-ui')||'{}'))}catch{}
-if(st.cat)cat=st.cat;if(st.sortK){sortK=st.sortK;sortD=st.sortD}
-$('#grp').checked=st.grp!==false;$('#showPaid').checked=!!st.paid;
-const remember=()=>{try{localStorage.setItem('udf-ui',JSON.stringify({cat,sortK,sortD,grp:$('#grp').checked,paid:$('#showPaid').checked}))}catch{}};
-
+const isLate=r=>{if(r.status==='Paid')return false;const d=days(r.last);return d===null||d>=CHASE};
 const out=r=>r.status==='Paid'?0:(+r.amount||0);
+const sum=a=>a.reduce((s,r)=>s+out(r),0);
+
+let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',sortK='amount',view='boxes',editId=null;
+try{const u=JSON.parse(localStorage.getItem('udf-ui2')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;$('#grp').checked=!!u.grp;$('#showPaid').checked=!!u.paid}catch{}
+const remember=()=>{try{localStorage.setItem('udf-ui2',JSON.stringify({cat,sortK,view,grp:$('#grp').checked,paid:$('#showPaid').checked}))}catch{}};
 const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])];
 
 function visible(){
-  const q=$('#q').value.trim().toLowerCase(),o=$('#own').value,paid=$('#showPaid').checked;
-  return rows.filter(r=>(cat==='All'||r.category===cat)&&(o===''||r.owner===o)&&(paid||r.status!=='Paid')&&
+  const q=$('#q').value.trim().toLowerCase(),paid=$('#showPaid').checked;
+  return rows.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&(paid||r.status!=='Paid')&&
     (!q||[r.customer,r.owner,r.next,r.category].join(' ').toLowerCase().includes(q)));
 }
 function sorted(list){
+  const dir=(sortK==='amount'||sortK==='days')?-1:1;
   const v=r=>sortK==='days'?(days(r.last)??1e6):sortK==='amount'?+r.amount||0:String(r[sortK]||'').toLowerCase();
-  return [...list].sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*sortD});
+  return [...list].sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*dir});
 }
-function rowHTML(r){
-  const d=days(r.last),late=r.status!=='Paid'&&(d===null||d>=CHASE);
-  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td>
-  <td class="num amt">${esc(R(r.amount))}</td><td>${esc(r.owner)}</td><td>${esc(fmtD(r.last))}</td>
-  <td class="num ${late?'late':''}">${d===null?'–':esc(d)}${late?' · chase':''}</td><td>${esc(r.next)}</td>
-  <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
-  <td class="acts">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}" title="Set last follow-up to today">Chased today</button>`:''}<button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+const brow=(label,val,n,pct,on,attr,red)=>`<button class="brow ${on?'on':''} ${red?'r':''}" ${attr}><div class="t"><span>${esc(label)} <span class="lbl">· ${n}</span></span><b>${esc(R(val))}</b></div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div></button>`;
+
+function card(r){
+  const d=days(r.last),late=isLate(r);
+  return `<article class="box card ${late?'late':''} ${r.status==='Paid'?'paid':''}">
+   <div class="top"><div><div class="nm">${esc(r.customer)}</div><div class="lbl">${esc(r.category)}</div></div><span class="pill ${esc(r.status)}">${esc(r.status)}</span></div>
+   <div class="amt">${esc(R(r.amount))}</div>
+   <dl><dt>Responsible</dt><dd>${esc(r.owner||'Unassigned')}</dd><dt>Last chased</dt><dd>${esc(fmtD(r.last))}${d!==null?` <span class="${late?'late-t':'lbl'}">· ${d} day${d===1?'':'s'}</span>`:''}${late&&d===null?' <span class="late-t">· chase</span>':''}</dd></dl>
+   ${r.next?`<div class="nx">${esc(r.next)}</div>`:''}
+   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm" data-ed="${esc(r.id)}">Edit</button></div></article>`;
 }
+function trow(r){
+  const d=days(r.last),late=isLate(r);
+  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(R(r.amount))}</b></td><td>${esc(r.owner)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+}
+
 function render(){
-  const live=rows.filter(r=>r.status!=='Paid');
-  const inCat=cat==='All'?live:live.filter(r=>r.category===cat);
-  const tot=inCat.reduce((s,r)=>s+out(r),0);
-  $('#big').textContent=R(tot);
-  $('#bigLbl').textContent='Total outstanding · '+(cat==='All'?'all categories':cat);
-  const chase=inCat.filter(r=>{const d=days(r.last);return d===null||d>=CHASE});
-  const prom=inCat.filter(r=>r.status==='Promised'),disp=inCat.filter(r=>r.status==='Disputed');
-  const sum=a=>a.reduce((s,r)=>s+out(r),0);
-  $('#kpis').innerHTML=[['Accounts open',inCat.length],[`To chase (${CHASE}+ days)`,`${chase.length} · ${R(sum(chase))}`,'hot'],
-    ['Promised to pay',R(sum(prom))],['Disputed',R(sum(disp))],['Collected (marked paid)',R(rows.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)).reduce((s,r)=>s+(+r.amount||0),0))]]
-    .map(k=>`<div class="${k[2]||''}">${esc(k[0])}<b>${esc(k[1])}</b></div>`).join('');
-
-  const totals=allCats().map(c=>{const a=live.filter(r=>r.category===c);return{c,n:a.length,t:sum(a),late:a.filter(r=>{const d=days(r.last);return d===null||d>=CHASE}).length}}).filter(x=>x.n||CATS.includes(x.c));
-  const max=Math.max(1,...totals.map(x=>x.t));
-  $('#cats').innerHTML=`<button class="cat ${cat==='All'?'on':''}" data-c="All" aria-pressed="${cat==='All'}"><span class="n">All categories · ${live.length}</span><b>${esc(R(sum(live)))}</b><div class="bar"><i style="width:100%"></i></div></button>`+
-    totals.sort((a,b)=>b.t-a.t).map(x=>`<button class="cat ${cat===x.c?'on':''}" data-c="${esc(x.c)}" aria-pressed="${cat===x.c}"><span class="n">${esc(x.c)} · ${x.n}${x.late?` · ${x.late} to chase`:''}</span><b>${esc(R(x.t))}</b><div class="bar"><i style="width:${(x.t/max*100).toFixed(1)}%"></i></div></button>`).join('');
-
+  if(!loaded)return;
+  $('#status').hidden=true;
+  const has=rows.length>0;
+  $('#summary').hidden=!has;$('#list').hidden=!has;$('#emptyBox').hidden=has;
   const owners=[...new Set(rows.map(r=>r.owner).filter(Boolean))].sort();
-  const ov=$('#own').value;
-  $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===ov?' selected':''}>${esc(o)}</option>`).join('');
   $('#owners').innerHTML=owners.map(o=>`<option value="${esc(o)}">`).join('');
+  if(!has)return;
 
-  document.querySelectorAll('th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'')+(th.dataset.k===sortK?(sortD>0?' ▲':' ▼'):'')});
+  const live=rows.filter(r=>r.status!=='Paid');
+  const scope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
+  const chase=scope.filter(isLate),prom=scope.filter(r=>r.status==='Promised'),disp=scope.filter(r=>r.status==='Disputed');
+  const paid=rows.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
+  const scopeName=[cat==='All'?'All categories':cat,owner].filter(Boolean).join(' · ');
+  $('#kpis').innerHTML=`<div class="box lead"><span class="lbl">Total outstanding · ${esc(scopeName)}</span><span class="fig">${esc(R(sum(scope)))}</span><div class="sm-note">${scope.length} open account${scope.length===1?'':'s'}</div></div>
+   <div class="box hot"><span class="lbl">To chase (${CHASE}+ days)</span><span class="fig">${esc(R(sum(chase)))}</span><div class="sm-note">${chase.length} account${chase.length===1?'':'s'}</div></div>
+   <div class="box"><span class="lbl">Promised to pay</span><span class="fig">${esc(R(sum(prom)))}</span><div class="sm-note">${prom.length} account${prom.length===1?'':'s'}</div></div>
+   <div class="box"><span class="lbl">Disputed</span><span class="fig">${esc(R(sum(disp)))}</span><div class="sm-note">${disp.length} account${disp.length===1?'':'s'}</div></div>
+   <div class="box"><span class="lbl">Collected (marked paid)</span><span class="fig">${esc(R(paid.reduce((s,r)=>s+(+r.amount||0),0)))}</span><div class="sm-note">${paid.length} account${paid.length===1?'':'s'}</div></div>`;
+
+  const byOwnerScope=live.filter(r=>!owner||r.owner===owner);
+  const cats=allCats().map(c=>{const a=byOwnerScope.filter(r=>r.category===c);return{c,a}}).filter(x=>x.a.length).sort((x,y)=>sum(y.a)-sum(x.a));
+  const cm=Math.max(1,...cats.map(x=>sum(x.a)));
+  $('#bCat').innerHTML=cats.map(x=>brow(x.c,sum(x.a),x.a.length,sum(x.a)/cm*100,cat===x.c,`data-c="${esc(x.c)}"`)).join('')||'<p class="note">No open balances.</p>';
+  $('#clrCat').innerHTML=cat!=='All'?'<button class="sm" data-c="All">Show all</button>':'';
+  const byCatScope=live.filter(r=>cat==='All'||r.category===cat);
+  const ows=[...new Set(byCatScope.map(r=>r.owner||'Unassigned'))].map(o=>({o,a:byCatScope.filter(r=>(r.owner||'Unassigned')===o)})).sort((x,y)=>sum(y.a)-sum(x.a));
+  const om=Math.max(1,...ows.map(x=>sum(x.a)));
+  $('#bOwn').innerHTML=ows.map(x=>brow(x.o,sum(x.a),x.a.length,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')||'<p class="note">No open balances.</p>';
+  $('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
+  const bands=[['0–6 days',0,6],['7–13 days',7,13],['14–29 days',14,29],['30+ days or never',30,1e9]].map(([l,a,b])=>{const xs=scope.filter(r=>{const d=days(r.last)??1e6;return d>=a&&d<=b});return{l,xs,red:a>=CHASE}});
+  const am=Math.max(1,...bands.map(b=>sum(b.xs)));
+  $('#bAge').innerHTML=bands.map(b=>brow(b.l,sum(b.xs),b.xs.length,sum(b.xs)/am*100,false,'tabindex="-1" style="cursor:default"',b.red)).join('');
+
+  $('#chips').innerHTML=[['All',sum(live.filter(r=>!owner||r.owner===owner))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
+  $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
   $('#srt').value=sortK;
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+
   const vis=visible();
-  if(!vis.length){$('#rows').innerHTML=`<tr><td colspan="9" class="empty">${rows.length?'No debtors match these filters.':'No debtors yet. Add one, or paste your list below.'}</td></tr>`;return}
   let html='';
-  if($('#grp').checked){
-    const groups=allCats().map(c=>({c,a:vis.filter(r=>r.category===c)})).filter(g=>g.a.length).sort((x,y)=>sum(y.a)-sum(x.a));
-    for(const g of groups)html+=`<tr class="grp"><td colspan="2">${esc(g.c)} · ${g.a.length} account${g.a.length>1?'s':''}</td><td class="num">${esc(R(sum(g.a)))}</td><td colspan="6"></td></tr>`+sorted(g.a).map(rowHTML).join('');
-  } else html=sorted(vis).map(rowHTML).join('');
-  html+=`<tr class="tot"><td colspan="2">Total · ${vis.length} shown</td><td class="num">${esc(R(sum(vis)))}</td><td colspan="6"></td></tr>`;
-  $('#rows').innerHTML=html;
+  if(!vis.length)html='<div class="box empty"><p>No debtors match these filters.</p></div>';
+  else{
+    const groups=$('#grp').checked?allCats().map(c=>({c,a:vis.filter(r=>r.category===c)})).filter(g=>g.a.length).sort((x,y)=>sum(y.a)-sum(x.a)):[{c:null,a:vis}];
+    for(const g of groups){
+      if(g.c)html+=`<div class="ghead"><h3>${esc(g.c)} <span class="lbl">· ${g.a.length} account${g.a.length>1?'s':''}</span></h3><b>${esc(R(sum(g.a)))}</b></div>`;
+      html+=view==='boxes'?`<div class="grid">${sorted(g.a).map(card).join('')}</div>`:
+        `<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Last follow-up</th><th class="num">Days</th><th>Next action</th><th>Status</th><th></th></tr></thead><tbody>${sorted(g.a).map(trow).join('')}</tbody></table></div>`;
+    }
+  }
+  $('#out').innerHTML=html;
+  $('#totL').textContent=`Total outstanding · ${vis.filter(r=>r.status!=='Paid').length} shown`;
+  $('#totV').textContent=R(sum(vis));
 }
 
 const note=t=>$('#note').textContent=t;
+const persist=()=>{try{localStorage.setItem('udf-rows',JSON.stringify(rows))}catch{}};
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function save(r){
-  if(db){const {id,...body}=r;try{await db.collection('debtors').doc(id).set(body)}catch(e){note('Could not save: you may only have view access to this tracker.')}}
+  if(db){const {id,...body}=r;try{await db.collection('debtors').doc(id).set(body)}catch{note('Could not save: you may only have view access to this tracker.')}}
   else{const i=rows.findIndex(x=>x.id===r.id);i<0?rows.push(r):rows[i]=r;persist();render()}
 }
 async function remove(id){
   if(db){try{await db.collection('debtors').doc(id).delete()}catch{note('Could not delete: you may only have view access.')}}
   else{rows=rows.filter(r=>r.id!==id);persist();render()}
 }
-const persist=()=>{try{localStorage.setItem('udf-rows',JSON.stringify(rows))}catch{}};
-const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 $('#fcat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
 function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
-  if(r&&!CATS.includes(r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
+  if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
   f.customer.value=r?.customer||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount??'';
-  f.owner.value=r?.owner||'';f.last.value=r?.last||TODAY;f.next.value=r?.next||'';f.status.value=r?.status||'Open';
+  f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.next.value=r?.next||'';f.status.value=r?.status||'Open';
   $('#dlg').showModal();
 }
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
@@ -240,23 +288,27 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   $('#dlg').close()});
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#del').onclick=()=>{const b=$('#del');if(b.textContent==='Delete'){b.textContent='Confirm delete';return}remove(editId);$('#dlg').close()};
-$('#add').onclick=()=>openDlg(null);
+$('#add').onclick=$('#add2').onclick=()=>openDlg(null);
+const showImp=()=>{$('#imp-box').hidden=false;$('#paste').focus();$('#imp-box').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#pasteBtn').onclick=$('#paste2').onclick=showImp;
+$('#impX').onclick=()=>{$('#imp-box').hidden=true};
 
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;remember();render()});
-$('#rows').addEventListener('click',e=>{
-  const ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]');
+document.body.addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]'),v=e.target.closest('[data-v]');
+  if(c){cat=cat===c.dataset.c&&c.classList.contains('brow')?'All':c.dataset.c;remember();render()}
+  if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
+  if(v){view=v.dataset.v;remember();render()}
   if(ed)openDlg(rows.find(r=>r.id===ed.dataset.ed));
   if(fu){const r=rows.find(x=>x.id===fu.dataset.fu);if(r&&r.last!==TODAY)save({...r,last:TODAY,updated:new Date().toISOString()})}
 });
-document.querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;
-  const k=th.dataset.k;if(k===sortK)sortD*=-1;else{sortK=k;sortD=(k==='amount'||k==='days')?-1:1}remember();render()});
-$('#srt').addEventListener('input',e=>{sortK=e.target.value;sortD=(sortK==='amount'||sortK==='days')?-1:1;remember();render()});
-['#q','#own','#grp','#showPaid'].forEach(s=>$(s).addEventListener('input',()=>{remember();render()}));
+$('#own').addEventListener('input',e=>{owner=e.target.value;render()});
+$('#srt').addEventListener('input',e=>{sortK=e.target.value;remember();render()});
+['#q','#grp','#showPaid'].forEach(s=>$(s).addEventListener('input',()=>{remember();render()}));
 
 const csv=()=>{const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':String(v??'');
   return [['Customer','Category','Amount','Responsible','Last follow-up','Days since','Next action','Status'],
   ...sorted(visible()).map(r=>[r.customer,r.category,r.amount,r.owner,r.last,days(r.last)??'',r.next,r.status])].map(a=>a.map(q).join(',')).join('\n')};
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());note('Copied the rows shown as CSV.')}catch{note('Copy was blocked by the browser.')}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());note('Copied the debtors shown as CSV.')}catch{note('Copy was blocked by the browser.')}};
 $('#dl').onclick=async()=>{try{await dl.save({filename:`umbro-debtors-${TODAY}.csv`,data:csv()})}catch{note('Download was cancelled or blocked.')}};
 
 $('#imp').onclick=async()=>{
@@ -265,16 +317,17 @@ $('#imp').onclick=async()=>{
     const c=l.includes('\t')?l.split('\t'):l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
     const amt=parseFloat(String(c[2]||'').replace(/[^\d.\-]/g,''));
     if(!c[0]||isNaN(amt))continue;
-    const st=['Open','Promised','Disputed','Paid'].find(s=>s.toLowerCase()===String(c[6]||'').trim().toLowerCase())||'Open';
-    await save({id:newId(),customer:c[0].trim(),category:(c[1]||'').trim()||'Clubs',amount:amt,owner:(c[3]||'').trim(),last:pd((c[4]||'').trim())?c[4].trim():'',next:(c[5]||'').trim(),status:st,updated:new Date().toISOString()});n++;
+    const s=['Open','Promised','Disputed','Paid'].find(x=>x.toLowerCase()===String(c[6]||'').trim().toLowerCase())||'Open';
+    const dt=(c[4]||'').trim();
+    await save({id:newId(),customer:c[0].trim(),category:(c[1]||'').trim()||'Clubs',amount:amt,owner:(c[3]||'').trim(),last:pd(dt)?dt:'',next:(c[5]||'').trim(),status:s,updated:new Date().toISOString()});n++;
   }
   $('#impMsg').textContent=n?`Imported ${n} row${n>1?'s':''}.`:'No rows recognised. Check the column order.';if(n)$('#paste').value='';
 };
 
 function goLocal(){
-  local=true;let saved=null;try{saved=JSON.parse(localStorage.getItem('udf-rows'))}catch{}
-  rows=Array.isArray(saved)?saved:SAMPLE.map(r=>({...r}));
-  note('Saved in this browser only. Sample customers shown until you add your own.');render();
+  let saved=null;try{saved=JSON.parse(localStorage.getItem('udf-rows'))}catch{}
+  rows=Array.isArray(saved)?saved:[];loaded=true;render();
+  note('Saved in this browser only.');
 }
 (async()=>{
   const use=window.claude?.use;
@@ -282,10 +335,10 @@ function goLocal(){
   if(dl)$('#dl').hidden=false;
   try{db=use?await window.claude.use('db'):null}catch{db=null}
   if(!db)return goLocal();
-  const t=setTimeout(()=>note('Saved debtors can’t be reached yet. Figures may be out of date.'),10000);
+  const t=setTimeout(()=>{$('#status').hidden=false;$('#status').textContent='Saved debtors can’t be reached yet. Figures may be out of date.'},10000);
   db.collection('debtors').onSnapshot(s=>{
-    if(!s.metadata.fromCache){clearTimeout(t);note(rows.length||s.size?'Shared tracker: changes save for everyone with access.':'')}
-    rows=s.docs.map(d=>({id:d.id,...d.data()}));render();
+    if(!s.metadata.fromCache){clearTimeout(t);note('Shared tracker: changes save for everyone with access.')}
+    rows=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;render();
   },()=>{clearTimeout(t);db=null;goLocal()});
 })();
 }
