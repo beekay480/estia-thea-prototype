@@ -47,7 +47,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-top:12px}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sumbox{margin-bottom:12px}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
 .brow{all:unset;display:block;width:100%;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -145,8 +145,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="box sumbox"><h2 id="slH">All debtors</h2><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hc">Country</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div></div>
+    <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
       <div class="box"><h2>By person responsible <span class="lbl" id="clrOwn"></span></h2><div id="bOwn"></div></div>
