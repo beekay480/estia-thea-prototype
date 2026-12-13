@@ -190,7 +190,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="full">Customer<select id="fcust" required></select></label>
   <label class="full" id="newCust" hidden>New customer name<input name="customer" autocomplete="off" placeholder="Type the new customer’s name"></label>
   <label>Contact name<input name="cname" autocomplete="off" placeholder="e.g. Thabo Mokoena"></label>
-  <label>Position<select name="pos"><option value="">Choose position…</option><option>Chairman</option><option>CEO</option><option>General Secretary (GS)</option><option>General Manager</option><option>Finance Manager</option><option>Other</option></select></label>
+  <label>Position<select name="pos"><option value="">Choose position…</option><option>CEO</option><option>Chairman</option><option>Finance Manager</option><option>General Manager</option><option>General Secretary (GS)</option><option>Other</option></select></label>
   <label>Contact email<input name="email" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
   <label>Contact mobile (WhatsApp)<input name="mobile" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"></label>
   <label>Country<select name="country" id="fctry"></select></label>
@@ -201,7 +201,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Last follow-up<input name="last" type="date"></label>
   <label>Due date<input name="due" type="date"></label>
   <label class="full">Next action<input name="next" placeholder="e.g. Call finance manager, request proof of payment"></label>
-  <label>Status<select name="status"><option>Open</option><option>Promised</option><option>Payment plan</option><option>Disputed</option><option>Paid</option></select></label>
+  <label>Status<select name="status"><option>Disputed</option><option>Open</option><option>Paid</option><option>Payment plan</option><option>Promised</option></select></label>
   <div class="full" id="planBox" hidden><div class="lbl" style="margin-bottom:6px">Payment plan instalments (in the debtor’s currency). Tick each one when it is received.</div><div id="planRows"></div><button type="button" class="sm" id="addInst">Add instalment</button><div class="sm-note" id="planSum"></div></div>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
@@ -246,9 +246,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <script>
 {
-const CATS=['Federations','Clubs','Rugby','Schools','Academies','Retail','Distributors','Corporate'];
+const AZ=(a,b)=>String(a).localeCompare(String(b),'en',{sensitivity:'base'});
+const CATS=['Federations','Clubs','Rugby','Schools','Academies','Retail','Distributors','Corporate'].sort(AZ);
 const CHASE=7;
-const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
+const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'].sort(AZ);
 const CUSTOMERS=[['FECOFA','Federations','DRC'],['Gabon League','Federations','Gabon'],['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Uppington FC','Clubs','South Africa'],['Manga Sports','Clubs','Gabon'],['Namibia Federation','Federations','Namibia'],['Nkana FC','Clubs','Zambia'],['Ngezi Platinum','Clubs','Zimbabwe'],['Sierra Leone Federation','Federations','Sierra Leone'],['Township Rollers','Clubs','Botswana']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
 const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana','Madagascar','Namibia','Gabon'];
@@ -287,7 +288,7 @@ let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',
 try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
 const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
 const CT=r=>r.country||'Country not set';const ctryOk=r=>!ctry||CT(r)===ctry;
-const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])];
+const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])].sort(AZ);
 
 function visible(){
   const q=$('#q').value.trim().toLowerCase(),paid=$('#showPaid').checked;
@@ -330,7 +331,7 @@ function render(){
   $('#status').hidden=true;
   const has=rows.length>0;
   $('#summary').hidden=!has;$('#list').hidden=!has;$('#emptyBox').hidden=has;
-  const owners=[...TEAM,...[...new Set(rows.map(r=>r.owner).filter(o=>o&&!TEAM.includes(o)))].sort()];
+  const owners=[...new Set([...TEAM,...rows.map(r=>r.owner).filter(Boolean)])].sort(AZ);
   if(!has)return;
 
   const base=rows.filter(curOk);
@@ -440,7 +441,7 @@ function openDlg(r){
   if(r?.customer&&!cl.includes(r.customer)){const m=cl.find(c=>c.toLowerCase()===String(r.customer).trim().toLowerCase());if(m)r={...r,customer:m}}
   $('#fcust').innerHTML='<option value="">Choose customer…</option><option value="__new">+ Type a new customer name…</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('');
   $('#fcust').value=r?.customer||'';custSync(false);f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
-  const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
+  const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])].sort(AZ);
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.due.value=r?.due||'';f.next.value=r?.next||'';f.status.value=r?.status||'Open';
   $('#planRows').innerHTML='';(Array.isArray(r?.plan)?r.plan:[]).forEach(addInst);syncPlan();
