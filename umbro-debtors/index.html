@@ -246,7 +246,8 @@ const CHASE=7;
 const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
 const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Ngezi Platinum','Clubs','Zimbabwe']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
-const COUNTRIES=['South Africa','Angola','Botswana','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Kenya','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda','Zambia','Zimbabwe'];
+const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana'];
+const COUNTRIES=[...KEY_COUNTRIES,'Angola','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda'];
 const ctryName=v=>{v=String(v||'').trim();const l=v.toLowerCase();if(!l)return '';if(/^(drc|congo|democratic republic)/.test(l))return 'DR Congo';if(l==='swaziland')return 'Eswatini';if(l==='rsa'||l==='sa'||l==='za')return 'South Africa';return COUNTRIES.find(c=>c.toLowerCase()===l)||v};
 const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
@@ -417,7 +418,7 @@ async function remove(id){
 }
 
 $('#fcat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
-const fillCtry=v=>{$('#fctry').innerHTML='<option value="">Choose country…</option>'+[...COUNTRIES,...(v&&!COUNTRIES.includes(v)?[v]:[])].map(c=>`<option>${esc(c)}</option>`).join('');$('#fctry').value=v||''};
+const fillCtry=v=>{const o=c=>`<option>${esc(c)}</option>`;$('#fctry').innerHTML='<option value="">Choose country…</option><optgroup label="Main markets">'+KEY_COUNTRIES.map(o).join('')+'</optgroup><optgroup label="Other territories">'+[...COUNTRIES.slice(KEY_COUNTRIES.length),...(v&&!COUNTRIES.includes(v)?[v]:[])].map(o).join('')+'</optgroup>';$('#fctry').value=v||''};
 function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
