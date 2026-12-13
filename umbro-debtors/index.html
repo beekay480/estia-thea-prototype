@@ -248,7 +248,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
 const CHASE=7;
 const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
-const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Ngezi Platinum','Clubs','Zimbabwe']];
+const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Ngezi Platinum','Clubs','Zimbabwe']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
 const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana'];
 const COUNTRIES=[...KEY_COUNTRIES,'Angola','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda'];
@@ -433,7 +433,7 @@ function openDlg(r){
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
   f.customer.value=r?.customer||'';f.cname.value=r?.cname||'';f.email.value=r?.email||'';f.mobile.value=r?.mobile||'';f.pos.value=r?.pos||'';fillCtry(r?.country||(ctry&&ctry!=='Country not set'?ctry:''));
   const cl=[...new Set([...CUSTOMERS.map(c=>c[0]),...rows.map(x=>x.customer).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
-  $('#fcust').innerHTML='<option value="">Choose customer…</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">+ Add a new customer…</option>';
+  $('#fcust').innerHTML='<option value="">Choose customer…</option><option value="__new">+ Type a new customer name…</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('');
   $('#fcust').value=r?.customer||'';custSync(false);f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
