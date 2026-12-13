@@ -46,7 +46,9 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .brow .s,.btot .s{font-size:12px;color:var(--mut);margin-top:3px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
-.breaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.sumbox{margin-top:12px}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
 .brow{all:unset;display:block;width:100%;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
 .brow:last-child{border-bottom:0}
@@ -130,9 +132,9 @@ dialog .full{grid-column:1/-1}
 dialog .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 dialog .row .del{margin-right:auto;border-color:var(--red);color:var(--red)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1000px){.kpis,.kpis.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .lead{grid-column:1/-1}.breaks{grid-template-columns:1fr 1fr}.breaks .box:first-child{grid-column:1/-1}}
-@media(max-width:600px){.breaks{grid-template-columns:1fr}dialog form{grid-template-columns:1fr}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.breaks{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.kpis,.kpis.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .lead{grid-column:1/-1}}
+@media(max-width:600px){.breaks{grid-template-columns:1fr}dialog form{grid-template-columns:1fr}.sl .hm,.sl .hc{display:none}.sl .mc{display:inline}.sl td,.sl th{padding:6px 4px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -144,12 +146,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
+    <div class="box sumbox"><h2 id="slH">All debtors</h2><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hc">Country</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
       <div class="box"><h2>By person responsible <span class="lbl" id="clrOwn"></span></h2><div id="bOwn"></div></div>
+      <div class="box"><h2>By country <span class="lbl" id="clrCtry"></span></h2><div id="bCtry"></div></div>
       <div class="box"><h2>Days since last follow-up</h2><div id="bAge"></div></div>
     </div>
-    <div class="box azbox"><h2 id="azH">All customers A–Z</h2><div class="scroll"><table class="stack az"><thead><tr><th>Customer</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Status</th></tr></thead><tbody id="azRows"></tbody></table></div></div>
+    <div class="box azbox"><h2 id="azH">All customers A–Z</h2><div class="scroll"><table class="stack az"><thead><tr><th>Customer</th><th>Country</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Status</th></tr></thead><tbody id="azRows"></tbody></table></div></div>
   </section>
 
   <section id="emptyBox" class="box empty" hidden>
@@ -160,10 +164,11 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <section id="list" hidden>
     <div class="filters">
       <div class="chips" id="chips" role="group" aria-label="Category"></div>
-      <input id="q" type="search" placeholder="Search customer, owner or action" aria-label="Search">
+      <input id="q" type="search" placeholder="Search customer, country, owner or action" aria-label="Search">
       <select id="own" aria-label="Person responsible"></select>
-      <select id="srt" aria-label="Sort by"><option value="amount">Sort: largest amount</option><option value="days">Sort: longest since chase</option><option value="customer">Sort: customer A–Z</option><option value="owner">Sort: responsible</option><option value="due">Sort: due date soonest</option><option value="status">Sort: status</option></select>
-      <select id="grp" aria-label="Group by"><option value="">No grouping</option><option value="category">Group by category</option><option value="owner">Group by person</option><option value="status">Group by status</option></select>
+      <select id="ctryF" aria-label="Country"></select>
+      <select id="srt" aria-label="Sort by"><option value="amount">Sort: largest amount</option><option value="days">Sort: longest since chase</option><option value="customer">Sort: customer A–Z</option><option value="owner">Sort: responsible</option><option value="country">Sort: country</option><option value="due">Sort: due date soonest</option><option value="status">Sort: status</option></select>
+      <select id="grp" aria-label="Group by"><option value="">No grouping</option><option value="category">Group by category</option><option value="owner">Group by person</option><option value="country">Group by country</option><option value="status">Group by status</option></select>
       <label class="tg"><input type="checkbox" id="showPaid"> Show paid</label>
       <div class="seg" role="group" aria-label="Currency" id="curSeg"><button class="sm on" data-cf="All">All currencies</button><button class="sm" data-cf="ZAR">Rand</button><button class="sm" data-cf="USD">USD</button></div>
       <div class="seg" role="group" aria-label="View"><button class="sm on" data-v="boxes">Boxes</button><button class="sm" data-v="table">Table</button></div>
@@ -183,6 +188,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Position<select name="pos"><option value="">Choose position…</option><option>Chairman</option><option>CEO</option><option>General Secretary (GS)</option><option>General Manager</option><option>Finance Manager</option><option>Other</option></select></label>
   <label>Contact email<input name="email" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
   <label>Contact mobile (WhatsApp)<input name="mobile" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"></label>
+  <label>Country<select name="country" id="fctry"></select></label>
   <label>Category<select name="category" id="fcat"></select></label>
   <label>Person responsible<select name="owner" id="fown" required></select></label>
   <label>Currency<select name="cur"><option value="ZAR">Rand (R)</option><option value="USD">US dollar (US$)</option></select></label>
@@ -238,7 +244,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
 const CHASE=7;
 const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
-const CUSTOMERS=[['Lesotho Federation','Federations'],['Power Dynamos','Clubs'],['Upington FC','Clubs'],['Ngezi Platinum','Clubs']];
+const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Ngezi Platinum','Clubs','Zimbabwe']];
+// Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
+const COUNTRIES=['South Africa','Angola','Botswana','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Kenya','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda','Zambia','Zimbabwe'];
+const ctryName=v=>{v=String(v||'').trim();const l=v.toLowerCase();if(!l)return '';if(/^(drc|congo|democratic republic)/.test(l))return 'DR Congo';if(l==='swaziland')return 'Eswatini';if(l==='rsa'||l==='sa'||l==='za')return 'South Africa';return COUNTRIES.find(c=>c.toLowerCase()===l)||v};
 const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -266,15 +275,16 @@ const sumC=(a,c)=>a.reduce((s,r)=>s+(CUR(r)===c&&r.status!=='Paid'?+r.amount||0:
 const split=a=>{const z=sumC(a,'ZAR'),u=sumC(a,'USD');return u?(z?`${R(z)} + ${U(u)}`:`${U(u)} in dollars`):''};
 let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 
-let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',sortK='amount',view='boxes',editId=null;
+let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',sortK='amount',view='boxes',editId=null;
 try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
 const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
+const CT=r=>r.country||'Country not set';const ctryOk=r=>!ctry||CT(r)===ctry;
 const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])];
 
 function visible(){
   const q=$('#q').value.trim().toLowerCase(),paid=$('#showPaid').checked;
-  return rows.filter(r=>curOk(r)&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&(paid||r.status!=='Paid')&&
-    (!q||[r.customer,r.owner,r.next,r.category].join(' ').toLowerCase().includes(q)));
+  return rows.filter(r=>curOk(r)&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r)&&(paid||r.status!=='Paid')&&
+    (!q||[r.customer,r.owner,r.next,r.category,r.country].join(' ').toLowerCase().includes(q)));
 }
 function sorted(list){
   const dir=(sortK==='amount'||sortK==='days')?-1:1;
@@ -295,7 +305,7 @@ const dueHTML=r=>{const d=dueOf(r);if(!d)return '<span class="lbl">Not set</span
 function card(r){
   const d=days(r.last),late=isLate(r);
   return `<article class="box card ${late?'late':''} ${r.status==='Paid'?'paid':''}">
-   <div class="top"><div><div class="nm">${esc(r.customer)}</div><div class="lbl">${esc(r.category)}</div></div><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></div>
+   <div class="top"><div><div class="nm">${esc(r.customer)}</div><div class="lbl">${esc([r.category,r.country].filter(Boolean).join(' · '))}</div></div><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></div>
    <div class="amt">${esc(money(r.amount,CUR(r)))}</div>${CUR(r)==='USD'?`<div class="eq">≈ ${esc(R(eq(r)))} at R ${esc(fx)}</div>`:''}
    <dl>${r.cname||r.mobile?`<dt>Contact</dt><dd>${esc([r.cname,r.pos].filter(Boolean).join(', ')||'—')}${r.mobile?`<div class="lbl">${esc(r.mobile)}</div>`:''}</dd>`:''}<dt>Responsible</dt><dd>${esc(r.owner||'Unassigned')}</dd><dt>Due</dt><dd>${dueHTML(r)}</dd><dt>Last chased</dt><dd>${esc(fmtD(r.last))}${d!==null?` <span class="${late?'late-t':'lbl'}">· ${d} day${d===1?'':'s'}</span>`:''}${late&&d===null?' <span class="late-t">· chase</span>':''}</dd></dl>
    ${planHTML(r)}
@@ -304,7 +314,7 @@ function card(r){
 }
 function trow(r){
   const d=days(r.last),late=isLate(r);
-  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm env" data-ml="${esc(r.id)}" aria-label="Email or WhatsApp ${esc(r.customer)}" title="Email or WhatsApp"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg></button> <button class="sm" data-pdf="${esc(r.id)}">PDF</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm env" data-ml="${esc(r.id)}" aria-label="Email or WhatsApp ${esc(r.customer)}" title="Email or WhatsApp"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg></button> <button class="sm" data-pdf="${esc(r.id)}">PDF</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
 }
 
 function render(){
@@ -317,10 +327,10 @@ function render(){
 
   const base=rows.filter(curOk);
   const live=base.filter(r=>r.status!=='Paid');
-  const scope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
+  const scope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r));
   const chase=scope.filter(isLate),prom=scope.filter(r=>r.status==='Promised'),disp=scope.filter(r=>r.status==='Disputed');
-  const paid=base.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
-  const scopeName=[cat==='All'?'All categories':cat,owner].filter(Boolean).join(' · ');
+  const paid=base.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r));
+  const scopeName=[cat==='All'?'All categories':cat,owner,ctry].filter(Boolean).join(' · ');
   const zA=scope.filter(r=>CUR(r)==='ZAR'),uA=scope.filter(r=>CUR(r)==='USD'),pl=n=>`${n} account${n===1?'':'s'}`;
   const ae=document.activeElement&&document.activeElement.id==='fxIn';
   if(!ae)$('#kpis1').innerHTML=`<div class="box lead"><span class="lbl">Total outstanding, rand and USD together · ${esc(scopeName)}${curF!=='All'?' · '+(curF==='USD'?'USD only':'rand only'):''}</span><span class="fig">${esc(R(sum(scope)))}</span><div class="sm-note">≈ ${esc(U(sum(scope)/fx))} · ${pl(scope.length)} · USD converted at R ${esc(fx)}</div></div>
@@ -332,32 +342,44 @@ function render(){
   const due30=pp.flatMap(r=>plan(r).filter(i=>!i.paid&&i.d<=L30).map(i=>(+i.a||0)*(CUR(r)==='USD'?fx:1))).reduce((a,b)=>a+b,0);
   const odN=pp.reduce((n,r)=>n+overdue(r).length,0);
   const custOpen=new Set(scope.map(r=>String(r.customer).trim().toLowerCase())).size;
-  const custAll=new Set(base.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)).map(r=>String(r.customer).trim().toLowerCase())).size;
+  const custAll=new Set(base.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r)).map(r=>String(r.customer).trim().toLowerCase())).size;
   $('#kpis').innerHTML=`<div class="box"><span class="lbl">Customers owing</span><span class="fig">${custOpen}</span><div class="sm-note">${custAll} customer${custAll===1?'':'s'} in total, incl. paid</div></div><div class="box"><span class="lbl">On payment plans</span><span class="fig">${esc(R(sum(pp)))}</span><div class="sm-note">${pl(pp.length)} · ${esc(R(due30))} due in next 30 days${odN?` · <span class="late-t">${odN} instalment${odN>1?'s':''} overdue</span>`:''}</div></div><div class="box hot"><span class="lbl">To chase (${CHASE}+ days)</span><span class="fig">${esc(R(sum(chase)))}</span><div class="sm-note">${pl(chase.length)}${split(chase)?' · '+esc(split(chase)):''}</div></div>
    <div class="box"><span class="lbl">Promised to pay</span><span class="fig">${esc(R(sum(prom)))}</span><div class="sm-note">${pl(prom.length)}${split(prom)?' · '+esc(split(prom)):''}</div></div>
    <div class="box"><span class="lbl">Disputed</span><span class="fig">${esc(R(sum(disp)))}</span><div class="sm-note">${pl(disp.length)}${split(disp)?' · '+esc(split(disp)):''}</div></div>
    <div class="box"><span class="lbl">Collected (marked paid)</span><span class="fig">${esc(R(paid.reduce((s,r)=>s+eq(r),0)))}</span><div class="sm-note">${pl(paid.length)} · rand and USD together</div></div>`;
 
-  const byOwnerScope=live.filter(r=>!owner||r.owner===owner);
+  const byOwnerScope=live.filter(r=>(!owner||r.owner===owner)&&ctryOk(r));
   const cats=allCats().map(c=>{const a=byOwnerScope.filter(r=>r.category===c);return{c,a}}).filter(x=>x.a.length).sort((x,y)=>sum(y.a)-sum(x.a));
   const cm=Math.max(1,...cats.map(x=>sum(x.a)));
   $('#bCat').innerHTML=cats.map(x=>brow(x.c,x.a,sum(x.a)/cm*100,cat===x.c,`data-c="${esc(x.c)}"`)).join('')+(cats.length?btot(cats.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
   $('#clrCat').innerHTML=cat!=='All'?'<button class="sm" data-c="All">Show all</button>':'';
-  const byCatScope=live.filter(r=>cat==='All'||r.category===cat);
+  const byCatScope=live.filter(r=>(cat==='All'||r.category===cat)&&ctryOk(r));
   const ows=[...new Set(byCatScope.map(r=>r.owner||'Unassigned'))].map(o=>({o,a:byCatScope.filter(r=>(r.owner||'Unassigned')===o)})).sort((x,y)=>sum(y.a)-sum(x.a));
   const om=Math.max(1,...ows.map(x=>sum(x.a)));
   $('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')+(ows.length?btot(ows.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
   $('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
+  const byCtryScope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
+  const cts=[...new Set(byCtryScope.map(CT))].map(k=>({k,a:byCtryScope.filter(r=>CT(r)===k)})).sort((x,y)=>sum(y.a)-sum(x.a));
+  const ctm=Math.max(1,...cts.map(x=>sum(x.a)));
+  $('#bCtry').innerHTML=cts.map(x=>brow(x.k,x.a,sum(x.a)/ctm*100,ctry===x.k,`data-k="${esc(x.k)}"`)).join('')+(cts.length?btot(cts.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
+  $('#clrCtry').innerHTML=ctry?'<button class="sm" data-k="">Show all</button>':'';
   const bands=[['0–6 days',0,6],['7–13 days',7,13],['14–29 days',14,29],['30+ days or never',30,1e9]].map(([l,a,b])=>{const xs=scope.filter(r=>{const d=days(r.last)??1e6;return d>=a&&d<=b});return{l,xs,red:a>=CHASE}});
   const am=Math.max(1,...bands.map(b=>sum(b.xs)));
   $('#bAge').innerHTML=bands.map(b=>brow(b.l,b.xs,sum(b.xs)/am*100,false,'tabindex="-1" style="cursor:default"',b.red)).join('')+btot(bands.flatMap(b=>b.xs));
 
   const az=[...scope].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
-  $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner].filter(Boolean).join(' · ')||'All categories')} · ${az.length} account${az.length===1?'':'s'} · click a row to edit</span>`;
-  $('#azRows').innerHTML=az.map(r=>`<tr data-ed="${esc(r.id)}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?` <span class="lbl">≈ ${esc(R(eq(r)))}</span>`:''}</td><td>${esc(r.owner||'Unassigned')}</td><td>${dueHTML(r)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></td></tr>`).join('')+
-    `<tr class="ft"><td>Subtotal · ${az.length}</td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
+  const fl=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean);
+  $('#slH').innerHTML=`All debtors, one per line <span class="lbl">${esc(fl.join(' · ')||'Outstanding balances')} · ${az.length} debtor${az.length===1?'':'s'} · largest first</span>`;
+  const big=[...scope].sort((a,b)=>eq(b)-eq(a));
+  $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b>${r.country?`<span class="mc lbl"> · ${esc(r.country)}</span>`:''}</td><td class="hc">${esc(r.country||'–')}</td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
+    `<tr class="ft"><td class="ix"></td><td>${fl.length?'Subtotal':'Total'} · ${big.length}</td><td class="hc"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="num">${esc(R(sum(big)))}</td></tr>`+(split(big)?`<tr><td class="ix"></td><td class="lbl cn">${esc(split(big))} · USD at R ${esc(fx)}</td><td class="hc"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td></td></tr>`:'');
+  $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner,ctry].filter(Boolean).join(' · ')||'All categories')} · ${az.length} account${az.length===1?'':'s'} · click a row to edit</span>`;
+  $('#azRows').innerHTML=az.map(r=>`<tr data-ed="${esc(r.id)}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?` <span class="lbl">≈ ${esc(R(eq(r)))}</span>`:''}</td><td>${esc(r.owner||'Unassigned')}</td><td>${dueHTML(r)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></td></tr>`).join('')+
+    `<tr class="ft"><td>Subtotal · ${az.length}</td><td></td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
   $('#chips').innerHTML=[['All',sum(live.filter(r=>!owner||r.owner===owner))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
   $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
+  const cl=[...new Set([...COUNTRIES,...rows.map(r=>r.country).filter(Boolean)])].filter(c=>rows.some(r=>r.country===c));
+  $('#ctryF').innerHTML='<option value="">All countries</option>'+[...cl,...(rows.some(r=>!r.country)?['Country not set']:[])].map(c=>`<option${c===ctry?' selected':''}>${esc(c)}</option>`).join('');
   $('#srt').value=sortK;
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   document.querySelectorAll('[data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf===curF));
@@ -366,14 +388,14 @@ function render(){
   let html='';
   if(!vis.length)html='<div class="box empty"><p>No debtors match these filters.</p></div>';
   else{
-    const gb=$('#grp').value,key=r=>gb==='owner'?(r.owner||'Unassigned'):gb==='status'?(r.status||'Open'):r.category;
+    const gb=$('#grp').value,key=r=>gb==='owner'?(r.owner||'Unassigned'):gb==='country'?CT(r):gb==='status'?(r.status||'Open'):r.category;
     const groups=gb?[...new Set(vis.map(key))].map(c=>({c,a:vis.filter(r=>key(r)===c)})).sort((x,y)=>sum(y.a)-sum(x.a)):[{c:null,a:vis}];
-    const filt=[cat!=='All'&&cat,owner,curF!=='All'&&(curF==='USD'?'USD only':'Rand only'),$('#q').value.trim()&&'search “'+$('#q').value.trim()+'”'].filter(Boolean);
+    const filt=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only'),$('#q').value.trim()&&'search “'+$('#q').value.trim()+'”'].filter(Boolean);
     if(filt.length||gb)html+=`<div class="subbar"><span>Subtotal · ${esc(filt.join(' · ')||'all debtors')} · ${vis.length} account${vis.length===1?'':'s'}${split(vis)?' · '+esc(split(vis)):''}</span><b>${esc(R(sum(vis)))}</b></div>`;
     for(const g of groups){
       if(g.c)html+=`<div class="ghead"><h3>${esc(g.c)} <span class="lbl">· ${g.a.length} account${g.a.length>1?'s':''}</span></h3><b>Subtotal ${esc(R(sum(g.a)))}${split(g.a)?`<div class="gs">${esc(split(g.a))}</div>`:''}</b></div>`;
       html+=view==='boxes'?`<div class="grid">${sorted(g.a).map(card).join('')}</div>`:
-        `<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Last follow-up</th><th class="num">Days</th><th>Next action</th><th>Status</th><th></th></tr></thead><tbody>${sorted(g.a).map(trow).join('')}</tbody></table></div>`;
+        `<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Country</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Last follow-up</th><th class="num">Days</th><th>Next action</th><th>Status</th><th></th></tr></thead><tbody>${sorted(g.a).map(trow).join('')}</tbody></table></div>`;
     }
   }
   $('#out').innerHTML=html;
@@ -395,11 +417,12 @@ async function remove(id){
 }
 
 $('#fcat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+const fillCtry=v=>{$('#fctry').innerHTML='<option value="">Choose country…</option>'+[...COUNTRIES,...(v&&!COUNTRIES.includes(v)?[v]:[])].map(c=>`<option>${esc(c)}</option>`).join('');$('#fctry').value=v||''};
 function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
-  f.customer.value=r?.customer||'';f.cname.value=r?.cname||'';f.email.value=r?.email||'';f.mobile.value=r?.mobile||'';f.pos.value=r?.pos||'';
+  f.customer.value=r?.customer||'';f.cname.value=r?.cname||'';f.email.value=r?.email||'';f.mobile.value=r?.mobile||'';f.pos.value=r?.pos||'';fillCtry(r?.country||(ctry&&ctry!=='Country not set'?ctry:''));
   $('#custList').innerHTML=[...new Set([...CUSTOMERS.map(c=>c[0]),...rows.map(x=>x.customer).filter(Boolean)])].sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${esc(c)}">`).join('');f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
@@ -423,9 +446,9 @@ function syncPlan(){
 $('#planBox').addEventListener('input',syncPlan);
 $('#planBox').addEventListener('click',e=>{if(e.target.id==='addInst'){addInst();syncPlan()}const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();syncPlan()}});
 ['status','amount','cur'].forEach(n=>$('#frm')[n].addEventListener('input',syncPlan));
-$('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId)$('#frm').category.value=c[1]});
+$('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId){$('#frm').category.value=c[1];if(!$('#frm').country.value)$('#frm').country.value=c[2]}});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),pos:f.pos.value,mobile:f.mobile.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
+  save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),pos:f.pos.value,mobile:f.mobile.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),country:f.country.value,category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
     last:f.last.value,due:f.due.value,next:f.next.value.trim(),status:f.status.value,plan:f.status.value==='Payment plan'?readPlan():[],updated:new Date().toISOString()});
   $('#dlg').close()});
 $('#cancel').onclick=()=>$('#dlg').close();
@@ -439,6 +462,7 @@ document.body.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]'),v=e.target.closest('[data-v]');
   if(c){cat=cat===c.dataset.c&&c.classList.contains('brow')?'All':c.dataset.c;remember();render()}
   if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
+  const k=e.target.closest('[data-k]');if(k){ctry=ctry===k.dataset.k?'':k.dataset.k;render()}
   if(v){view=v.dataset.v;remember();render()}
   const cf=e.target.closest('[data-cf]');if(cf){curF=cf.dataset.cf;render()}
   const pf=e.target.closest('[data-pdf]');if(pf){const r=rows.find(x=>x.id===pf.dataset.pdf);if(r)downloadStatement(r);return}
@@ -447,6 +471,7 @@ document.body.addEventListener('click',e=>{
   if(fu){const r=rows.find(x=>x.id===fu.dataset.fu);if(r&&r.last!==TODAY)save({...r,last:TODAY,updated:new Date().toISOString()})}
 });
 $('#own').addEventListener('input',e=>{owner=e.target.value;render()});
+$('#ctryF').addEventListener('input',e=>{ctry=e.target.value;render()});
 document.body.addEventListener('change',async e=>{if(e.target.id!=='fxIn')return;const v=+e.target.value;if(!(v>0))return;
   fx=v;fxSet=true;e.target.blur();
   if(db){try{await db.doc('settings/fx').set({usdzar:v,updated:new Date().toISOString()})}catch{note('Could not save the rate: you may only have view access.')}}
@@ -456,8 +481,8 @@ $('#srt').addEventListener('input',e=>{sortK=e.target.value;remember();render()}
 ['#q','#grp','#showPaid'].forEach(s=>$(s).addEventListener('input',()=>{remember();render()}));
 
 const csv=()=>{const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':String(v??'');
-  return [['Customer','Category','Amount','Currency','Rand equivalent','Responsible','Last follow-up','Days since','Next action','Status','Due date'],
-  ...sorted(visible()).map(r=>[r.customer,r.category,r.amount,CUR(r),Math.round(eq(r)),r.owner,r.last,days(r.last)??'',r.next,r.status,dueOf(r)])].map(a=>a.map(q).join(',')).join('\n')};
+  return [['Customer','Country','Category','Amount','Currency','Rand equivalent','Responsible','Last follow-up','Days since','Next action','Status','Due date'],
+  ...sorted(visible()).map(r=>[r.customer,r.country||'',r.category,r.amount,CUR(r),Math.round(eq(r)),r.owner,r.last,days(r.last)??'',r.next,r.status,dueOf(r)])].map(a=>a.map(q).join(',')).join('\n')};
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());note('Copied the debtors shown as CSV.')}catch{note('Copy was blocked by the browser.')}};
 $('#dl').onclick=async()=>{try{await dl.save({filename:`umbro-debtors-${TODAY}.csv`,data:csv()})}catch{note('Download was cancelled or blocked.')}};
 
@@ -562,30 +587,30 @@ async function reportDoc(){
   const vis=visible(),az=[...vis].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
   pdfHead(doc,'Debtors report',W);
   let y=42;doc.setFontSize(9);doc.setTextColor(110);
-  const filt=[cat!=='All'&&cat,owner,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean).join(' | ')||'All debtors';
+  const filt=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean).join(' | ')||'All debtors';
   doc.text(asc(filt+(fxSet?'':' | USD rate is a placeholder')),14,y);doc.setTextColor(11);y+=6;
   const k=[['Total outstanding (rand + USD)',R(sum(vis))],['Owed in rand',R(sumC(vis,'ZAR'))],['Owed in US dollars',U(sumC(vis,'USD'))],['To chase (7+ days)',R(sum(vis.filter(isLate)))],['Customers owing',String(new Set(vis.filter(r=>r.status!=='Paid').map(r=>String(r.customer).toLowerCase())).size)],['USD rate','R '+fx]];
   k.forEach(([l,v],i)=>{const x=14+i*45;doc.setFillColor(i===0?11:244,i===0?11:244,i===0?11:244);doc.rect(x,y,43,20,'F');doc.setTextColor(i===0?255:110);doc.setFontSize(7.5);doc.text(doc.splitTextToSize(l,40),x+3,y+6);doc.setTextColor(i===0?255:11);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(asc(v),x+3,y+16);doc.setFont('helvetica','normal')});
   doc.setTextColor(11);y+=30;
-  const C=[['Customer',14],['Category',84],['Amount',150,'r'],['Cur',154],['Responsible',166],['Due date',196],['Last chased',222],['Status',248]];
+  const C=[['Customer',14],['Country',74],['Category',104],['Amount',160,'r'],['Cur',163],['Responsible',174],['Due date',202],['Last chased',228],['Status',254]];
   const head=()=>{doc.setFontSize(8.5);doc.setTextColor(110);C.forEach(([t,x,a])=>doc.text(t,x,y,a?{align:'right'}:undefined));doc.setTextColor(11);y+=2;doc.setDrawColor(11);doc.setLineWidth(.5);doc.line(14,y,W-14,y);y+=5;doc.setFontSize(9.5)};
   head();
   for(const r of az){
     if(y>190){doc.addPage();y=18;head()}
     const due=dueOf(r),od=due&&due<TODAY&&r.status!=='Paid';
-    const v=[asc(r.customer).slice(0,40),asc(r.category),asc(money(r.amount,CUR(r))),CUR(r),asc(r.owner||'-'),due?asc(fmtD(due)):'-',r.last?asc(fmtD(r.last)):'Never',asc(r.status)];
-    C.forEach(([t,x,a],i)=>{if(i===5&&od)doc.setTextColor(228,0,43);doc.text(v[i],x,y,a?{align:'right'}:undefined);doc.setTextColor(11)});
+    const v=[asc(r.customer).slice(0,34),asc(r.country||'-').slice(0,16),asc(r.category).slice(0,28),asc(money(r.amount,CUR(r))),CUR(r),asc(r.owner||'-'),due?asc(fmtD(due)):'-',r.last?asc(fmtD(r.last)):'Never',asc(r.status)];
+    C.forEach(([t,x,a],i)=>{if(i===6&&od)doc.setTextColor(228,0,43);doc.text(v[i],x,y,a?{align:'right'}:undefined);doc.setTextColor(11)});
     doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(14,y+2,W-14,y+2);y+=6.5;
   }
-  doc.setFont('helvetica','bold');doc.text(`Subtotal - ${az.length} accounts`,14,y+2);doc.text(asc(R(sum(az))),150,y+2,{align:'right'});doc.setFont('helvetica','normal');
-  if(split(az)){doc.setFontSize(8.5);doc.text(asc(split(az)),166,y+2)}
+  doc.setFont('helvetica','bold');doc.text(`Subtotal - ${az.length} accounts`,14,y+2);doc.text(asc(R(sum(az))),160,y+2,{align:'right'});doc.setFont('helvetica','normal');
+  if(split(az)){doc.setFontSize(8.5);doc.text(asc(split(az)),174,y+2)}
   y+=12;
   const block=(title,groups)=>{if(y>170){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,14,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');
     for(const g of groups){if(y>195){doc.addPage();y=18}doc.text(asc(g.k)+` (${g.a.length})`,14,y);doc.text(asc(R(sum(g.a))),110,y,{align:'right'});if(split(g.a))doc.text(asc(split(g.a)),116,y);y+=5.5}
     doc.setFont('helvetica','bold');doc.text('Subtotal',14,y);doc.text(asc(R(sum(groups.flatMap(g=>g.a)))),110,y,{align:'right'});doc.setFont('helvetica','normal');y+=10};
   const live=az.filter(r=>r.status!=='Paid');
   const by=f=>[...new Set(live.map(f))].map(k=>({k,a:live.filter(r=>f(r)===k)})).sort((a,b)=>sum(b.a)-sum(a.a));
-  block('By category',by(r=>r.category||'Uncategorised'));block('By person responsible',by(r=>r.owner||'Unassigned'));
+  block('By category',by(r=>r.category||'Uncategorised'));block('By person responsible',by(r=>r.owner||'Unassigned'));block('By country',by(CT));
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,203,{align:'right'})}
   return doc;
 }
@@ -601,7 +626,7 @@ async function downloadStatement(r){try{await savePdf(await statementDoc(r),stmt
 async function downloadReport(){try{await savePdf(await reportDoc(),reportName())}catch{note('The PDF tool could not load. Check your connection and try again.')}}
 
 // ---------- Import ----------
-const FIELDS=[['customer','Customer name *',/customer|client|account name|^name$|debtor|club|company/i],['amount','Amount owing *',/amount|balance|outstanding|owing|total|due amount|value/i],['category','Category',/categor|type|segment|group/i],['cur','Currency',/curr|ccy/i],['owner','Person responsible',/responsib|owner|rep\b|sales ?person|manager|handler|assigned/i],['cname','Contact name',/contact|attention|attn/i],['email','Contact email',/e-?mail/i],['mobile','Contact mobile',/mobile|cell|whats ?app|phone|tel/i],['pos','Position',/position|title|role|designation/i],['due','Due date',/due ?date|^due$|payment date|terms date/i],['last','Last follow-up',/last|follow|contacted|chased/i],['status','Status',/status|state/i],['next','Next action / notes',/next|action|note|comment|remark/i]];
+const FIELDS=[['customer','Customer name *',/customer|client|account name|^name$|debtor|club|company/i],['amount','Amount owing *',/amount|balance|outstanding|owing|total|due amount|value/i],['category','Category',/categor|type|segment|group/i],['cur','Currency',/curr|ccy/i],['owner','Person responsible',/responsib|owner|rep\b|sales ?person|manager|handler|assigned/i],['cname','Contact name',/contact|attention|attn/i],['country','Country',/countr|territor|nation/i],['email','Contact email',/e-?mail/i],['mobile','Contact mobile',/mobile|cell|whats ?app|phone|tel/i],['pos','Position',/position|title|role|designation/i],['due','Due date',/due ?date|^due$|payment date|terms date/i],['last','Last follow-up',/last|follow|contacted|chased/i],['status','Status',/status|state/i],['next','Next action / notes',/next|action|note|comment|remark/i]];
 let impRows=[],impHead=[];
 function resetImp(){impRows=[];impHead=[];$('#paste').value='';$('#impFile').value='';$('#impFileName').textContent='';$('#impMap').hidden=true;$('#imp').disabled=true;$('#impMsg').textContent='';
   $('#dfCat').innerHTML=CATS.map(c=>`<option${c==='Clubs'?' selected':''}>${esc(c)}</option>`).join('');$('#dfOwn').innerHTML='<option value="">Unassigned</option>'+TEAM.map(t=>`<option>${esc(t)}</option>`).join('')}
@@ -654,13 +679,13 @@ function mapped(){
     const catRaw=String(get(row,'category')??'').trim(),catM=CATS.find(c=>c.toLowerCase()===catRaw.toLowerCase()||c.toLowerCase().startsWith(catRaw.toLowerCase().replace(/s$/,''))&&catRaw.length>3);
     const st=String(get(row,'status')??'').trim().toLowerCase(),status=['Open','Promised','Payment plan','Disputed','Paid'].find(x=>x.toLowerCase()===st)||(/plan/.test(st)?'Payment plan':/promis/.test(st)?'Promised':/disput|query/.test(st)?'Disputed':/paid|settled/.test(st)?'Paid':'Open');
     const ownRaw=teamName(get(row,'owner'));
-    return {_d:{status:!st,cur:!cc&&!curFromAmt,category:!catRaw,owner:!ownRaw},customer,amount:Math.abs(amount),cur,category:catM||catRaw||$('#dfCat').value,owner:ownRaw||$('#dfOwn').value,cname:String(get(row,'cname')??'').trim(),email:String(get(row,'email')??'').trim(),mobile:String(get(row,'mobile')??'').trim(),pos:String(get(row,'pos')??'').trim(),due:dateParse(get(row,'due')),last:dateParse(get(row,'last')),status,next:String(get(row,'next')??'').trim()};
+    return {_d:{status:!st,cur:!cc&&!curFromAmt,category:!catRaw,owner:!ownRaw},customer,amount:Math.abs(amount),cur,category:catM||catRaw||$('#dfCat').value,owner:ownRaw||$('#dfOwn').value,country:ctryName(get(row,'country')),cname:String(get(row,'cname')??'').trim(),email:String(get(row,'email')??'').trim(),mobile:String(get(row,'mobile')??'').trim(),pos:String(get(row,'pos')??'').trim(),due:dateParse(get(row,'due')),last:dateParse(get(row,'last')),status,next:String(get(row,'next')??'').trim()};
   }).filter(Boolean);
 }
 function previewImp(){
   const list=mapped(),skipped=impRows.length-list.length;
   $('#impCount').textContent=`${list.length} debtor${list.length===1?'':'s'} ready${skipped?` · ${skipped} row${skipped===1?'':'s'} skipped (no name or amount, e.g. totals or blank lines)`:''}`;
-  $('#impPrev').innerHTML='<thead><tr><th>Customer</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+list.slice(0,8).map(r=>`<tr><td>${esc(r.customer)}</td><td>${esc(r.category)}</td><td class="num">${esc(money(r.amount,r.cur))}</td><td>${esc(r.owner||'Unassigned')}</td><td>${esc(r.due?fmtD(r.due):'–')}</td><td>${esc(r.status)}</td></tr>`).join('')+(list.length>8?`<tr><td colspan="6" class="lbl">…and ${list.length-8} more</td></tr>`:'')+'</tbody>';
+  $('#impPrev').innerHTML='<thead><tr><th>Customer</th><th>Country</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+list.slice(0,8).map(r=>`<tr><td>${esc(r.customer)}</td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num">${esc(money(r.amount,r.cur))}</td><td>${esc(r.owner||'Unassigned')}</td><td>${esc(r.due?fmtD(r.due):'–')}</td><td>${esc(r.status)}</td></tr>`).join('')+(list.length>8?`<tr><td colspan="7" class="lbl">…and ${list.length-8} more</td></tr>`:'')+'</tbody>';
   $('#imp').disabled=!list.length;$('#imp').textContent=list.length?`Import ${list.length} debtor${list.length===1?'':'s'}`:'Import';
 }
 $('#impMap').addEventListener('input',previewImp);
