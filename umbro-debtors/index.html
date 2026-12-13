@@ -263,7 +263,8 @@ const ctryName=v=>{v=String(v||'').trim();const l=v.toLowerCase();if(!l)return '
 const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R=n=>'R '+Math.round(+n||0).toLocaleString('en-US');
+const C2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const R=n=>'R '+C2(n);
 const num=v=>parseFloat(String(v??'').replace(/[^\d.]/g,''))||0;
 const grp=v=>{v=String(v??'').replace(/[^\d.]/g,'');const [i,...d]=v.split('.');const g=(i||'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return d.length?g+'.'+d.join('').slice(0,2):g};
 function liveGroup(el){const pos=el.selectionStart??el.value.length,before=el.value.slice(0,pos).replace(/[^\d.]/g,'').length;el.value=grp(el.value);let n=0,i=0;while(i<el.value.length&&n<before){if(/[\d.]/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch{}}
@@ -278,13 +279,13 @@ const plan=r=>isPlan(r.status)&&Array.isArray(r.plan)?r.plan.filter(i=>pd(i.d)).
 const overdue=r=>plan(r).filter(i=>!i.paid&&i.d<TODAY);
 const isLate=r=>{if(r.status==='Paid')return false;if(overdue(r).length)return true;const d=days(r.last);return d===null||d>=CHASE};
 const CUR=r=>r.cur==='USD'?'USD':'ZAR';
-const U=n=>'US$ '+Math.round(+n||0).toLocaleString('en-US');
+const U=n=>'US$ '+C2(n);
 const money=(n,c)=>c==='USD'?U(n):R(n);
 let fx=18,fxSet=false;
 const eq=r=>(+r.amount||0)*(CUR(r)==='USD'?fx:1);
 const out=r=>r.status==='Paid'?0:eq(r);
-const sum=a=>a.reduce((s,r)=>s+out(r),0);
-const sumC=(a,c)=>a.reduce((s,r)=>s+(CUR(r)===c&&r.status!=='Paid'?+r.amount||0:0),0);
+const sum=a=>a.reduce((s,r)=>s+Math.round(out(r)*100),0)/100;
+const sumC=(a,c)=>a.reduce((s,r)=>s+(CUR(r)===c&&r.status!=='Paid'?Math.round((+r.amount||0)*100):0),0)/100;
 const split=a=>{const z=sumC(a,'ZAR'),u=sumC(a,'USD');return u?(z?`${R(z)} + ${U(u)}`:`${U(u)} in dollars`):''};
 let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 
