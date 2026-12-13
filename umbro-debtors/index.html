@@ -296,8 +296,8 @@ function sorted(list){
   const v=r=>sortK==='due'?(dueOf(r)||'9999'):sortK==='days'?(days(r.last)??1e6):sortK==='amount'?eq(r):String(r[sortK]||'').toLowerCase();
   return [...list].sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*dir});
 }
-const btot=a=>`<div class="btot"><div class="t"><span>Subtotal <span class="lbl">· ${a.length} account${a.length===1?'':'s'}</span></span><b>${esc(R(sum(a)))}</b></div>${split(a)?`<div class="s">${esc(split(a))}</div>`:''}</div>`;
-const brow=(label,a,pct,on,attr,red)=>{const sp=split(a);return `<button class="brow ${on?'on':''} ${red?'r':''}" ${attr}><div class="t"><span>${esc(label)} <span class="lbl">· ${a.length}</span></span><b>${esc(R(sum(a)))}</b></div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${sp?`<div class="s">${esc(sp)}</div>`:''}</button>`};
+const btot=a=>`<div class="btot"><div class="t"><span>Subtotal <span class="lbl">(${a.length})</span></span><b>${esc(R(sum(a)))}</b></div>${split(a)?`<div class="s">${esc(split(a))}</div>`:''}</div>`;
+const brow=(label,a,pct,on,attr,red)=>{const sp=split(a);return `<button class="brow ${on?'on':''} ${red?'r':''}" ${attr}><div class="t"><span>${esc(label)} <span class="lbl">(${a.length})</span></span><b>${esc(R(sum(a)))}</b></div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${sp?`<div class="s">${esc(sp)}</div>`:''}</button>`};
 
 function planHTML(r){
   const p=plan(r);if(!p.length)return r.status==='Payment plan'?'<div class="plan od">No instalments entered</div>':'';
@@ -338,7 +338,7 @@ function render(){
   const scopeName=[cat==='All'?'All categories':cat,owner,ctry].filter(Boolean).join(' · ');
   const zA=scope.filter(r=>CUR(r)==='ZAR'),uA=scope.filter(r=>CUR(r)==='USD'),pl=n=>`${n} account${n===1?'':'s'}`;
   const ae=document.activeElement&&document.activeElement.id==='fxIn';
-  if(!ae)$('#kpis1').innerHTML=`<div class="box lead"><span class="lbl">Total outstanding, rand and USD together · ${esc(scopeName)}${curF!=='All'?' · '+(curF==='USD'?'USD only':'rand only'):''}</span><span class="fig">${esc(R(sum(scope)))}</span><div class="sm-note">≈ ${esc(U(sum(scope)/fx))} · ${pl(scope.length)} · USD converted at R ${esc(fx)}</div></div>
+  if(!ae)$('#kpis1').innerHTML=`<div class="box lead"><span class="lbl">Total owing, rand and USD together · ${esc(scopeName)}${curF!=='All'?' · '+(curF==='USD'?'USD only':'rand only'):''}</span><span class="fig">${esc(R(sum(scope)))}</span><div class="sm-note">≈ ${esc(U(sum(scope)/fx))} · ${pl(scope.length)} · USD converted at R ${esc(fx)}</div></div>
    <div class="box"><span class="lbl">Owed in rand</span><span class="fig">${esc(R(sumC(zA,'ZAR')))}</span><div class="sm-note">${pl(zA.length)}</div></div>
    <div class="box"><span class="lbl">Owed in US dollars</span><span class="fig">${esc(U(sumC(uA,'USD')))}</span><div class="sm-note">${pl(uA.length)} · ≈ ${esc(R(sum(uA)))}</div></div>
    <div class="box fxbox ${fxSet?'':'unset'}"><label class="lbl" for="fxIn">${fxSet?'Exchange rate: rand per US$1':'Set your rate: rand per US$1'}</label><input id="fxIn" type="number" min="0.01" step="0.01" value="${esc(fx)}"><div class="sm-note">${fxSet?'Used for every combined total':'Placeholder of 18.00 until you enter your rate'}</div></div>`;
@@ -374,17 +374,17 @@ function render(){
 
   const az=[...scope].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
   const fl=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean);
-  $('#slH').innerHTML=`Debtors summary <span class="lbl">· ${az.length} debtor${az.length===1?'':'s'}${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
+  $('#slH').innerHTML=`Debtors summary <span class="lbl">(${az.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
   const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):az;
   $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
     '';
   {const z=sumC(big,'ZAR'),u=sumC(big,'USD'),zn=big.filter(r=>CUR(r)==='ZAR').length,un=big.length-zn;
-   $('#slTot').innerHTML=(u&&z?`<div class="l"><span>Rand balances · ${zn}</span><b>${esc(R(z))}</b></div>`:'')+(u?`<div class="l"><span>US dollar balances · ${un}</span><b>${esc(U(u))}<small>≈ ${esc(R(u*fx))} at R ${esc(fx)}</small></b></div>`:'')+
-    `<div class="l big"><span>${fl.length?'Subtotal':'Total outstanding'} · ${big.length}</span><b>${esc(R(sum(big)))}</b></div>`}
-  $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner,ctry].filter(Boolean).join(' · ')||'All categories')} · ${az.length} account${az.length===1?'':'s'} · click a row to edit</span>`;
+   $('#slTot').innerHTML=(u&&z?`<div class="l"><span>Rand balances (${zn})</span><b>${esc(R(z))}</b></div>`:'')+(u?`<div class="l"><span>US dollar balances (${un})</span><b>${esc(U(u))}<small>≈ ${esc(R(u*fx))} at R ${esc(fx)}</small></b></div>`:'')+
+    `<div class="l big"><span>${fl.length?'Subtotal':'Total owing'} (${big.length})</span><b>${esc(R(sum(big)))}</b></div>`}
+  $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner,ctry].filter(Boolean).join(' · ')||'All categories')} (${az.length}) · click a row to edit</span>`;
   $('#azRows').innerHTML=az.map(r=>`<tr data-ed="${esc(r.id)}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?` <span class="lbl">≈ ${esc(R(eq(r)))}</span>`:''}</td><td>${esc(r.owner||'Unassigned')}</td><td>${dueHTML(r)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></td></tr>`).join('')+
-    `<tr class="ft"><td>Subtotal · ${az.length}</td><td></td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
+    `<tr class="ft"><td>Subtotal (${az.length})</td><td></td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
   $('#chips').innerHTML=[['All',sum(live.filter(r=>!owner||r.owner===owner))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
   $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
   const cl=[...new Set([...COUNTRIES,...rows.map(r=>r.country).filter(Boolean)])].filter(c=>rows.some(r=>r.country===c));
@@ -400,15 +400,15 @@ function render(){
     const gb=$('#grp').value,key=r=>gb==='owner'?(r.owner||'Unassigned'):gb==='country'?CT(r):gb==='status'?(r.status||'Open'):r.category;
     const groups=gb?[...new Set(vis.map(key))].map(c=>({c,a:vis.filter(r=>key(r)===c)})).sort((x,y)=>sum(y.a)-sum(x.a)):[{c:null,a:vis}];
     const filt=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only'),$('#q').value.trim()&&'search “'+$('#q').value.trim()+'”'].filter(Boolean);
-    if(filt.length||gb)html+=`<div class="subbar"><span>Subtotal · ${esc(filt.join(' · ')||'all debtors')} · ${vis.length} account${vis.length===1?'':'s'}${split(vis)?' · '+esc(split(vis)):''}</span><b>${esc(R(sum(vis)))}</b></div>`;
+    if(filt.length||gb)html+=`<div class="subbar"><span>Subtotal · ${esc(filt.join(' · ')||'all debtors')} (${vis.length})${split(vis)?' · '+esc(split(vis)):''}</span><b>${esc(R(sum(vis)))}</b></div>`;
     for(const g of groups){
-      if(g.c)html+=`<div class="ghead"><h3>${esc(g.c)} <span class="lbl">· ${g.a.length} account${g.a.length>1?'s':''}</span></h3><b>Subtotal ${esc(R(sum(g.a)))}${split(g.a)?`<div class="gs">${esc(split(g.a))}</div>`:''}</b></div>`;
+      if(g.c)html+=`<div class="ghead"><h3>${esc(g.c)} <span class="lbl">(${g.a.length})</span></h3><b>Subtotal ${esc(R(sum(g.a)))}${split(g.a)?`<div class="gs">${esc(split(g.a))}</div>`:''}</b></div>`;
       html+=view==='boxes'?`<div class="grid">${sorted(g.a).map(card).join('')}</div>`:
         `<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Country</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Last follow-up</th><th class="num">Days</th><th>Next action</th><th>Status</th><th></th></tr></thead><tbody>${sorted(g.a).map(trow).join('')}</tbody></table></div>`;
     }
   }
   $('#out').innerHTML=html;
-  $('#totL').textContent=`Total outstanding · ${vis.filter(r=>r.status!=='Paid').length} shown`;
+  $('#totL').textContent=`Total owing (${vis.filter(r=>r.status!=='Paid').length})`;
   $('#totV').textContent=R(sum(vis));
   $('#totS').textContent=(split(vis)?split(vis)+' · ':'')+'≈ '+U(sum(vis)/fx)+' · USD at R '+fx;
 }
@@ -566,7 +566,7 @@ function openReportMail(){
   $('#mK').closest('label').hidden=true;$('#mPdf').closest('.pdfrow').hidden=false;$('#mPdf').checked=true;$('#mPdf').disabled=true;$('#mChase').closest('label').hidden=true;
   const vis=visible();
   $('#mS').value=`Debtors report – ${fmtD(TODAY)}`;
-  $('#mB').value=`Hi,\n\nPlease find attached the debtors report as at ${fmtD(TODAY)}.\n\nTotal outstanding: ${R(sum(vis))} (${vis.filter(r=>r.status!=='Paid').length} accounts)${split(vis)?'\nMade up of: '+split(vis)+' (USD at R '+fx+')':''}\nTo chase (7+ days): ${R(sum(vis.filter(isLate)))}\n\nKind regards`;
+  $('#mB').value=`Hi,\n\nPlease find attached the debtors report as at ${fmtD(TODAY)}.\n\nTotal owing: ${R(sum(vis))} (${vis.filter(r=>r.status!=='Paid').length} accounts)${split(vis)?'\nMade up of: '+split(vis)+' (USD at R '+fx+')':''}\nTo chase (7+ days): ${R(sum(vis.filter(isLate)))}\n\nKind regards`;
   $('#mStat').textContent=mcp?'The PDF report of the debtors shown is attached. Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Download PDF and Copy email instead.';$('#mStat').className='note full';
   $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';$('#coName').value=company;$('#mail').showModal();
 }
@@ -617,7 +617,7 @@ async function reportDoc(){
   let y=42;doc.setFontSize(9);doc.setTextColor(110);
   const filt=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean).join(' | ')||'All debtors';
   doc.text(asc(filt+(fxSet?'':' | USD rate is a placeholder')),14,y);doc.setTextColor(11);y+=6;
-  const k=[['Total outstanding (rand + USD)',R(sum(vis))],['Owed in rand',R(sumC(vis,'ZAR'))],['Owed in US dollars',U(sumC(vis,'USD'))],['To chase (7+ days)',R(sum(vis.filter(isLate)))],['Customers owing',String(new Set(vis.filter(r=>r.status!=='Paid').map(r=>String(r.customer).toLowerCase())).size)],['USD rate','R '+fx]];
+  const k=[['Total owing (rand + USD)',R(sum(vis))],['Owed in rand',R(sumC(vis,'ZAR'))],['Owed in US dollars',U(sumC(vis,'USD'))],['To chase (7+ days)',R(sum(vis.filter(isLate)))],['Customers owing',String(new Set(vis.filter(r=>r.status!=='Paid').map(r=>String(r.customer).toLowerCase())).size)],['USD rate','R '+fx]];
   k.forEach(([l,v],i)=>{const x=14+i*45;doc.setFillColor(i===0?11:244,i===0?11:244,i===0?11:244);doc.rect(x,y,43,20,'F');doc.setTextColor(i===0?255:110);doc.setFontSize(7.5);doc.text(doc.splitTextToSize(l,40),x+3,y+6);doc.setTextColor(i===0?255:11);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(asc(v),x+3,y+16);doc.setFont('helvetica','normal')});
   doc.setTextColor(11);y+=30;
   const C=[['Customer',14],['Country',74],['Category',104],['Amount',160,'r'],['Cur',163],['Responsible',174],['Due date',202],['Last chased',228],['Status',254]];
@@ -630,7 +630,7 @@ async function reportDoc(){
     C.forEach(([t,x,a],i)=>{if(i===6&&od)doc.setTextColor(228,0,43);doc.text(v[i],x,y,a?{align:'right'}:undefined);doc.setTextColor(11)});
     doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(14,y+2,W-14,y+2);y+=6.5;
   }
-  doc.setFont('helvetica','bold');doc.text(`Subtotal - ${az.length} accounts`,14,y+2);doc.text(asc(R(sum(az))),160,y+2,{align:'right'});doc.setFont('helvetica','normal');
+  doc.setFont('helvetica','bold');doc.text(`Subtotal (${az.length})`,14,y+2);doc.text(asc(R(sum(az))),160,y+2,{align:'right'});doc.setFont('helvetica','normal');
   if(split(az)){doc.setFontSize(8.5);doc.text(asc(split(az)),174,y+2)}
   y+=12;
   const block=(title,groups)=>{if(y>170){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,14,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');
