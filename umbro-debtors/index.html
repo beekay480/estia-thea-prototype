@@ -76,7 +76,10 @@ label.tg input{min-height:auto;width:18px;height:18px}
 .card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:14px}
 .card dt{color:var(--mut)}.card dd{margin:0}
 .card .nx{font-size:14px;background:var(--soft);padding:8px 10px}
-.card .acts{display:flex;gap:6px;margin-top:auto}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.mailf textarea{min-height:240px;font-size:15px;line-height:1.45}
+#mStat a{color:var(--red);font-weight:700}
+#mStat.err{color:var(--red)}
 .late-t{color:var(--red);font-weight:700}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
 .pill.Disputed{color:var(--red)}.pill.Paymentplan{color:light-dark(#1d4ed8,#7aa2ff)}
@@ -171,6 +174,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 id="dlgT">Add debtor</h2>
   <label class="full">Customer name<input name="customer" required></label>
+  <label>Contact name<input name="cname" autocomplete="off" placeholder="e.g. Finance manager"></label>
+  <label>Contact email<input name="email" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
   <label>Category<select name="category" id="fcat"></select></label>
   <label>Person responsible<select name="owner" id="fown" required></select></label>
   <label>Amount outstanding<input name="amount" class="amt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,250,000" required></label>
@@ -181,6 +186,17 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Status<select name="status"><option>Open</option><option>Promised</option><option>Payment plan</option><option>Disputed</option><option>Paid</option></select></label>
   <div class="full" id="planBox" hidden><div class="lbl" style="margin-bottom:6px">Payment plan instalments (in the debtor’s currency). Tick each one when it is received.</div><div id="planRows"></div><button type="button" class="sm" id="addInst">Add instalment</button><div class="sm-note" id="planSum"></div></div>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
+</form></dialog>
+<dialog id="mail"><form id="mf" class="mailf">
+  <h2 id="mT">Email customer</h2>
+  <label>Email type<select id="mK"><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option></select></label>
+  <label>To<input id="mTo" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
+  <label class="full">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
+  <label class="full">Subject<input id="mS"></label>
+  <label class="full">Message<textarea id="mB" rows="14"></textarea></label>
+  <label class="tg full"><input type="checkbox" id="mChase" checked> Mark as chased today when the draft is created</label>
+  <p class="note full" id="mStat" role="status"></p>
+  <div class="row"><button type="button" id="mX">Close</button><button type="button" id="mCopy">Copy email</button><button type="button" class="pri" id="mGo">Create Gmail draft</button></div>
 </form></dialog>
 
 <script>
@@ -249,11 +265,11 @@ function card(r){
    <dl><dt>Responsible</dt><dd>${esc(r.owner||'Unassigned')}</dd><dt>Due</dt><dd>${dueHTML(r)}</dd><dt>Last chased</dt><dd>${esc(fmtD(r.last))}${d!==null?` <span class="${late?'late-t':'lbl'}">· ${d} day${d===1?'':'s'}</span>`:''}${late&&d===null?' <span class="late-t">· chase</span>':''}</dd></dl>
    ${planHTML(r)}
    ${r.next?`<div class="nx">${esc(r.next)}</div>`:''}
-   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm" data-ed="${esc(r.id)}">Edit</button></div></article>`;
+   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm" data-ml="${esc(r.id)}">Email</button><button class="sm" data-ed="${esc(r.id)}">Edit</button></div>${r.emailed?`<div class="lbl">Last emailed ${esc(fmtD(r.emailed))}</div>`:''}</article>`;
 }
 function trow(r){
   const d=days(r.last),late=isLate(r);
-  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm" data-ml="${esc(r.id)}">Email</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
 }
 
 function render(){
@@ -348,7 +364,7 @@ function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
-  f.customer.value=r?.customer||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
+  f.customer.value=r?.customer||'';f.cname.value=r?.cname||'';f.email.value=r?.email||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.due.value=r?.due||'';f.next.value=r?.next||'';f.status.value=r?.status||'Open';
@@ -372,7 +388,7 @@ $('#planBox').addEventListener('input',syncPlan);
 $('#planBox').addEventListener('click',e=>{if(e.target.id==='addInst'){addInst();syncPlan()}const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();syncPlan()}});
 ['status','amount','cur'].forEach(n=>$('#frm')[n].addEventListener('input',syncPlan));
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  save({id:editId||newId(),customer:f.customer.value.trim(),category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
+  save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
     last:f.last.value,due:f.due.value,next:f.next.value.trim(),status:f.status.value,plan:f.status.value==='Payment plan'?readPlan():[],updated:new Date().toISOString()});
   $('#dlg').close()});
 $('#cancel').onclick=()=>$('#dlg').close();
@@ -388,6 +404,7 @@ document.body.addEventListener('click',e=>{
   if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
   if(v){view=v.dataset.v;remember();render()}
   const cf=e.target.closest('[data-cf]');if(cf){curF=cf.dataset.cf;render()}
+  const ml=e.target.closest('[data-ml]');if(ml){const r=rows.find(x=>x.id===ml.dataset.ml);if(r)openMail(r);return}
   if(ed)openDlg(rows.find(r=>r.id===ed.dataset.ed));
   if(fu){const r=rows.find(x=>x.id===fu.dataset.fu);if(r&&r.last!==TODAY)save({...r,last:TODAY,updated:new Date().toISOString()})}
 });
@@ -421,6 +438,57 @@ $('#imp').onclick=async()=>{
   $('#impMsg').textContent=n?`Imported ${n} row${n>1?'s':''}.`:'No rows recognised. Check the column order.';if(n)$('#paste').value='';
 };
 
+let mcp=null,mailId=null,mailBusy=false;
+const emails=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+const okEmail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
+function tmpl(r,k){
+  const c=CUR(r),amt=money(r.amount,c),due=dueOf(r),who=r.cname||(r.customer+' accounts team'),me=r.owner||'Accounts';
+  const p=plan(r),od=r.status!=='Paid'&&due&&due<TODAY;
+  const close=`\n\nIf payment has already been made, please send us the proof of payment so we can update our records. If there is a query on the account, please reply to this email and we will resolve it with you.\n\nKind regards,\n${me}`;
+  const lines=p.length?'\n\n'+p.map(i=>`- ${fmtD(i.d)}: ${money(i.a,c)}${i.paid?' (received, thank you)':i.d<TODAY?' (overdue)':''}`).join('\n'):'';
+  if(k==='overdue')return[`Overdue account: ${r.customer} – ${amt}`,`Dear ${who},\n\nOur records show that ${amt} on the ${r.customer} account is now overdue${due?` (due ${fmtD(due)})`:''}.\n\nPlease arrange payment as a matter of urgency and confirm the payment date by return email.${close}`];
+  if(k==='plan'){const nx=nextInst(r),odi=overdue(r);return[`Payment plan: ${r.customer} – ${nx?'next instalment '+fmtD(nx.d):'schedule'}`,`Dear ${who},\n\nThank you for your commitment to the agreed payment plan for the ${r.customer} account. The schedule is as follows:${lines||'\n\n(No instalments recorded yet)'}\n\n${odi.length?`${odi.length===1?'One instalment is':odi.length+' instalments are'} now overdue, totalling ${money(odi.reduce((s,i)=>s+(+i.a||0),0),c)}. Please settle this as soon as possible.`:nx?`Your next instalment of ${money(nx.a,c)} is due on ${fmtD(nx.d)}.`:'All instalments are recorded as received.'}${close}`]}
+  if(k==='statement')return[`Account summary: ${r.customer}`,`Dear ${who},\n\nPlease find a summary of your account below.\n\nCustomer: ${r.customer}\nAmount outstanding: ${amt}${c==='USD'?' (US dollars)':''}\nDue date: ${due?fmtD(due):'On receipt'}\nStatus: ${r.status}${lines?'\n\nPayment plan:'+lines:''}\n\nPlease let us know when we can expect payment.${close}`];
+  return[`Payment reminder: ${r.customer} – ${amt}`,`Dear ${who},\n\nThis is a friendly reminder that the ${r.customer} account shows an outstanding balance of ${amt}${due?`, due on ${fmtD(due)}`:''}.\n\nWe would appreciate it if you could arrange payment${due&&!od?' by the due date':' at your earliest convenience'} and let us know once it has been made.${close}`];
+}
+function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const [sub,body]=tmpl(r,$('#mK').value);$('#mS').value=sub;$('#mB').value=body}
+function openMail(r){
+  mailId=r.id;mailBusy=false;
+  $('#mT').textContent='Email '+r.customer;$('#mTo').value=r.email||'';$('#mCc').value='';
+  $('#mK').value=r.status==='Payment plan'?'plan':(isLate(r)||(dueOf(r)&&dueOf(r)<TODAY))?'overdue':'reminder';
+  fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
+  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';$('#mail').showModal();
+}
+$('#mK').addEventListener('input',fillMail);
+$('#mX').onclick=()=>$('#mail').close();
+const mailText=()=>`To: ${$('#mTo').value}${$('#mCc').value.trim()?'\nCC: '+$('#mCc').value:''}\nSubject: ${$('#mS').value}\n\n${$('#mB').value}`;
+$('#mCopy').onclick=async()=>{try{await navigator.clipboard.writeText(mailText());$('#mStat').textContent='Email copied. Paste it into your email to send.'}catch{$('#mStat').textContent='Copy was blocked by the browser. Select the message text and copy it manually.'}};
+const mStat=(t,err,link)=>{const el=$('#mStat');el.className='note full'+(err?' err':'');el.textContent=t;if(link){el.append(' ');const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open the draft in Gmail';el.append(a)}};
+$('#mGo').onclick=async()=>{
+  if(mailBusy)return;
+  const to=emails($('#mTo').value),cc=emails($('#mCc').value);
+  if(!to.length)return mStat('Enter the customer’s email address first.',true);
+  const bad=[...to,...cc].filter(x=>!okEmail(x));if(bad.length)return mStat('Check this address: '+bad.join(', '),true);
+  mailBusy=true;$('#mGo').disabled=true;$('#mGo').textContent='Creating draft…';
+  try{
+    const res=await mcp.callTool('Gmail','create_draft',{to,cc,subject:$('#mS').value,body:$('#mB').value,includeSignature:true},{cache:false});
+    const url=res&&res.payload&&typeof res.payload.viewUrl==='string'&&res.payload.viewUrl.startsWith('https://')?res.payload.viewUrl:null;
+    mStat('Draft created in your Gmail. Review and send it from there.',false,url);
+    $('#mGo').textContent='Draft created';
+    const r=rows.find(x=>x.id===mailId);
+    if(r)save({...r,email:r.email||to.join(', '),emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
+  }catch(e){
+    mailBusy=false;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';
+    const c=e&&e.code;
+    if(c==='needs_reauth')mStat('Gmail needs reconnecting: claude.ai Settings → Connectors → Gmail.',true);
+    else if(c==='server_not_connected'||c==='selection_required')mStat('Gmail isn’t connected for this page. Check claude.ai Settings → Connectors, or use Copy email.',true);
+    else if(c==='not_in_manifest'||c==='approval_required'||c==='consent_required')mStat('Gmail access wasn’t allowed for this page. Click Create Gmail draft again to allow it, or use Copy email.',true);
+    else if(c==='blocked_by_policy'||c==='held_export'||c==='not_granted'||c==='capability_disabled')mStat('Gmail drafts aren’t available here. Use Copy email instead.',true);
+    else if(c==='tool_error')mStat('Gmail refused the draft: '+String(e.message||'unknown reason'),true);
+    else mStat('No answer from Gmail. The draft may or may not have been created: check your Gmail drafts before trying again.',true);
+  }
+};
+
 function goLocal(){
   try{const v=+localStorage.getItem('udf-fx');if(v>0){fx=v;fxSet=true}}catch{}
   let saved=null;try{saved=JSON.parse(localStorage.getItem('udf-rows'))}catch{}
@@ -431,6 +499,7 @@ function goLocal(){
   const use=window.claude?.use;
   try{dl=use?await window.claude.use('downloads'):null}catch{dl=null}
   if(dl)$('#dl').hidden=false;
+  if(use)window.claude.use('mcp').then(m=>{mcp=m},()=>{mcp=null});
   try{db=use?await window.claude.use('db'):null}catch{db=null}
   if(!db)return goLocal();
   const t=setTimeout(()=>{$('#status').hidden=false;$('#status').textContent='Saved debtors can’t be reached yet. Figures may be out of date.'},10000);
