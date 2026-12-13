@@ -250,8 +250,8 @@ const CHASE=7;
 const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
 const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Manga Sports','',''],['Ngezi Platinum','Clubs','Zimbabwe']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
-const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana'];
-const COUNTRIES=[...KEY_COUNTRIES,'Angola','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda'];
+const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana','Madagascar','Namibia','Gabon'];
+const COUNTRIES=[...KEY_COUNTRIES,'Angola','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Lesotho','Malawi','Mauritius','Mozambique','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda'];
 const ctryName=v=>{v=String(v||'').trim();const l=v.toLowerCase();if(!l)return '';if(/^(drc|congo|democratic republic)/.test(l))return 'DR Congo';if(l==='swaziland')return 'Eswatini';if(l==='rsa'||l==='sa'||l==='za')return 'South Africa';return COUNTRIES.find(c=>c.toLowerCase()===l)||v};
 const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
