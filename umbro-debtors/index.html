@@ -248,7 +248,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
 const CHASE=7;
 const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'];
-const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Ngezi Platinum','Clubs','Zimbabwe']];
+const CUSTOMERS=[['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Upington FC','Clubs','South Africa'],['Manga Sports','',''],['Ngezi Platinum','Clubs','Zimbabwe']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
 const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana'];
 const COUNTRIES=[...KEY_COUNTRIES,'Angola','Burundi','Cameroon','Comoros','DR Congo','Eswatini','Ethiopia','Ghana','Lesotho','Madagascar','Malawi','Mauritius','Mozambique','Namibia','Nigeria','Rwanda','Seychelles','South Sudan','Tanzania','Uganda'];
@@ -459,7 +459,7 @@ $('#planBox').addEventListener('click',e=>{if(e.target.id==='addInst'){addInst()
 ['status','amount','cur'].forEach(n=>$('#frm')[n].addEventListener('input',syncPlan));
 function custSync(focus){const sel=$('#fcust'),f=$('#frm'),nw=sel.value==='__new';$('#newCust').hidden=!nw;f.customer.required=nw;if(nw){if(focus){f.customer.value='';f.customer.focus()}}else f.customer.value=sel.value}
 $('#fcust').addEventListener('change',()=>{custSync(true);$('#frm').customer.dispatchEvent(new Event('change'))});
-$('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId){$('#frm').category.value=c[1];if(!$('#frm').country.value)$('#frm').country.value=c[2]}});
+$('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId){if(c[1])$('#frm').category.value=c[1];if(c[2]&&!$('#frm').country.value)$('#frm').country.value=c[2]}});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),pos:f.pos.value,mobile:f.mobile.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),country:f.country.value,category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
     last:f.last.value,due:f.due.value,next:f.next.value.trim(),status:f.status.value,plan:f.status.value==='Payment plan'?readPlan():[],updated:new Date().toISOString()});
