@@ -99,8 +99,9 @@ a.btn[aria-disabled=true]{opacity:.5}
 .plan .ok{color:var(--mut);text-decoration:line-through}
 .plan .od{color:var(--red);font-weight:700}
 .plan .hd{font-weight:700;margin-bottom:2px}
-.inst{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
-.inst label{display:flex;flex-direction:row;align-items:center;gap:4px;color:var(--ink)}
+.inst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto auto;gap:6px 8px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.inst .f{display:grid;gap:3px;font-size:13px;color:var(--mut)}.inst .f input{width:100%}.inst .pl{min-height:44px}
+@media(max-width:600px){.inst{grid-template-columns:1fr 1fr}.inst .pl{grid-column:1}.inst [data-rm]{grid-column:2;justify-self:end}}
+.inst .pl{display:flex;flex-direction:row;align-items:center;gap:4px;color:var(--ink)}
 .inst input[type=checkbox]{min-height:auto;width:18px;height:18px}
 .subbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline;background:var(--ink);color:var(--bg);padding:12px 16px;margin-bottom:12px}
 .subbar b{font:800 22px Archivo;white-space:nowrap}.subbar span{opacity:.8;font-size:14px}
@@ -447,7 +448,8 @@ function openDlg(r){
 }
 function addInst(i){
   const d=document.createElement('div');d.className='inst';
-  d.innerHTML=`<input type="date" class="pd2" aria-label="Instalment date"><input type="text" inputmode="decimal" class="pa2 amt-in" placeholder="e.g. 50,000" aria-label="Instalment amount"><label><input type="checkbox" class="pp2"> Paid</label><button type="button" class="sm" data-rm>Remove</button>`;
+  const cu=$('#frm').cur.value==='USD'?'US$':'R';
+  d.innerHTML=`<label class="f"><span>Date</span><input type="date" class="pd2"></label><label class="f"><span>Amount in <b class="cu">${cu}</b></span><input type="text" inputmode="decimal" class="pa2 amt-in" placeholder="e.g. 50,000"></label><label class="pl"><input type="checkbox" class="pp2"> Paid</label><button type="button" class="sm" data-rm>Remove</button>`;
   d.querySelector('.pd2').value=i?.d||'';d.querySelector('.pa2').value=i?.a!=null?grp(i.a):'';d.querySelector('.pp2').checked=!!i?.paid;
   $('#planRows').append(d);
 }
@@ -455,6 +457,7 @@ function readPlan(){return [...document.querySelectorAll('#planRows .inst')].map
 function syncPlan(){
   const f=$('#frm'),on=f.status.value==='Payment plan';$('#planBox').hidden=!on;if(!on)return;
   if(!document.querySelector('#planRows .inst'))addInst();
+  document.querySelectorAll('#planRows .cu').forEach(x=>x.textContent=f.cur.value==='USD'?'US$':'R');
   const p=readPlan(),c=f.cur.value,tot=p.reduce((s,i)=>s+i.a,0),rem=p.filter(i=>!i.paid).reduce((s,i)=>s+i.a,0),bal=num(f.amount.value);
   $('#planSum').textContent=p.length?`Scheduled ${money(tot,c)} · still to come ${money(rem,c)}${bal&&Math.abs(rem-bal)>0.5?`. Outstanding is entered as ${money(bal,c)}: update it if instalments have been received`:''}`:'Add a date and amount for each instalment.';
 }
