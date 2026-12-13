@@ -81,6 +81,8 @@ label.tg input{min-height:auto;width:18px;height:18px}
 .card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
 .env{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #mail[data-ch=wa] .em,#mail:not([data-ch=wa]) .wa{display:none!important}
+.mtop{grid-column:1/-1;margin:-8px 0 -4px}.back{border-color:var(--line)}
+button.link{all:unset;justify-self:start;color:var(--red);font-weight:600;font-size:14px;cursor:pointer;padding:2px 0}button.link:focus-visible{outline:3px solid var(--red)}
 .chseg{grid-column:1/-1}.chseg button{min-height:40px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font:600 15px Archivo,sans-serif;text-decoration:none;border:1px solid #128c3e;background:#128c3e;color:#fff}
 a.btn[aria-disabled=true]{opacity:.5}
@@ -222,21 +224,22 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="row"><button type="button" id="impX">Close</button><button type="button" class="pri" id="imp" disabled>Import</button></div>
 </div></dialog>
 <dialog id="mail"><form id="mf" class="mailf">
+  <div class="mtop"><button type="button" class="sm back" id="mBack">&larr; Back to debtors</button></div>
   <h2 id="mT">Email customer</h2>
   <div class="seg chseg" role="group" aria-label="Send by"><button type="button" class="sm on" data-ch="email">Email</button><button type="button" class="sm" data-ch="wa">WhatsApp</button></div>
-  <label>Message type<select id="mK"><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option><option value="share">Send to a colleague or someone else</option></select></label>
-  <label class="wa">Mobile number<input id="mMob" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"></label>
-  <label class="em">To<input id="mTo" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
+  <label class="full wa">Send to (any mobile number)<input id="mMob" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"><button type="button" class="link" id="mUseM" hidden></button></label>
+  <label class="full em">To (anyone: a colleague, Bevin, the customer…)<input id="mTo" type="text" inputmode="email" autocomplete="off" list="toList" placeholder="name@company.com"><button type="button" class="link" id="mUseE" hidden></button></label><datalist id="toList"></datalist>
   <label class="full em">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
   <label class="full em">Subject<input id="mS"></label>
-  <label class="full em">Message<textarea id="mB" rows="14"></textarea></label>
-  <label class="full wa">WhatsApp message<textarea id="mW" rows="9"></textarea></label>
+  <label class="full em">Your message<textarea id="mB" rows="10" placeholder="Write your email here"></textarea></label>
+  <label class="full wa">Your WhatsApp message<textarea id="mW" rows="8" placeholder="Write your message here"></textarea></label>
+  <label class="full">Add a ready-made message or account details (optional)<select id="mK"><option value="">None – just my own message</option><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option><option value="share">Account details for a colleague</option></select></label>
   <div class="pdfrow wa"><span class="note">WhatsApp can’t attach files from here. Download the PDF statement and attach it in the WhatsApp chat if needed.</span><button type="button" class="sm" id="mPdfDl2">Download PDF</button></div>
   <div class="pdfrow em"><label class="tg"><input type="checkbox" id="mPdf" checked> Attach PDF statement</label><button type="button" class="sm" id="mPdfDl">Download PDF</button></div>
   <label class="full em">Company name shown on PDFs<input id="coName" placeholder="Your company name" autocomplete="organization"></label>
-  <label class="tg full"><input type="checkbox" id="mChase" checked> Mark as chased today when the draft is created or WhatsApp is opened</label>
+  <label class="tg full"><input type="checkbox" id="mChase"> Mark as chased today when the draft is created or WhatsApp is opened</label>
   <p class="note full" id="mStat" role="status"></p>
-  <div class="row"><button type="button" id="mX">Close</button><button type="button" id="mCopy">Copy email</button><button type="button" class="pri em" id="mGo">Create Gmail draft</button><a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener">Open WhatsApp</a></div>
+  <div class="row"><button type="button" id="mX">&larr; Back to debtors</button><button type="button" id="mCopy">Copy email</button><button type="button" class="pri em" id="mGo">Create Gmail draft</button><a class="btn wa" id="mWa" href="#" target="_blank" rel="noopener">Open WhatsApp</a></div>
 </form></dialog>
 
 <script>
@@ -520,25 +523,35 @@ function setCh(ch){$('#mail').dataset.ch=ch;document.querySelectorAll('[data-ch]
 document.querySelector('.chseg').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b)setCh(b.dataset.ch)});
 ['#mMob','#mW'].forEach(x=>$(x).addEventListener('input',syncWa));
 $('#mWa').addEventListener('click',e=>{const n=waNum($('#mMob').value);if(!n){e.preventDefault();mStat('Enter the mobile number with country code, e.g. +27 82 123 4567 or +266 5812 3456.',true);return}
-  mStat('WhatsApp opened in a new tab or app. Press send there.');const r=rows.find(x=>x.id===mailId);
-  if(r&&$('#mK').value!=='share')save({...r,mobile:r.mobile||$('#mMob').value.trim(),waed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()})});
+  mStat('WhatsApp opened in a new tab or app. Press send there, then come back to this tab and press Back to debtors.');const r=rows.find(x=>x.id===mailId);
+  $('#mX').classList.add('pri');if(r)save({...r,waed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()})});
 $('#mPdfDl2').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)};
-function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const k=$('#mK').value,[sub,body]=tmpl(r,k);if(k==='share'){if($('#mTo').value===(r.email||''))$('#mTo').value='';if($('#mMob').value===(r.mobile||''))$('#mMob').value='';$('#mChase').checked=false;$('#mPdf').checked=true}else{if(!$('#mTo').value)$('#mTo').value=r.email||'';if(!$('#mMob').value)$('#mMob').value=r.mobile||''}$('#mS').value=sub;$('#mB').value=body;$('#mW').value=tmplWA(r,k);syncWa()}
+function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const k=$('#mK').value;
+  const B=$('#mB'),Wm=$('#mW');if(B.dataset.auto!=='1'){B.dataset.ub=B.value;Wm.dataset.ub=Wm.value}const ub=B.dataset.ub||'',uw=Wm.dataset.ub||'';
+  if(!k){if(!$('#mS').value||$('#mS').dataset.auto==='1'){$('#mS').value=r.customer;$('#mS').dataset.auto='1'}if(B.dataset.auto==='1'){B.value=ub;Wm.value=uw;B.dataset.auto=''}syncWa();return}
+  const [sub,body]=tmpl(r,k),wa=tmplWA(r,k);if(!$('#mS').value||$('#mS').dataset.auto==='1'){$('#mS').value=sub;$('#mS').dataset.auto='1'}B.value=ub.trim()?ub.trimEnd()+'\n\n'+body:body;Wm.value=uw.trim()?uw.trimEnd()+'\n\n'+wa:wa;B.dataset.auto='1';syncWa()}
+const useBtns=r=>{const e=$('#mUseE'),m=$('#mUseM');e.hidden=!r||!r.email;m.hidden=!r||!r.mobile;if(r){e.textContent='Use customer contact: '+(r.email||'');m.textContent='Use customer contact: '+(r.mobile||'')}};
+$('#mUseE').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r){$('#mTo').value=r.email||'';$('#mTo').focus()}};
+$('#mUseM').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r){$('#mMob').value=r.mobile||'';syncWa();$('#mMob').focus()}};
+['#mB','#mW'].forEach(x=>$(x).addEventListener('input',()=>{$('#mB').dataset.auto=''}));$('#mS').addEventListener('input',()=>{$('#mS').dataset.auto=''});
+let toHist=[];try{toHist=JSON.parse(localStorage.getItem('udf-to')||'[]')}catch{}
+const fillToList=()=>{$('#toList').innerHTML=[...new Set([...toHist,...rows.map(r=>r.email).filter(Boolean)])].map(e=>`<option value="${esc(e)}">`).join('')};
+const rememberTo=a=>{toHist=[...new Set([...a,...toHist])].slice(0,30);try{localStorage.setItem('udf-to',JSON.stringify(toHist))}catch{}};
 function openMail(r,ch){
   mailMode='one';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
   mailId=r.id;mailBusy=false;
-  $('#mT').textContent='Contact '+r.customer;$('#mTo').value=r.email||'';$('#mCc').value='';$('#mMob').value=r.mobile||'';document.querySelector('.chseg').hidden=false;
-  $('#mK').value=r.status==='Payment plan'?'plan':(isLate(r)||(dueOf(r)&&dueOf(r)<TODAY))?'overdue':'reminder';
-  $('#mChase').checked=true;$('#mPdf').checked=true;fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
+  $('#mT').textContent=r.customer;$('#mTo').value='';$('#mCc').value='';$('#mMob').value='';$('#mS').value='';$('#mB').value='';$('#mW').value='';$('#mB').dataset.ub='';$('#mW').dataset.ub='';$('#mS').dataset.auto='1';$('#mB').dataset.auto='';useBtns(r);fillToList();$('#mX').classList.remove('pri');document.querySelector('.chseg').hidden=false;
+  $('#mK').value='';
+  $('#mChase').checked=false;$('#mPdf').checked=true;fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
   $('#mPdf').disabled=false;$('#coName').value=company;
-  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';setCh(ch||(!r.email&&r.mobile?'wa':'email'));$('#mail').showModal();
+  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';setCh(ch||'email');$('#mail').showModal();setTimeout(()=>($('#mail').dataset.ch==='wa'?$('#mMob'):$('#mTo')).focus(),50);
 }
 $('#mK').addEventListener('input',fillMail);
 $('#mPdfDl').onclick=()=>{if(mailMode==='report')downloadReport();else{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)}};
 $('#coName').addEventListener('change',async e=>{company=e.target.value.trim();
   if(db){try{await db.doc('settings/company').set({name:company})}catch{}}else{try{localStorage.setItem('udf-co',company)}catch{}}});
 function openReportMail(){
-  mailMode='report';mailId=null;mailBusy=false;setCh('email');document.querySelector('.chseg').hidden=true;
+  mailMode='report';mailId=null;mailBusy=false;useBtns(null);fillToList();$('#mX').classList.remove('pri');setCh('email');document.querySelector('.chseg').hidden=true;
   $('#mT').textContent='Email debtors report';$('#mTo').value='';$('#mCc').value='';
   $('#mK').closest('label').hidden=true;$('#mPdf').closest('.pdfrow').hidden=false;$('#mPdf').checked=true;$('#mPdf').disabled=true;$('#mChase').closest('label').hidden=true;
   const vis=visible();
@@ -719,7 +732,7 @@ $('#imp').onclick=async()=>{
   $('#impMsg').textContent=`Done: ${add} added${upd?`, ${upd} updated`:''}.`;$('#imp').textContent='Imported';
   setTimeout(()=>{if($('#impD').open)$('#impD').close()},1400);
 };
-$('#mX').onclick=()=>$('#mail').close();
+$('#mX').onclick=$('#mBack').onclick=()=>$('#mail').close();
 const mailText=()=>$('#mail').dataset.ch==='wa'?$('#mW').value:`To: ${$('#mTo').value}${$('#mCc').value.trim()?'\nCC: '+$('#mCc').value:''}\nSubject: ${$('#mS').value}\n\n${$('#mB').value}`;
 $('#mCopy').onclick=async()=>{try{await navigator.clipboard.writeText(mailText());$('#mStat').textContent=$('#mail').dataset.ch==='wa'?'Message copied.':'Email copied. Paste it into your email to send.'}catch{$('#mStat').textContent='Copy was blocked by the browser. Select the message text and copy it manually.'}};
 const mStat=(t,err,link)=>{const el=$('#mStat');el.className='note full'+(err?' err':'');el.textContent=t;if(link){el.append(' ');const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Open the draft in Gmail';el.append(a)}};
@@ -736,10 +749,11 @@ $('#mGo').onclick=async()=>{
     else if($('#mPdf').checked&&r0){input.attachments=[{content:await statementB64(r0),filename:stmtName(r0),mimeType:'application/pdf'}];}
     const res=await mcp.callTool('Gmail','create_draft',input,{cache:false});
     const url=res&&res.payload&&typeof res.payload.viewUrl==='string'&&res.payload.viewUrl.startsWith('https://')?res.payload.viewUrl:null;
-    mStat('Draft created in your Gmail. Review and send it from there.',false,url);
+    mStat('Draft created in your Gmail. Review and send it from there, then come back here with Back to debtors.',false,url);
     $('#mGo').textContent='Draft created';
     const r=mailMode==='report'?null:rows.find(x=>x.id===mailId);
-    if(r&&$('#mK').value!=='share')save({...r,email:r.email||to.join(', '),emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
+    rememberTo([...to,...cc]);$('#mX').classList.add('pri');
+    if(r)save({...r,emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
   }catch(e){
     mailBusy=false;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';
     const c=e&&e.code;
