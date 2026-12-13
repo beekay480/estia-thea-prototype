@@ -14,7 +14,7 @@
    LAYOUT: black header with actions, summary board (hidden until data), filter bar, card grid grouped by category; stacks on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#f3f3f3,#0b0b0b);--card:light-dark(#fff,#161616);--ink:light-dark(#0b0b0b,#f1f1f1);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#efefef,#222);--red:#e4002b;--green:light-dark(#0a6b3a,#4fd18b);--band:#0b0b0b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
 .wrap{max-width:1320px;margin:0 auto}
@@ -47,7 +47,8 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-bottom:12px}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sumbox{margin-bottom:12px}.slhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0}
+.sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
 .brow{all:unset;display:block;width:100%;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -147,7 +148,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><h2 id="slH">All debtors</h2><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hc">Country</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hc">Country</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -185,7 +186,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 id="dlgT">Add debtor</h2>
-  <label class="full">Customer<input name="customer" list="custList" autocomplete="off" placeholder="Choose from the list or type a new customer" required></label>
+  <label class="full">Customer<select id="fcust" required></select></label>
+  <label class="full" id="newCust" hidden>New customer name<input name="customer" autocomplete="off" placeholder="Type the new customer’s name"></label>
   <label>Contact name<input name="cname" autocomplete="off" placeholder="e.g. Thabo Mokoena"></label>
   <label>Position<select name="pos"><option value="">Choose position…</option><option>Chairman</option><option>CEO</option><option>General Secretary (GS)</option><option>General Manager</option><option>Finance Manager</option><option>Other</option></select></label>
   <label>Contact email<input name="email" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
@@ -202,7 +204,6 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="full" id="planBox" hidden><div class="lbl" style="margin-bottom:6px">Payment plan instalments (in the debtor’s currency). Tick each one when it is received.</div><div id="planRows"></div><button type="button" class="sm" id="addInst">Add instalment</button><div class="sm-note" id="planSum"></div></div>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
-<datalist id="custList"></datalist>
 <dialog id="impD" class="wide"><div class="dpad">
   <h2>Import debtors</h2>
   <p class="note">Choose your Excel or CSV debtors list, or copy the cells in Excel (including the heading row) and paste them below. Columns are matched by their headings, in any order. Check the matches, then import.</p>
@@ -279,9 +280,9 @@ const sumC=(a,c)=>a.reduce((s,r)=>s+(CUR(r)===c&&r.status!=='Paid'?+r.amount||0:
 const split=a=>{const z=sumC(a,'ZAR'),u=sumC(a,'USD');return u?(z?`${R(z)} + ${U(u)}`:`${U(u)} in dollars`):''};
 let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 
-let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',sortK='amount',view='boxes',editId=null;
-try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
-const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
+let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',sortK='amount',view='boxes',editId=null;
+try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
+const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
 const CT=r=>r.country||'Country not set';const ctryOk=r=>!ctry||CT(r)===ctry;
 const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])];
 
@@ -373,10 +374,14 @@ function render(){
 
   const az=[...scope].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
   const fl=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean);
-  $('#slH').innerHTML=`All debtors, one per line <span class="lbl">${esc(fl.join(' · ')||'Outstanding balances')} · ${az.length} debtor${az.length===1?'':'s'} · largest first</span>`;
-  const big=[...scope].sort((a,b)=>eq(b)-eq(a));
+  $('#slH').innerHTML=`Debtors summary <span class="lbl">· ${az.length} debtor${az.length===1?'':'s'}${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
+  document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
+  const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):az;
   $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b>${r.country?`<span class="mc lbl"> · ${esc(r.country)}</span>`:''}</td><td class="hc">${esc(r.country||'–')}</td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
-    `<tr class="ft"><td class="ix"></td><td>${fl.length?'Subtotal':'Total'} · ${big.length}</td><td class="hc"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="num">${esc(R(sum(big)))}</td></tr>`+(split(big)?`<tr><td class="ix"></td><td class="lbl cn">${esc(split(big))} · USD at R ${esc(fx)}</td><td class="hc"></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td></td></tr>`:'');
+    '';
+  {const z=sumC(big,'ZAR'),u=sumC(big,'USD'),zn=big.filter(r=>CUR(r)==='ZAR').length,un=big.length-zn;
+   $('#slTot').innerHTML=(u&&z?`<div class="l"><span>Rand balances · ${zn}</span><b>${esc(R(z))}</b></div>`:'')+(u?`<div class="l"><span>US dollar balances · ${un}</span><b>${esc(U(u))}<small>≈ ${esc(R(u*fx))} at R ${esc(fx)}</small></b></div>`:'')+
+    `<div class="l big"><span>${fl.length?'Subtotal':'Total outstanding'} · ${big.length}</span><b>${esc(R(sum(big)))}</b></div>`}
   $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner,ctry].filter(Boolean).join(' · ')||'All categories')} · ${az.length} account${az.length===1?'':'s'} · click a row to edit</span>`;
   $('#azRows').innerHTML=az.map(r=>`<tr data-ed="${esc(r.id)}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?` <span class="lbl">≈ ${esc(R(eq(r)))}</span>`:''}</td><td>${esc(r.owner||'Unassigned')}</td><td>${dueHTML(r)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></td></tr>`).join('')+
     `<tr class="ft"><td>Subtotal · ${az.length}</td><td></td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
@@ -427,7 +432,9 @@ function openDlg(r){
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
   f.customer.value=r?.customer||'';f.cname.value=r?.cname||'';f.email.value=r?.email||'';f.mobile.value=r?.mobile||'';f.pos.value=r?.pos||'';fillCtry(r?.country||(ctry&&ctry!=='Country not set'?ctry:''));
-  $('#custList').innerHTML=[...new Set([...CUSTOMERS.map(c=>c[0]),...rows.map(x=>x.customer).filter(Boolean)])].sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${esc(c)}">`).join('');f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
+  const cl=[...new Set([...CUSTOMERS.map(c=>c[0]),...rows.map(x=>x.customer).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
+  $('#fcust').innerHTML='<option value="">Choose customer…</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">+ Add a new customer…</option>';
+  $('#fcust').value=r?.customer||'';custSync(false);f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.due.value=r?.due||'';f.next.value=r?.next||'';f.status.value=r?.status||'Open';
@@ -450,6 +457,8 @@ function syncPlan(){
 $('#planBox').addEventListener('input',syncPlan);
 $('#planBox').addEventListener('click',e=>{if(e.target.id==='addInst'){addInst();syncPlan()}const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();syncPlan()}});
 ['status','amount','cur'].forEach(n=>$('#frm')[n].addEventListener('input',syncPlan));
+function custSync(focus){const sel=$('#fcust'),f=$('#frm'),nw=sel.value==='__new';$('#newCust').hidden=!nw;f.customer.required=nw;if(nw){if(focus){f.customer.value='';f.customer.focus()}}else f.customer.value=sel.value}
+$('#fcust').addEventListener('change',()=>{custSync(true);$('#frm').customer.dispatchEvent(new Event('change'))});
 $('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId){$('#frm').category.value=c[1];if(!$('#frm').country.value)$('#frm').country.value=c[2]}});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),pos:f.pos.value,mobile:f.mobile.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),country:f.country.value,category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
@@ -466,6 +475,7 @@ document.body.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]'),v=e.target.closest('[data-v]');
   if(c){cat=cat===c.dataset.c&&c.classList.contains('brow')?'All':c.dataset.c;remember();render()}
   if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
+  const ss=e.target.closest('[data-ss]');if(ss){slSort=ss.dataset.ss;remember();render();return}
   const k=e.target.closest('[data-k]');if(k){ctry=ctry===k.dataset.k?'':k.dataset.k;render()}
   if(v){view=v.dataset.v;remember();render()}
   const cf=e.target.closest('[data-cf]');if(cf){curF=cf.dataset.cf;render()}
