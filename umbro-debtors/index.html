@@ -148,7 +148,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hc">Country</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -377,7 +377,7 @@ function render(){
   $('#slH').innerHTML=`Debtors summary <span class="lbl">· ${az.length} debtor${az.length===1?'':'s'}${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
   const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):az;
-  $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b>${r.country?`<span class="mc lbl"> · ${esc(r.country)}</span>`:''}</td><td class="hc">${esc(r.country||'–')}</td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
+  $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
     '';
   {const z=sumC(big,'ZAR'),u=sumC(big,'USD'),zn=big.filter(r=>CUR(r)==='ZAR').length,un=big.length-zn;
    $('#slTot').innerHTML=(u&&z?`<div class="l"><span>Rand balances · ${zn}</span><b>${esc(R(z))}</b></div>`:'')+(u?`<div class="l"><span>US dollar balances · ${un}</span><b>${esc(U(u))}<small>≈ ${esc(R(u*fx))} at R ${esc(fx)}</small></b></div>`:'')+
