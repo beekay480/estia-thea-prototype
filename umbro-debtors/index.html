@@ -92,7 +92,7 @@ a.btn[aria-disabled=true]{opacity:.5}
 #mStat.err{color:var(--red)}
 .late-t{color:var(--red);font-weight:700}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
-.pill.Disputed{color:var(--red)}.pill.Paymentplan{color:light-dark(#1d4ed8,#7aa2ff)}
+.pill.Disputed{color:var(--red)}.pill.Paymentplan{color:light-dark(#1d4ed8,#7aa2ff)}.pill.Longpaymentplan{color:light-dark(#6d28d9,#b69cff)}
 .plan{font-size:13px;border:1px solid var(--line);padding:6px 10px}
 .plan .pr{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
 .plan .pr b{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -201,7 +201,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Last follow-up<input name="last" type="date"></label>
   <label>Due date<input name="due" type="date"></label>
   <label class="full">Next action<input name="next" placeholder="e.g. Call finance manager, request proof of payment"></label>
-  <label>Status<select name="status"><option>Disputed</option><option>Open</option><option>Paid</option><option>Payment plan</option><option>Promised</option></select></label>
+  <label>Status<select name="status"><option>Disputed</option><option>Long payment plan</option><option>Open</option><option>Paid</option><option>Payment plan</option><option>Promised</option></select></label>
   <div class="full" id="planBox" hidden><div class="lbl" style="margin-bottom:6px">Payment plan instalments (in the debtor’s currency). Tick each one when it is received.</div><div id="planRows"></div><button type="button" class="sm" id="addInst">Add instalment</button><div class="sm-note" id="planSum"></div></div>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
@@ -270,7 +270,8 @@ const now=new Date();const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const days=s=>{const d=pd(s);return d?Math.round((pd(TODAY)-d)/864e5):null};
 const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Never'};
-const plan=r=>r.status==='Payment plan'&&Array.isArray(r.plan)?r.plan.filter(i=>pd(i.d)).sort((a,b)=>a.d<b.d?-1:1):[];
+const isPlan=st=>st==='Payment plan'||st==='Long payment plan';
+const plan=r=>isPlan(r.status)&&Array.isArray(r.plan)?r.plan.filter(i=>pd(i.d)).sort((a,b)=>a.d<b.d?-1:1):[];
 const overdue=r=>plan(r).filter(i=>!i.paid&&i.d<TODAY);
 const isLate=r=>{if(r.status==='Paid')return false;if(overdue(r).length)return true;const d=days(r.last);return d===null||d>=CHASE};
 const CUR=r=>r.cur==='USD'?'USD':'ZAR';
@@ -304,7 +305,7 @@ const btot=a=>`<div class="btot"><div class="t"><span>Subtotal <span class="lbl"
 const brow=(label,a,pct,on,attr,red)=>{const sp=split(a);return `<button class="brow ${on?'on':''} ${red?'r':''}" ${attr}><div class="t"><span>${esc(label)} <span class="lbl">(${a.length})</span></span><b>${esc(R(sum(a)))}</b></div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${sp?`<div class="s">${esc(sp)}</div>`:''}</button>`};
 
 function planHTML(r){
-  const p=plan(r);if(!p.length)return r.status==='Payment plan'?'<div class="plan od">No instalments entered</div>':'';
+  const p=plan(r);if(!p.length)return isPlan(r.status)?'<div class="plan od">No instalments entered</div>':'';
   const c=CUR(r),paidA=p.filter(i=>i.paid).reduce((s,i)=>s+(+i.a||0),0),od=overdue(r);
   return `<div class="plan"><div class="hd">Plan · ${p.filter(i=>i.paid).length} of ${p.length} paid · ${esc(money(paidA,c))} received${od.length?` · <span class="od">${od.length} overdue</span>`:''}</div>${p.map(i=>`<div class="pr ${i.paid?'ok':!i.paid&&i.d<TODAY?'od':''}"><span>${esc(fmtD(i.d))}${i.paid?' · paid':i.d<TODAY?' · overdue':''}</span><b>${esc(money(i.a,c))}</b></div>`).join('')}</div>`;
 }
@@ -346,7 +347,7 @@ function render(){
    <div class="box"><span class="lbl">Owed in rand</span><span class="fig">${esc(R(sumC(zA,'ZAR')))}</span><div class="sm-note">${pl(zA.length)}</div></div>
    <div class="box"><span class="lbl">Owed in US dollars</span><span class="fig">${esc(U(sumC(uA,'USD')))}</span><div class="sm-note">${pl(uA.length)} · ≈ ${esc(R(sum(uA)))}</div></div>
    <div class="box fxbox ${fxSet?'':'unset'}"><label class="lbl" for="fxIn">${fxSet?'Exchange rate: rand per US$1':'Set your rate: rand per US$1'}</label><input id="fxIn" type="number" min="0.01" step="0.01" value="${esc(fx)}"><div class="sm-note">${fxSet?'Used for every combined total':'Placeholder of 18.00 until you enter your rate'}</div></div>`;
-  const pp=scope.filter(r=>r.status==='Payment plan');
+  const pp=scope.filter(r=>isPlan(r.status));
   const in30=new Date(pd(TODAY));in30.setDate(in30.getDate()+30);const L30=`${in30.getFullYear()}-${pad(in30.getMonth()+1)}-${pad(in30.getDate())}`;
   const due30=pp.flatMap(r=>plan(r).filter(i=>!i.paid&&i.d<=L30).map(i=>(+i.a||0)*(CUR(r)==='USD'?fx:1))).reduce((a,b)=>a+b,0);
   const odN=pp.reduce((n,r)=>n+overdue(r).length,0);
@@ -456,7 +457,7 @@ function addInst(i){
 }
 function readPlan(){return [...document.querySelectorAll('#planRows .inst')].map(x=>({d:x.querySelector('.pd2').value,a:num(x.querySelector('.pa2').value),paid:x.querySelector('.pp2').checked})).filter(i=>pd(i.d)&&i.a>0)}
 function syncPlan(){
-  const f=$('#frm'),on=f.status.value==='Payment plan';$('#planBox').hidden=!on;if(!on)return;
+  const f=$('#frm'),on=isPlan(f.status.value);$('#planBox').hidden=!on;if(!on)return;
   if(!document.querySelector('#planRows .inst'))addInst();
   document.querySelectorAll('#planRows .cu').forEach(x=>x.textContent=f.cur.value==='USD'?'US$':'R');
   const p=readPlan(),c=f.cur.value,tot=p.reduce((s,i)=>s+i.a,0),rem=p.filter(i=>!i.paid).reduce((s,i)=>s+i.a,0),bal=num(f.amount.value);
@@ -470,7 +471,7 @@ $('#fcust').addEventListener('change',()=>{custSync(true);$('#frm').customer.dis
 $('#frm').customer.addEventListener('change',e=>{const c=CUSTOMERS.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(c&&!editId){if(c[1])$('#frm').category.value=c[1];if(c[2])$('#frm').country.value=c[2]}});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   save({...(rows.find(x=>x.id===editId)||{}),id:editId||newId(),cname:f.cname.value.trim(),pos:f.pos.value,mobile:f.mobile.value.trim(),email:f.email.value.trim(),customer:f.customer.value.trim(),country:f.country.value,category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
-    last:f.last.value,due:f.due.value,next:f.next.value.trim(),status:f.status.value,plan:f.status.value==='Payment plan'?readPlan():[],updated:new Date().toISOString()});
+    last:f.last.value,due:f.due.value,next:f.next.value.trim(),status:f.status.value,plan:isPlan(f.status.value)?readPlan():[],updated:new Date().toISOString()});
   $('#dlg').close()});
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#del').onclick=()=>{const b=$('#del');if(b.textContent==='Delete'){b.textContent='Confirm delete';return}remove(editId);$('#dlg').close()};
@@ -713,7 +714,7 @@ function mapped(){
     const curFromAmt=/\$|usd/i.test(String(rawAmt));
     const cur=/USD|\$|DOLLAR/.test(cc)?'USD':/ZAR|^R$|RAND/.test(cc)?'ZAR':(/\$|usd/i.test(String(rawAmt))?'USD':$('#dfCur').value);
     const catRaw=String(get(row,'category')??'').trim(),catM=CATS.find(c=>c.toLowerCase()===catRaw.toLowerCase()||c.toLowerCase().startsWith(catRaw.toLowerCase().replace(/s$/,''))&&catRaw.length>3);
-    const st=String(get(row,'status')??'').trim().toLowerCase(),status=['Open','Promised','Payment plan','Disputed','Paid'].find(x=>x.toLowerCase()===st)||(/plan/.test(st)?'Payment plan':/promis/.test(st)?'Promised':/disput|query/.test(st)?'Disputed':/paid|settled/.test(st)?'Paid':'Open');
+    const st=String(get(row,'status')??'').trim().toLowerCase(),status=['Open','Promised','Payment plan','Long payment plan','Disputed','Paid'].find(x=>x.toLowerCase()===st)||(/long.*plan/.test(st)?'Long payment plan':/plan/.test(st)?'Payment plan':/promis/.test(st)?'Promised':/disput|query/.test(st)?'Disputed':/paid|settled/.test(st)?'Paid':'Open');
     const ownRaw=teamName(get(row,'owner'));
     return {_d:{status:!st,cur:!cc&&!curFromAmt,category:!catRaw,owner:!ownRaw},customer,amount:Math.abs(amount),cur,category:catM||catRaw||$('#dfCat').value,owner:ownRaw||$('#dfOwn').value,country:ctryName(get(row,'country')),cname:String(get(row,'cname')??'').trim(),email:String(get(row,'email')??'').trim(),mobile:String(get(row,'mobile')??'').trim(),pos:String(get(row,'pos')??'').trim(),due:dateParse(get(row,'due')),last:dateParse(get(row,'last')),status,next:String(get(row,'next')??'').trim()};
   }).filter(Boolean);
