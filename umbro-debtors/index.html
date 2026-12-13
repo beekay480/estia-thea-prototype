@@ -151,18 +151,19 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="full">Customer name<input name="customer" required></label>
   <label>Category<select name="category" id="fcat"></select></label>
   <label>Amount outstanding (R)<input name="amount" type="number" min="0" step="0.01" required></label>
-  <label>Person responsible<input name="owner" list="owners" required></label>
+  <label>Person responsible<select name="owner" id="fown" required></select></label>
   <label>Last follow-up<input name="last" type="date"></label>
   <label class="full">Next action<input name="next" placeholder="e.g. Call finance manager, request proof of payment"></label>
   <label>Status<select name="status"><option>Open</option><option>Promised</option><option>Disputed</option><option>Paid</option></select></label>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
-<datalist id="owners"></datalist>
 
 <script>
 {
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
 const CHASE=7;
+const TEAM=['Devin','Bevin','Byron','BK','Damaleen'];
+const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>'R '+Math.round(+n||0).toLocaleString('en-ZA');
@@ -211,8 +212,7 @@ function render(){
   $('#status').hidden=true;
   const has=rows.length>0;
   $('#summary').hidden=!has;$('#list').hidden=!has;$('#emptyBox').hidden=has;
-  const owners=[...new Set(rows.map(r=>r.owner).filter(Boolean))].sort();
-  $('#owners').innerHTML=owners.map(o=>`<option value="${esc(o)}">`).join('');
+  const owners=[...TEAM,...[...new Set(rows.map(r=>r.owner).filter(o=>o&&!TEAM.includes(o)))].sort()];
   if(!has)return;
 
   const live=rows.filter(r=>r.status!=='Paid');
@@ -279,6 +279,8 @@ function openDlg(r){
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
   f.customer.value=r?.customer||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount??'';
+  const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
+  $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.next.value=r?.next||'';f.status.value=r?.status||'Open';
   $('#dlg').showModal();
 }
@@ -319,7 +321,7 @@ $('#imp').onclick=async()=>{
     if(!c[0]||isNaN(amt))continue;
     const s=['Open','Promised','Disputed','Paid'].find(x=>x.toLowerCase()===String(c[6]||'').trim().toLowerCase())||'Open';
     const dt=(c[4]||'').trim();
-    await save({id:newId(),customer:c[0].trim(),category:(c[1]||'').trim()||'Clubs',amount:amt,owner:(c[3]||'').trim(),last:pd(dt)?dt:'',next:(c[5]||'').trim(),status:s,updated:new Date().toISOString()});n++;
+    await save({id:newId(),customer:c[0].trim(),category:(c[1]||'').trim()||'Clubs',amount:amt,owner:teamName(c[3]),last:pd(dt)?dt:'',next:(c[5]||'').trim(),status:s,updated:new Date().toISOString()});n++;
   }
   $('#impMsg').textContent=n?`Imported ${n} row${n>1?'s':''}.`:'No rows recognised. Check the column order.';if(n)$('#paste').value='';
 };
