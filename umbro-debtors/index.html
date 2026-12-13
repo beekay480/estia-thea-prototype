@@ -108,7 +108,13 @@ tr.paid td{color:var(--mut);text-decoration:line-through}
 .empty h2{font:800 26px Archivo;margin:0 0 8px}
 .empty p{color:var(--mut);margin:0 auto 18px;max-width:52ch}
 .empty .hbtn{justify-content:center}
-#imp-box{margin-top:16px}
+dialog.wide{max-width:920px}.dpad{padding:22px}.dpad h2{margin:0 0 6px;font:800 24px Archivo;font-stretch:110%}.dpad h3{font:700 16px Archivo;margin:16px 0 8px}
+.dpad .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--ink);font-weight:600;cursor:pointer;background:var(--card)}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px}.mapgrid label{display:grid;gap:3px;font-size:13px;color:var(--mut)}.mapgrid label.tg{display:flex;grid-column:1/-1;color:var(--ink)}
+.mapgrid select{min-height:40px;font-size:15px}
+.pdfrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;grid-column:1/-1}
 textarea{width:100%;min-height:140px;margin:8px 0}
 dialog{border:0;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink);border-top:6px solid var(--red)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
@@ -127,7 +133,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <body>
 <header class="band"><div class="wrap">
   <div><h1>Umbro debtors follow-up</h1></div>
-  <div class="hbtn"><button id="pasteBtn">Paste list</button><button class="pri" id="add">Add debtor</button></div>
+  <div class="hbtn"><button id="pasteBtn">Import from Excel</button><button id="repBtn">PDF report</button><button class="pri" id="add">Add debtor</button></div>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -143,7 +149,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
   <section id="emptyBox" class="box empty" hidden>
     <h2>No debtors entered yet</h2>
-    <div class="hbtn"><button class="pri" id="add2">Add debtor</button><button id="paste2">Paste list</button></div>
+    <div class="hbtn"><button class="pri" id="add2">Add debtor</button><button id="paste2">Import from Excel</button></div>
   </section>
 
   <section id="list" hidden>
@@ -159,15 +165,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     </div>
     <div id="out"></div>
     <div class="totline"><span id="totL">Total shown</span><b id="totV">R 0</b></div><div class="note" id="totS" style="text-align:right"></div>
-    <div class="foot"><button id="copy">Copy as CSV</button><button id="dl" hidden>Download CSV</button><span class="note" id="note"></span></div>
+    <div class="foot"><button id="copy">Copy as CSV</button><button id="dl" hidden>Download CSV</button><button id="repBtn2">PDF report</button><span class="note" id="note"></span></div>
   </section>
 
-  <section id="imp-box" class="box" hidden>
-    <h2 style="margin:0;font:800 20px Archivo">Paste your debtors list</h2>
-    <p class="note">Copy rows from Excel or CSV in this column order: Customer, Category, Amount, Responsible, Last follow-up (YYYY-MM-DD), Next action, Status, Currency (ZAR or USD), Due date (YYYY-MM-DD). If Currency is blank, an amount written with $ or USD is read as dollars, otherwise rand. A header row is skipped. Rows are added; nothing is removed.</p>
-    <textarea id="paste" aria-label="Rows to import"></textarea>
-    <div class="foot"><button class="pri" id="imp">Import rows</button><button id="impX">Close</button><span class="note" id="impMsg"></span></div>
-  </section>
   <p class="note" id="status">Loading debtors…</p>
 </div></main>
 
@@ -187,6 +187,26 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="full" id="planBox" hidden><div class="lbl" style="margin-bottom:6px">Payment plan instalments (in the debtor’s currency). Tick each one when it is received.</div><div id="planRows"></div><button type="button" class="sm" id="addInst">Add instalment</button><div class="sm-note" id="planSum"></div></div>
   <div class="row"><button type="button" class="del" id="del" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="pri">Save</button></div>
 </form></dialog>
+<dialog id="impD" class="wide"><div class="dpad">
+  <h2>Import debtors</h2>
+  <p class="note">Choose your Excel or CSV debtors list, or copy the cells in Excel (including the heading row) and paste them below. Columns are matched by their headings, in any order. Check the matches, then import.</p>
+  <div class="foot" style="margin-top:0"><label class="filebtn"><input type="file" id="impFile" accept=".xlsx,.xls,.csv,.txt"> Choose Excel or CSV file</label><span class="note" id="impFileName"></span></div>
+  <textarea id="paste" aria-label="Pasted rows" placeholder="…or paste the cells here (Ctrl+V / Cmd+V)"></textarea>
+  <div id="impMap" hidden>
+    <h3>Match your columns</h3>
+    <div class="mapgrid" id="mapGrid"></div>
+    <div class="mapgrid" style="margin-top:10px">
+      <label>If no category: <select id="dfCat"></select></label>
+      <label>If no currency: <select id="dfCur"><option value="ZAR">Rand</option><option value="USD">US dollar</option></select></label>
+      <label>If no person responsible: <select id="dfOwn"></select></label>
+      <label class="tg"><input type="checkbox" id="impUpd" checked> Update customers already in the tracker (matched by name) instead of adding them twice</label>
+    </div>
+    <h3>Preview <span class="lbl" id="impCount"></span></h3>
+    <div class="scroll"><table class="az" id="impPrev"></table></div>
+  </div>
+  <p class="note" id="impMsg" role="status"></p>
+  <div class="row"><button type="button" id="impX">Close</button><button type="button" class="pri" id="imp" disabled>Import</button></div>
+</div></dialog>
 <dialog id="mail"><form id="mf" class="mailf">
   <h2 id="mT">Email customer</h2>
   <label>Email type<select id="mK"><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option></select></label>
@@ -194,6 +214,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="full">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
   <label class="full">Subject<input id="mS"></label>
   <label class="full">Message<textarea id="mB" rows="14"></textarea></label>
+  <div class="pdfrow"><label class="tg"><input type="checkbox" id="mPdf" checked> Attach PDF statement</label><button type="button" class="sm" id="mPdfDl">Download PDF</button></div>
+  <label class="full">Company name shown on PDFs<input id="coName" placeholder="Your company name" autocomplete="organization"></label>
   <label class="tg full"><input type="checkbox" id="mChase" checked> Mark as chased today when the draft is created</label>
   <p class="note full" id="mStat" role="status"></p>
   <div class="row"><button type="button" id="mX">Close</button><button type="button" id="mCopy">Copy email</button><button type="button" class="pri" id="mGo">Create Gmail draft</button></div>
@@ -265,11 +287,11 @@ function card(r){
    <dl><dt>Responsible</dt><dd>${esc(r.owner||'Unassigned')}</dd><dt>Due</dt><dd>${dueHTML(r)}</dd><dt>Last chased</dt><dd>${esc(fmtD(r.last))}${d!==null?` <span class="${late?'late-t':'lbl'}">· ${d} day${d===1?'':'s'}</span>`:''}${late&&d===null?' <span class="late-t">· chase</span>':''}</dd></dl>
    ${planHTML(r)}
    ${r.next?`<div class="nx">${esc(r.next)}</div>`:''}
-   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm" data-ml="${esc(r.id)}">Email</button><button class="sm" data-ed="${esc(r.id)}">Edit</button></div>${r.emailed?`<div class="lbl">Last emailed ${esc(fmtD(r.emailed))}</div>`:''}</article>`;
+   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm" data-ml="${esc(r.id)}">Email</button><button class="sm" data-pdf="${esc(r.id)}">PDF</button><button class="sm" data-ed="${esc(r.id)}">Edit</button></div>${r.emailed?`<div class="lbl">Last emailed ${esc(fmtD(r.emailed))}</div>`:''}</article>`;
 }
 function trow(r){
   const d=days(r.last),late=isLate(r);
-  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm" data-ml="${esc(r.id)}">Email</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm" data-ml="${esc(r.id)}">Email</button> <button class="sm" data-pdf="${esc(r.id)}">PDF</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
 }
 
 function render(){
@@ -394,9 +416,9 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#del').onclick=()=>{const b=$('#del');if(b.textContent==='Delete'){b.textContent='Confirm delete';return}remove(editId);$('#dlg').close()};
 $('#add').onclick=$('#add2').onclick=()=>openDlg(null);
-const showImp=()=>{$('#imp-box').hidden=false;$('#paste').focus();$('#imp-box').scrollIntoView({behavior:'smooth',block:'center'})};
+const showImp=()=>{resetImp();$('#impD').showModal()};
 $('#pasteBtn').onclick=$('#paste2').onclick=showImp;
-$('#impX').onclick=()=>{$('#imp-box').hidden=true};
+$('#impX').onclick=()=>$('#impD').close();
 
 document.body.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]'),v=e.target.closest('[data-v]');
@@ -404,6 +426,7 @@ document.body.addEventListener('click',e=>{
   if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
   if(v){view=v.dataset.v;remember();render()}
   const cf=e.target.closest('[data-cf]');if(cf){curF=cf.dataset.cf;render()}
+  const pf=e.target.closest('[data-pdf]');if(pf){const r=rows.find(x=>x.id===pf.dataset.pdf);if(r)downloadStatement(r);return}
   const ml=e.target.closest('[data-ml]');if(ml){const r=rows.find(x=>x.id===ml.dataset.ml);if(r)openMail(r);return}
   if(ed)openDlg(rows.find(r=>r.id===ed.dataset.ed));
   if(fu){const r=rows.find(x=>x.id===fu.dataset.fu);if(r&&r.last!==TODAY)save({...r,last:TODAY,updated:new Date().toISOString()})}
@@ -423,22 +446,8 @@ const csv=()=>{const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(csv());note('Copied the debtors shown as CSV.')}catch{note('Copy was blocked by the browser.')}};
 $('#dl').onclick=async()=>{try{await dl.save({filename:`umbro-debtors-${TODAY}.csv`,data:csv()})}catch{note('Download was cancelled or blocked.')}};
 
-$('#imp').onclick=async()=>{
-  const lines=$('#paste').value.split(/\r?\n/).filter(l=>l.trim());let n=0;
-  for(const l of lines){
-    const c=l.includes('\t')?l.split('\t'):l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(x=>x.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"'));
-    const cc=String(c[7]||'').trim().toUpperCase(),raw=String(c[2]||'');
-    const cur=cc.startsWith('USD')||cc==='$'||cc==='US$'?'USD':(cc.startsWith('ZAR')||cc==='R'?'ZAR':(/\$|usd/i.test(raw)?'USD':'ZAR'));
-    const amt=parseFloat(String(c[2]||'').replace(/[^\d.\-]/g,''));
-    if(!c[0]||isNaN(amt))continue;
-    const s=['Open','Promised','Payment plan','Disputed','Paid'].find(x=>x.toLowerCase()===String(c[6]||'').trim().toLowerCase())||'Open';
-    const dt=(c[4]||'').trim(),du=(c[8]||'').trim();
-    await save({id:newId(),customer:c[0].trim(),category:(c[1]||'').trim()||'Clubs',amount:amt,cur,owner:teamName(c[3]),last:pd(dt)?dt:'',next:(c[5]||'').trim(),status:s,due:pd(du)?du:'',updated:new Date().toISOString()});n++;
-  }
-  $('#impMsg').textContent=n?`Imported ${n} row${n>1?'s':''}.`:'No rows recognised. Check the column order.';if(n)$('#paste').value='';
-};
 
-let mcp=null,mailId=null,mailBusy=false;
+let mcp=null,mailId=null,mailBusy=false,mailMode='one',company='';
 const emails=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
 const okEmail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
 function tmpl(r,k){
@@ -453,13 +462,200 @@ function tmpl(r,k){
 }
 function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const [sub,body]=tmpl(r,$('#mK').value);$('#mS').value=sub;$('#mB').value=body}
 function openMail(r){
+  mailMode='one';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
   mailId=r.id;mailBusy=false;
   $('#mT').textContent='Email '+r.customer;$('#mTo').value=r.email||'';$('#mCc').value='';
   $('#mK').value=r.status==='Payment plan'?'plan':(isLate(r)||(dueOf(r)&&dueOf(r)<TODAY))?'overdue':'reminder';
   fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
+  $('#mPdf').disabled=false;$('#coName').value=company;
   $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';$('#mail').showModal();
 }
 $('#mK').addEventListener('input',fillMail);
+$('#mPdfDl').onclick=()=>{if(mailMode==='report')downloadReport();else{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)}};
+$('#coName').addEventListener('change',async e=>{company=e.target.value.trim();
+  if(db){try{await db.doc('settings/company').set({name:company})}catch{}}else{try{localStorage.setItem('udf-co',company)}catch{}}});
+function openReportMail(){
+  mailMode='report';mailId=null;mailBusy=false;
+  $('#mT').textContent='Email debtors report';$('#mTo').value='';$('#mCc').value='';
+  $('#mK').closest('label').hidden=true;$('#mPdf').closest('.pdfrow').hidden=false;$('#mPdf').checked=true;$('#mPdf').disabled=true;$('#mChase').closest('label').hidden=true;
+  const vis=visible();
+  $('#mS').value=`Debtors report – ${fmtD(TODAY)}`;
+  $('#mB').value=`Hi,\n\nPlease find attached the debtors report as at ${fmtD(TODAY)}.\n\nTotal outstanding: ${R(sum(vis))} (${vis.filter(r=>r.status!=='Paid').length} accounts)${split(vis)?'\nMade up of: '+split(vis)+' (USD at R '+fx+')':''}\nTo chase (7+ days): ${R(sum(vis.filter(isLate)))}\n\nKind regards`;
+  $('#mStat').textContent=mcp?'The PDF report of the debtors shown is attached. Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Download PDF and Copy email instead.';$('#mStat').className='note full';
+  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';$('#coName').value=company;$('#mail').showModal();
+}
+$('#repBtn').onclick=$('#repBtn2').onclick=openReportMail;
+
+// ---------- PDF ----------
+const loadJS=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('load'));document.head.append(x)});
+async function jsPDFc(){if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');return window.jspdf.jsPDF}
+const asc=v=>String(v??'').replace(/[–—]/g,'-').replace(/[≈]/g,'~').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+const stmtName=r=>`Statement - ${asc(r.customer).replace(/[\\/:*?"<>|]/g,'')} - ${TODAY}.pdf`;
+const reportName=()=>`Debtors report - ${TODAY}.pdf`;
+function pdfHead(doc,title,W){
+  doc.setFillColor(11,11,11);doc.rect(0,0,W,30,'F');doc.setFillColor(228,0,43);doc.rect(0,30,W,1.6,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(asc(company||'Statement'),14,18);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(asc(title),W-14,14,{align:'right'});doc.text(asc(fmtD(TODAY)),W-14,21,{align:'right'});
+  doc.setTextColor(11,11,11);
+}
+async function statementDoc(r){
+  const J=await jsPDFc();const doc=new J({unit:'mm',format:'a4'});const W=210,c=CUR(r);
+  pdfHead(doc,'Statement of account',W);
+  let y=44;doc.setFontSize(9);doc.setTextColor(110);doc.text('ACCOUNT',14,y);doc.setTextColor(11);
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(asc(r.customer),14,y+7);doc.setFont('helvetica','normal');doc.setFontSize(10);
+  let yy=y+13;if(r.cname){doc.text('Attention: '+asc(r.cname),14,yy);yy+=5}if(r.email){doc.text(asc(r.email),14,yy);yy+=5}
+  y=Math.max(yy,y+16)+6;
+  doc.setFillColor(244,244,244);doc.rect(14,y,W-28,30,'F');
+  const due=dueOf(r),cols=[['Amount outstanding',money(r.amount,c)],['Currency',c==='USD'?'US dollars':'South African rand'],['Due date',due?fmtD(due)+(due<TODAY&&r.status!=='Paid'?' (overdue)':''):'On receipt'],['Status',r.status]];
+  cols.forEach(([l,v],i)=>{const x=18+i*44.5;doc.setFontSize(8.5);doc.setTextColor(110);doc.text(l,x,y+9);doc.setTextColor(i===2&&due&&due<TODAY&&r.status!=='Paid'?228:11,i===2&&due&&due<TODAY&&r.status!=='Paid'?0:11,i===2&&due&&due<TODAY&&r.status!=='Paid'?43:11);doc.setFont('helvetica','bold');doc.setFontSize(i===0?15:11);doc.text(doc.splitTextToSize(asc(v),41),x,y+18);doc.setFont('helvetica','normal')});
+  doc.setTextColor(11);y+=42;
+  const p=plan(r);
+  if(p.length){
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Payment plan',14,y);y+=6;
+    doc.setFontSize(9);doc.setTextColor(110);doc.text('Due date',14,y);doc.text('Amount',120,y,{align:'right'});doc.text('Status',135,y);doc.setTextColor(11);y+=2;doc.setDrawColor(11);doc.setLineWidth(.5);doc.line(14,y,W-14,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(10);
+    for(const i of p){const od=!i.paid&&i.d<TODAY;if(od)doc.setTextColor(228,0,43);doc.text(asc(fmtD(i.d)),14,y);doc.text(asc(money(i.a,c)),120,y,{align:'right'});doc.text(i.paid?'Received':od?'Overdue':'Upcoming',135,y);doc.setTextColor(11);doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(14,y+2,W-14,y+2);y+=7;if(y>260){doc.addPage();y=20}}
+    const rec=p.filter(i=>i.paid).reduce((s,i)=>s+(+i.a||0),0),rem=p.filter(i=>!i.paid).reduce((s,i)=>s+(+i.a||0),0);
+    doc.setFont('helvetica','bold');doc.text('Received: '+asc(money(rec,c))+'    Still to pay: '+asc(money(rem,c)),14,y+2);doc.setFont('helvetica','normal');y+=12;
+  }
+  doc.setFontSize(10);
+  const msg=doc.splitTextToSize('Please arrange payment by the due date and send proof of payment once paid. If payment has already been made, please send us the remittance so we can update our records. If there is a query on this account, please contact us so we can resolve it.',W-28);
+  doc.text(msg,14,y);y+=msg.length*5+6;
+  doc.setFontSize(9);doc.setTextColor(110);doc.text(asc(`Prepared by ${r.owner||'Accounts'} on ${fmtD(TODAY)}`),14,285);
+  return doc;
+}
+async function reportDoc(){
+  const J=await jsPDFc();const doc=new J({unit:'mm',format:'a4',orientation:'landscape'});const W=297;
+  const vis=visible(),az=[...vis].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
+  pdfHead(doc,'Debtors report',W);
+  let y=42;doc.setFontSize(9);doc.setTextColor(110);
+  const filt=[cat!=='All'&&cat,owner,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean).join(' | ')||'All debtors';
+  doc.text(asc(filt+(fxSet?'':' | USD rate is a placeholder')),14,y);doc.setTextColor(11);y+=6;
+  const k=[['Total outstanding (rand + USD)',R(sum(vis))],['Owed in rand',R(sumC(vis,'ZAR'))],['Owed in US dollars',U(sumC(vis,'USD'))],['To chase (7+ days)',R(sum(vis.filter(isLate)))],['Customers owing',String(new Set(vis.filter(r=>r.status!=='Paid').map(r=>String(r.customer).toLowerCase())).size)],['USD rate','R '+fx]];
+  k.forEach(([l,v],i)=>{const x=14+i*45;doc.setFillColor(i===0?11:244,i===0?11:244,i===0?11:244);doc.rect(x,y,43,20,'F');doc.setTextColor(i===0?255:110);doc.setFontSize(7.5);doc.text(doc.splitTextToSize(l,40),x+3,y+6);doc.setTextColor(i===0?255:11);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(asc(v),x+3,y+16);doc.setFont('helvetica','normal')});
+  doc.setTextColor(11);y+=30;
+  const C=[['Customer',14],['Category',84],['Amount',150,'r'],['Cur',154],['Responsible',166],['Due date',196],['Last chased',222],['Status',248]];
+  const head=()=>{doc.setFontSize(8.5);doc.setTextColor(110);C.forEach(([t,x,a])=>doc.text(t,x,y,a?{align:'right'}:undefined));doc.setTextColor(11);y+=2;doc.setDrawColor(11);doc.setLineWidth(.5);doc.line(14,y,W-14,y);y+=5;doc.setFontSize(9.5)};
+  head();
+  for(const r of az){
+    if(y>190){doc.addPage();y=18;head()}
+    const due=dueOf(r),od=due&&due<TODAY&&r.status!=='Paid';
+    const v=[asc(r.customer).slice(0,40),asc(r.category),asc(money(r.amount,CUR(r))),CUR(r),asc(r.owner||'-'),due?asc(fmtD(due)):'-',r.last?asc(fmtD(r.last)):'Never',asc(r.status)];
+    C.forEach(([t,x,a],i)=>{if(i===5&&od)doc.setTextColor(228,0,43);doc.text(v[i],x,y,a?{align:'right'}:undefined);doc.setTextColor(11)});
+    doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(14,y+2,W-14,y+2);y+=6.5;
+  }
+  doc.setFont('helvetica','bold');doc.text(`Subtotal - ${az.length} accounts`,14,y+2);doc.text(asc(R(sum(az))),150,y+2,{align:'right'});doc.setFont('helvetica','normal');
+  if(split(az)){doc.setFontSize(8.5);doc.text(asc(split(az)),166,y+2)}
+  y+=12;
+  const block=(title,groups)=>{if(y>170){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(title,14,y);y+=6;doc.setFontSize(9.5);doc.setFont('helvetica','normal');
+    for(const g of groups){if(y>195){doc.addPage();y=18}doc.text(asc(g.k)+` (${g.a.length})`,14,y);doc.text(asc(R(sum(g.a))),110,y,{align:'right'});if(split(g.a))doc.text(asc(split(g.a)),116,y);y+=5.5}
+    doc.setFont('helvetica','bold');doc.text('Subtotal',14,y);doc.text(asc(R(sum(groups.flatMap(g=>g.a)))),110,y,{align:'right'});doc.setFont('helvetica','normal');y+=10};
+  const live=az.filter(r=>r.status!=='Paid');
+  const by=f=>[...new Set(live.map(f))].map(k=>({k,a:live.filter(r=>f(r)===k)})).sort((a,b)=>sum(b.a)-sum(a.a));
+  block('By category',by(r=>r.category||'Uncategorised'));block('By person responsible',by(r=>r.owner||'Unassigned'));
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,203,{align:'right'})}
+  return doc;
+}
+const b64=doc=>doc.output('datauristring').split(',')[1];
+const statementB64=async r=>b64(await statementDoc(r));
+const reportB64=async()=>b64(await reportDoc());
+async function savePdf(doc,name){
+  const blob=doc.output('blob');
+  if(!dl){note('PDF downloads work when this page is open in Claude.');return}
+  try{await dl.save({filename:name,data:blob});note('PDF saved.')}catch(e){note(e&&e.code==='declined'?'Download cancelled.':'The PDF could not be saved here.')}
+}
+async function downloadStatement(r){try{await savePdf(await statementDoc(r),stmtName(r))}catch{note('The PDF tool could not load. Check your connection and try again.')}}
+async function downloadReport(){try{await savePdf(await reportDoc(),reportName())}catch{note('The PDF tool could not load. Check your connection and try again.')}}
+
+// ---------- Import ----------
+const FIELDS=[['customer','Customer name *',/customer|client|account name|^name$|debtor|club|company/i],['amount','Amount owing *',/amount|balance|outstanding|owing|total|due amount|value/i],['category','Category',/categor|type|segment|group/i],['cur','Currency',/curr|ccy/i],['owner','Person responsible',/responsib|owner|rep\b|sales ?person|manager|handler|assigned/i],['cname','Contact name',/contact|attention|attn/i],['email','Contact email',/e-?mail/i],['due','Due date',/due ?date|^due$|payment date|terms date/i],['last','Last follow-up',/last|follow|contacted|chased/i],['status','Status',/status|state/i],['next','Next action / notes',/next|action|note|comment|remark/i]];
+let impRows=[],impHead=[];
+function resetImp(){impRows=[];impHead=[];$('#paste').value='';$('#impFile').value='';$('#impFileName').textContent='';$('#impMap').hidden=true;$('#imp').disabled=true;$('#impMsg').textContent='';
+  $('#dfCat').innerHTML=CATS.map(c=>`<option${c==='Clubs'?' selected':''}>${esc(c)}</option>`).join('');$('#dfOwn').innerHTML='<option value="">Unassigned</option>'+TEAM.map(t=>`<option>${esc(t)}</option>`).join('')}
+function parseText(t){
+  const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!lines.length)return[];
+  const tab=lines[0].includes('\t'),semi=!tab&&(lines[0].split(';').length>lines[0].split(',').length);
+  const sep=tab?'\t':semi?';':',';
+  return lines.map(l=>{if(tab)return l.split('\t');const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out});
+}
+function amtParse(v){
+  if(typeof v==='number')return v;let t=String(v??'').trim();if(!t)return NaN;const neg=/^\(.*\)$/.test(t)||/^-/.test(t);
+  t=t.replace(/[^\d.,]/g,'');if(!t)return NaN;
+  const lc=t.lastIndexOf(','),ld=t.lastIndexOf('.');
+  if(lc>-1&&ld>-1){t=lc>ld?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'')}
+  else if(lc>-1){const parts=t.split(',');t=(parts.length===2&&parts[1].length!==3)?parts.join('.'):t.replace(/,/g,'')}
+  else if(ld>-1){const parts=t.split('.');if(parts.length>2||(parts.length===2&&parts[1].length===3&&parts[0].length<=3&&false))t=t.replace(/\./g,'')}
+  const n=parseFloat(t);return isNaN(n)?NaN:(neg?-n:n);
+}
+function dateParse(v){
+  if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+v*864e5);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`}
+  const t=String(v??'').trim();if(!t)return '';
+  let m=/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m=/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/.exec(t);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${pad(+m[2])}-${pad(+m[1])}`}
+  const d=new Date(t);return isNaN(d)?'':`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function loadTable(t){
+  t=t.filter(r=>r&&r.some(c=>String(c??'').trim()!==''));
+  if(!t.length){$('#impMsg').textContent='Nothing found to import.';return}
+  let h=0;for(let i=0;i<Math.min(t.length,10);i++){const row=t[i].map(c=>String(c??''));if(row.some(c=>FIELDS[0][2].test(c))&&row.some(c=>FIELDS[1][2].test(c))){h=i;break}}
+  const hasHead=t[h].some(c=>isNaN(amtParse(c))&&String(c??'').trim());
+  impHead=hasHead?t[h].map((c,i)=>String(c??'').trim()||'Column '+(i+1)):t[0].map((c,i)=>'Column '+(i+1));
+  impRows=hasHead?t.slice(h+1):t;
+  const used=new Set();
+  $('#mapGrid').innerHTML=FIELDS.map(([k,l,re])=>{let g=-1;if(hasHead)g=impHead.findIndex((hh,i)=>!used.has(i)&&re.test(hh));
+    if(!hasHead){const def={customer:0,category:1,amount:2,owner:3,last:4,next:5,status:6,cur:7,due:8}[k];g=def!=null&&def<impHead.length?def:-1}
+    if(g>-1)used.add(g);
+    return `<label>${esc(l)}<select data-f="${k}"><option value="-1">Not in my list</option>${impHead.map((hh,i)=>`<option value="${i}"${i===g?' selected':''}>${esc(hh)}</option>`).join('')}</select></label>`}).join('');
+  $('#impMap').hidden=false;previewImp();
+}
+function mapped(){
+  const m={};document.querySelectorAll('#mapGrid select').forEach(sel=>m[sel.dataset.f]=+sel.value);
+  const get=(row,k)=>m[k]>-1?row[m[k]]:'';
+  return impRows.map(row=>{
+    const customer=String(get(row,'customer')??'').trim(),rawAmt=get(row,'amount'),amount=amtParse(rawAmt);
+    if(!customer||isNaN(amount)||/^(grand\s*)?(sub)?total\b/i.test(customer))return null;
+    const cc=String(get(row,'cur')??'').trim().toUpperCase();
+    const curFromAmt=/\$|usd/i.test(String(rawAmt));
+    const cur=/USD|\$|DOLLAR/.test(cc)?'USD':/ZAR|^R$|RAND/.test(cc)?'ZAR':(/\$|usd/i.test(String(rawAmt))?'USD':$('#dfCur').value);
+    const catRaw=String(get(row,'category')??'').trim(),catM=CATS.find(c=>c.toLowerCase()===catRaw.toLowerCase()||c.toLowerCase().startsWith(catRaw.toLowerCase().replace(/s$/,''))&&catRaw.length>3);
+    const st=String(get(row,'status')??'').trim().toLowerCase(),status=['Open','Promised','Payment plan','Disputed','Paid'].find(x=>x.toLowerCase()===st)||(/plan/.test(st)?'Payment plan':/promis/.test(st)?'Promised':/disput|query/.test(st)?'Disputed':/paid|settled/.test(st)?'Paid':'Open');
+    const ownRaw=teamName(get(row,'owner'));
+    return {_d:{status:!st,cur:!cc&&!curFromAmt,category:!catRaw,owner:!ownRaw},customer,amount:Math.abs(amount),cur,category:catM||catRaw||$('#dfCat').value,owner:ownRaw||$('#dfOwn').value,cname:String(get(row,'cname')??'').trim(),email:String(get(row,'email')??'').trim(),due:dateParse(get(row,'due')),last:dateParse(get(row,'last')),status,next:String(get(row,'next')??'').trim()};
+  }).filter(Boolean);
+}
+function previewImp(){
+  const list=mapped(),skipped=impRows.length-list.length;
+  $('#impCount').textContent=`${list.length} debtor${list.length===1?'':'s'} ready${skipped?` · ${skipped} row${skipped===1?'':'s'} skipped (no name or amount, e.g. totals or blank lines)`:''}`;
+  $('#impPrev').innerHTML='<thead><tr><th>Customer</th><th>Category</th><th class="num">Amount</th><th>Responsible</th><th>Due date</th><th>Status</th></tr></thead><tbody>'+list.slice(0,8).map(r=>`<tr><td>${esc(r.customer)}</td><td>${esc(r.category)}</td><td class="num">${esc(money(r.amount,r.cur))}</td><td>${esc(r.owner||'Unassigned')}</td><td>${esc(r.due?fmtD(r.due):'–')}</td><td>${esc(r.status)}</td></tr>`).join('')+(list.length>8?`<tr><td colspan="6" class="lbl">…and ${list.length-8} more</td></tr>`:'')+'</tbody>';
+  $('#imp').disabled=!list.length;$('#imp').textContent=list.length?`Import ${list.length} debtor${list.length===1?'':'s'}`:'Import';
+}
+$('#impMap').addEventListener('input',previewImp);
+$('#paste').addEventListener('input',()=>{const t=parseText($('#paste').value);if(t.length){$('#impFileName').textContent='';loadTable(t)}});
+$('#impFile').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;$('#impFileName').textContent=f.name;$('#impMsg').textContent='Reading file…';
+  try{
+    if(/\.(xlsx|xls)$/i.test(f.name)){
+      if(!window.XLSX)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const wb=window.XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];loadTable(window.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));
+    }else loadTable(parseText(await f.text()));
+    $('#impMsg').textContent=impRows.length?'':$('#impMsg').textContent;
+  }catch{$('#impMsg').textContent='That file could not be read. Try saving it as CSV, or copy and paste the cells instead.'}
+});
+$('#imp').onclick=async()=>{
+  const list=mapped();if(!list.length)return;$('#imp').disabled=true;let add=0,upd=0;
+  const byName=new Map(rows.map(r=>[String(r.customer).trim().toLowerCase(),r]));
+  for(const x of list){
+    const ex=$('#impUpd').checked?byName.get(x.customer.toLowerCase()):null;
+    const keep=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>v!==''&&v!=null));
+    const {_d,...y}=x;
+    if(ex){for(const k of Object.keys(_d))if(_d[k])delete y[k];await save({...ex,...keep(y),updated:new Date().toISOString()});upd++}
+    else{await save({id:newId(),...y,updated:new Date().toISOString()});add++}
+  }
+  $('#impMsg').textContent=`Done: ${add} added${upd?`, ${upd} updated`:''}.`;$('#imp').textContent='Imported';
+  setTimeout(()=>{if($('#impD').open)$('#impD').close()},1400);
+};
 $('#mX').onclick=()=>$('#mail').close();
 const mailText=()=>`To: ${$('#mTo').value}${$('#mCc').value.trim()?'\nCC: '+$('#mCc').value:''}\nSubject: ${$('#mS').value}\n\n${$('#mB').value}`;
 $('#mCopy').onclick=async()=>{try{await navigator.clipboard.writeText(mailText());$('#mStat').textContent='Email copied. Paste it into your email to send.'}catch{$('#mStat').textContent='Copy was blocked by the browser. Select the message text and copy it manually.'}};
@@ -471,11 +667,15 @@ $('#mGo').onclick=async()=>{
   const bad=[...to,...cc].filter(x=>!okEmail(x));if(bad.length)return mStat('Check this address: '+bad.join(', '),true);
   mailBusy=true;$('#mGo').disabled=true;$('#mGo').textContent='Creating draft…';
   try{
-    const res=await mcp.callTool('Gmail','create_draft',{to,cc,subject:$('#mS').value,body:$('#mB').value,includeSignature:true},{cache:false});
+    const input={to,cc,subject:$('#mS').value,body:$('#mB').value,includeSignature:true};
+    const r0=rows.find(x=>x.id===mailId);
+    if(mailMode==='report'){input.attachments=[{content:await reportB64(),filename:reportName(),mimeType:'application/pdf'}];}
+    else if($('#mPdf').checked&&r0){input.attachments=[{content:await statementB64(r0),filename:stmtName(r0),mimeType:'application/pdf'}];}
+    const res=await mcp.callTool('Gmail','create_draft',input,{cache:false});
     const url=res&&res.payload&&typeof res.payload.viewUrl==='string'&&res.payload.viewUrl.startsWith('https://')?res.payload.viewUrl:null;
     mStat('Draft created in your Gmail. Review and send it from there.',false,url);
     $('#mGo').textContent='Draft created';
-    const r=rows.find(x=>x.id===mailId);
+    const r=mailMode==='report'?null:rows.find(x=>x.id===mailId);
     if(r)save({...r,email:r.email||to.join(', '),emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
   }catch(e){
     mailBusy=false;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';
@@ -490,6 +690,7 @@ $('#mGo').onclick=async()=>{
 };
 
 function goLocal(){
+  try{company=localStorage.getItem('udf-co')||''}catch{}
   try{const v=+localStorage.getItem('udf-fx');if(v>0){fx=v;fxSet=true}}catch{}
   let saved=null;try{saved=JSON.parse(localStorage.getItem('udf-rows'))}catch{}
   rows=Array.isArray(saved)?saved:[];loaded=true;render();
@@ -503,6 +704,7 @@ function goLocal(){
   try{db=use?await window.claude.use('db'):null}catch{db=null}
   if(!db)return goLocal();
   const t=setTimeout(()=>{$('#status').hidden=false;$('#status').textContent='Saved debtors can’t be reached yet. Figures may be out of date.'},10000);
+  db.doc('settings/company').onSnapshot(d=>{company=d.exists?String(d.data().name||''):''},()=>{});
   db.doc('settings/fx').onSnapshot(d=>{const v=d.exists?+d.data().usdzar:0;if(v>0){fx=v;fxSet=true;render()}},()=>{});
   db.collection('debtors').onSnapshot(s=>{
     if(!s.metadata.fromCache){clearTimeout(t);note('Shared tracker: changes save for everyone with access.')}
