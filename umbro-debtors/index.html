@@ -47,7 +47,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-bottom:12px}.slhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0}
+.sumbox{margin-bottom:12px}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
 .sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
@@ -149,7 +149,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button></div><button class="sm pri" id="slSend">Send PDF</button></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -237,7 +237,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="full wa">Your WhatsApp message<textarea id="mW" rows="8" placeholder="Write your message here"></textarea></label>
   <label class="full">Add a ready-made message or account details (optional)<select id="mK"><option value="">None – just my own message</option><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option><option value="share">Account details for a colleague</option></select></label>
   <div class="pdfrow wa"><span class="note">WhatsApp can’t attach files from here. Download the PDF statement and attach it in the WhatsApp chat if needed.</span><button type="button" class="sm" id="mPdfDl2">Download PDF</button></div>
-  <div class="pdfrow em"><label class="tg"><input type="checkbox" id="mPdf" checked> Attach PDF statement</label><button type="button" class="sm" id="mPdfDl">Download PDF</button></div>
+  <div class="pdfrow em"><label class="tg"><input type="checkbox" id="mPdf" checked> <span id="mPdfL">Attach PDF statement</span></label><button type="button" class="sm" id="mPdfDl">Download PDF</button></div>
   <label class="full em">Company name shown on PDFs<input id="coName" placeholder="Your company name" autocomplete="organization"></label>
   <label class="tg full"><input type="checkbox" id="mChase"> Mark as chased today when the draft is created or WhatsApp is opened</label>
   <p class="note full" id="mStat" role="status"></p>
@@ -285,6 +285,7 @@ const sumC=(a,c)=>a.reduce((s,r)=>s+(CUR(r)===c&&r.status!=='Paid'?+r.amount||0:
 const split=a=>{const z=sumC(a,'ZAR'),u=sumC(a,'USD');return u?(z?`${R(z)} + ${U(u)}`:`${U(u)} in dollars`):''};
 let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 
+let lastSum={list:[],fl:[],sort:'az'};
 let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',sortK='amount',view='boxes',editId=null;
 try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
 const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
@@ -382,6 +383,7 @@ function render(){
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
   const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):slSort==='small'?az.filter(r=>eq(r)<10000).sort((a,b)=>eq(b)-eq(a)):az;
   if(slSort==='small')fl.push('Under R 10,000');
+  lastSum={list:big,fl:[...fl],sort:slSort};
   $('#slH').innerHTML=`Debtors summary <span class="lbl">(${big.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
     '';
@@ -558,7 +560,7 @@ let toHist=[];try{toHist=JSON.parse(localStorage.getItem('udf-to')||'[]')}catch{
 const fillToList=()=>{$('#toList').innerHTML=[...new Set([...toHist,...rows.map(r=>r.email).filter(Boolean)])].map(e=>`<option value="${esc(e)}">`).join('')};
 const rememberTo=a=>{toHist=[...new Set([...a,...toHist])].slice(0,30);try{localStorage.setItem('udf-to',JSON.stringify(toHist))}catch{}};
 function openMail(r,ch){
-  mailMode='one';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
+  mailMode='one';$('#mPdfL').textContent='Attach PDF statement';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
   mailId=r.id;mailBusy=false;
   $('#mT').textContent=r.customer;$('#mTo').value='';$('#mCc').value='';$('#mMob').value='';$('#mS').value='';$('#mB').value='';$('#mW').value='';$('#mB').dataset.ub='';$('#mW').dataset.ub='';$('#mS').dataset.auto='1';$('#mB').dataset.auto='';useBtns(r);fillToList();$('#mX').classList.remove('pri');document.querySelector('.chseg').hidden=false;
   $('#mK').value='';
@@ -567,11 +569,11 @@ function openMail(r,ch){
   $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';setCh(ch||'email');$('#mail').showModal();setTimeout(()=>($('#mail').dataset.ch==='wa'?$('#mMob'):$('#mTo')).focus(),50);
 }
 $('#mK').addEventListener('input',fillMail);
-$('#mPdfDl').onclick=()=>{if(mailMode==='report')downloadReport();else{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)}};
+$('#mPdfDl').onclick=()=>{if(mailMode==='summary')downloadSummary();else if(mailMode==='report')downloadReport();else{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)}};
 $('#coName').addEventListener('change',async e=>{company=e.target.value.trim();
   if(db){try{await db.doc('settings/company').set({name:company})}catch{}}else{try{localStorage.setItem('udf-co',company)}catch{}}});
 function openReportMail(){
-  mailMode='report';mailId=null;mailBusy=false;useBtns(null);fillToList();$('#mX').classList.remove('pri');setCh('email');document.querySelector('.chseg').hidden=true;
+  mailMode='report';$('#mPdfL').textContent='PDF report attached';mailId=null;mailBusy=false;useBtns(null);fillToList();$('#mX').classList.remove('pri');setCh('email');document.querySelector('.chseg').hidden=true;
   $('#mT').textContent='Email debtors report';$('#mTo').value='';$('#mCc').value='';
   $('#mK').closest('label').hidden=true;$('#mPdf').closest('.pdfrow').hidden=false;$('#mPdf').checked=true;$('#mPdf').disabled=true;$('#mChase').closest('label').hidden=true;
   const vis=visible();
@@ -581,6 +583,14 @@ function openReportMail(){
   $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';$('#coName').value=company;$('#mail').showModal();
 }
 $('#repBtn').onclick=$('#repBtn2').onclick=openReportMail;
+function openSummaryMail(){
+  openReportMail();mailMode='summary';$('#mPdfL').textContent='Debtors summary PDF attached';
+  const L=lastSum.list,t=lastSum.fl.length?' – '+lastSum.fl.join(', '):'';
+  $('#mT').textContent='Send debtors summary';$('#mS').value=`Debtors summary${t} – ${fmtD(TODAY)}`;$('#mB').value='';$('#mB').placeholder='Write your email here';
+  $('#mStat').textContent=mcp?`The debtors summary PDF (${L.length} debtor${L.length===1?'':'s'}, ${R(sum(L))}) is attached. Nothing is sent from here: you review and send the draft from Gmail.`:'Gmail drafts work when this page is open in Claude. Use Download PDF and Copy email instead.';
+  setTimeout(()=>$('#mTo').focus(),50);
+}
+$('#slSend').onclick=openSummaryMail;
 
 // ---------- PDF ----------
 const loadJS=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>no(new Error('load'));document.head.append(x)});
@@ -652,6 +662,30 @@ async function reportDoc(){
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,203,{align:'right'})}
   return doc;
 }
+const summaryName=()=>`Debtors summary - ${TODAY}.pdf`;
+async function summaryDoc(){
+  const J=await jsPDFc();const doc=new J({unit:'mm',format:'a4'});const W=210,L=lastSum.list;
+  pdfHead(doc,'Debtors summary',W);
+  let y=42;doc.setFontSize(9);doc.setTextColor(110);
+  doc.text(asc([lastSum.sort==='big'?'Largest first':lastSum.sort==='small'?'Under R 10,000, largest first':'A-Z',...lastSum.fl.filter(x=>x!=='Under R 10,000')].join(' | ')+` | ${L.length} debtor${L.length===1?'':'s'}`+(sumC(L,'USD')?` | USD at R ${fx}${fxSet?'':' (placeholder rate)'}`:'')),14,y);doc.setTextColor(11);y+=8;
+  const C=[['#',14],['Debtor',22],['Category',100],['Responsible',134],['Outstanding',196,'r']];
+  const head=()=>{doc.setFontSize(8.5);doc.setTextColor(110);C.forEach(([t,x,a])=>doc.text(t,x,y,a?{align:'right'}:undefined));doc.setTextColor(11);y+=2;doc.setDrawColor(11);doc.setLineWidth(.5);doc.line(14,y,W-14,y);y+=5;doc.setFontSize(9.5)};
+  head();
+  L.forEach((r,i)=>{if(y>275){doc.addPage();y=18;head()}
+    const v=[String(i+1),asc(r.customer).slice(0,44),asc(r.category||'').slice(0,20),asc(r.owner||'-').slice(0,18),asc(money(r.amount,CUR(r)))];
+    doc.setTextColor(110);doc.text(v[0],14,y);doc.setTextColor(11);doc.setFont('helvetica','bold');doc.text(v[1],22,y);doc.setFont('helvetica','normal');doc.text(v[2],100,y);doc.text(v[3],134,y);doc.setFont('helvetica','bold');doc.text(v[4],196,y,{align:'right'});doc.setFont('helvetica','normal');
+    doc.setDrawColor(225);doc.setLineWidth(.2);doc.line(14,y+2,W-14,y+2);y+=6.5});
+  if(y>250){doc.addPage();y=20}
+  y+=4;doc.setDrawColor(11);doc.setLineWidth(.6);doc.line(110,y,W-14,y);y+=6;
+  const z=sumC(L,'ZAR'),u=sumC(L,'USD'),zn=L.filter(r=>CUR(r)==='ZAR').length;doc.setFontSize(10);
+  const line=(l,v,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(b?13:10);doc.setTextColor(b?11:90);doc.text(asc(l),110,y);doc.setTextColor(11);doc.text(asc(v),196,y,{align:'right'});y+=b?8:6};
+  if(u&&z)line(`Rand balances (${zn})`,R(z));
+  if(u)line(`US dollar balances (${L.length-zn})`,`${U(u)}  (~ ${R(u*fx)})`);
+  y+=1;line(`${lastSum.fl.length?'Subtotal':'Total owing'} (${L.length})`,R(sum(L)),true);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,290,{align:'right'})}
+  return doc;
+}
+async function downloadSummary(){try{await savePdf(await summaryDoc(),summaryName())}catch{note('The PDF tool could not load. Check your connection and try again.')}}
 const b64=doc=>doc.output('datauristring').split(',')[1];
 const statementB64=async r=>b64(await statementDoc(r));
 const reportB64=async()=>b64(await reportDoc());
@@ -765,13 +799,14 @@ $('#mGo').onclick=async()=>{
   try{
     const input={to,cc,subject:$('#mS').value,body:$('#mB').value,includeSignature:true};
     const r0=rows.find(x=>x.id===mailId);
-    if(mailMode==='report'){input.attachments=[{content:await reportB64(),filename:reportName(),mimeType:'application/pdf'}];}
+    if(mailMode==='summary'){input.attachments=[{content:b64(await summaryDoc()),filename:summaryName(),mimeType:'application/pdf'}];}
+    else if(mailMode==='report'){input.attachments=[{content:await reportB64(),filename:reportName(),mimeType:'application/pdf'}];}
     else if($('#mPdf').checked&&r0){input.attachments=[{content:await statementB64(r0),filename:stmtName(r0),mimeType:'application/pdf'}];}
     const res=await mcp.callTool('Gmail','create_draft',input,{cache:false});
     const url=res&&res.payload&&typeof res.payload.viewUrl==='string'&&res.payload.viewUrl.startsWith('https://')?res.payload.viewUrl:null;
     mStat('Draft created in your Gmail. Review and send it from there, then come back here with Back to debtors.',false,url);
     $('#mGo').textContent='Draft created';
-    const r=mailMode==='report'?null:rows.find(x=>x.id===mailId);
+    const r=mailMode!=='one'?null:rows.find(x=>x.id===mailId);
     rememberTo([...to,...cc]);$('#mX').classList.add('pri');
     if(r)save({...r,emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
   }catch(e){
