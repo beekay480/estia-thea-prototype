@@ -47,7 +47,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-bottom:12px}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
+.sumbox{margin-bottom:12px}.needs{border:1px solid #e3b341;background:#fff8e6;padding:10px 12px;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.needs b{font-weight:700}.needs .grow{flex:1 1 260px}.needs select{min-width:0;flex:0 1 180px}.needs.ok{border-color:#2e7d32;background:#eef7ee}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
 .sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
@@ -150,7 +150,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Email as PDF</button></div><div class="catrow"><select id="slCat" aria-label="Run debtors for category"></select><select id="slOwn" aria-label="Run debtors for responsible person"></select><select id="slGrp" aria-label="Group with subtotals"><option value="">No grouping</option><option value="category">Group by category + subtotals</option><option value="owner">Group by person + subtotals</option></select></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Email as PDF</button></div><div class="needs" id="needs" hidden></div><div class="catrow"><select id="slCat" aria-label="Run debtors for category"></select><select id="slOwn" aria-label="Run debtors for responsible person"></select><select id="slGrp" aria-label="Group with subtotals"><option value="">No grouping</option><option value="category">Group by category + subtotals</option><option value="owner">Group by person + subtotals</option></select></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -195,7 +195,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label>Contact email<input name="email" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
   <label>Contact mobile (WhatsApp)<input name="mobile" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"></label>
   <label>Country<select name="country" id="fctry"></select></label>
-  <label>Category<select name="category" id="fcat"></select></label>
+  <label>Category<select name="category" id="fcat" required></select></label>
   <label>Person responsible<select name="owner" id="fown" required></select></label>
   <label>Currency<select name="cur"><option value="ZAR">Rand (R)</option><option value="USD">US dollar (US$)</option></select></label>
   <label>Amount outstanding<input name="amount" class="amt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,250,000" required></label>
@@ -232,7 +232,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="attc full" id="mAtt" hidden><span class="pdfi" aria-hidden="true">PDF</span><div class="attx"><b id="mAttN"></b><span id="mAttS"></span></div><button type="button" class="sm" id="mAttDl">Preview / download</button></div>
   <div class="seg chseg" role="group" aria-label="Send by"><button type="button" class="sm on" data-ch="email">Email</button><button type="button" class="sm" data-ch="wa">WhatsApp</button></div>
   <label class="full wa">Send to (any mobile number)<input id="mMob" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"><button type="button" class="link" id="mUseM" hidden></button></label>
-  <label class="full em"><span id="mToL">To (anyone: a colleague, Bevin, the customer…)</span><input id="mTo" type="text" inputmode="email" autocomplete="off" list="toList" placeholder="name@company.com"><button type="button" class="link" id="mUseE" hidden></button></label><datalist id="toList"></datalist><div class="tochips full" id="mChips" hidden></div>
+  <label class="full em"><span id="mToL">To (anyone: a colleague, Bevan, the customer…)</span><input id="mTo" type="text" inputmode="email" autocomplete="off" list="toList" placeholder="name@company.com"><button type="button" class="link" id="mUseE" hidden></button></label><datalist id="toList"></datalist><div class="tochips full" id="mChips" hidden></div>
   <button type="button" class="link full" id="mMore" hidden>Change subject or add CC</button>
   <label class="full em">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
   <label class="full em">Subject<input id="mS"></label>
@@ -252,7 +252,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 const AZ=(a,b)=>String(a).localeCompare(String(b),'en',{sensitivity:'base'});
 const CATS=['Federations','Clubs','Rugby','Schools','Academies','Retail','Distributors','Corporate','Licensees'].sort(AZ);
 const CHASE=7;
-const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton','Nicole'].sort(AZ);
+const TEAM=['Devin','Bevan','Byron','BK','Damaleen','Elton','Nicole'].sort(AZ);
 const CUSTOMERS=[['FECOFA','Federations','DRC'],['Gabon League','Federations','Gabon'],['Lesotho Federation','Federations','Lesotho'],['Madagascar Federation','Federations','Madagascar'],['Power Dynamos','Clubs','Zambia'],['Uppington FC','Clubs','South Africa'],['Manga Sports','Clubs','Gabon'],['Namibia Federation','Federations','Namibia'],['Nkana FC','Clubs','Zambia'],['Ngezi Platinum','Clubs','Zimbabwe'],['Sierra Leone Federation','Federations','Sierra Leone'],['Township Rollers','Clubs','Botswana']];
 // Umbro Africa territories: South Africa plus 24. ASSUMED list, to be confirmed by Brian.
 const KEY_COUNTRIES=['South Africa','Zimbabwe','Kenya','Zambia','Botswana','Madagascar','Namibia','Gabon'];
@@ -393,6 +393,11 @@ function render(){
   const gk=slGrp==='owner'?(r=>r.owner||'Unassigned'):slGrp==='category'?(r=>r.category||'No category'):null;
   const grps=gk?[...new Set(big.map(gk))].sort((a,b)=>(a==='Unassigned')-(b==='Unassigned')||AZ(a,b)).map(c=>({c,a:big.filter(r=>gk(r)===c)})):null;
   const bigO=grps?grps.flatMap(g=>g.a):big;
+  {const noO=live.filter(r=>!r.owner),noC=live.filter(r=>!r.category||!CATS.includes(r.category));
+   const el=$('#needs');let h='';
+   if(owner==='Unassigned'&&big.length){h=`<span class="grow"><b>Assign these ${big.length} debtor${big.length===1?'':'s'}</b> (${esc(R(sum(big)))}) to one person. Narrow the list first with category, a value band or search if they go to different people.</span><select id="bulkO" aria-label="Assign to"><option value="">Choose person…</option>${TEAM.map(o=>`<option>${esc(o)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Assign</button><button class="sm" data-o="">Done</button>`}
+   else if(noO.length||noC.length){h=`<span class="grow">Every debtor needs a category and a responsible person. ${noO.length?`<b>${noO.length} with no responsible person</b> (${esc(R(sum(noO)))})`:''}${noO.length&&noC.length?' · ':''}${noC.length?`<b>${noC.length} with no category</b>`:''}</span>${noO.length?'<button class="sm pri" id="needO">Assign people</button>':''}${noC.length?'<button class="sm" id="needC">Fix categories</button>':''}`}
+   el.innerHTML=h;el.hidden=!h;el.classList.remove('ok')}
   lastSum={list:bigO,fl:[...fl],sort:slSort,grps,gby:slGrp};
   {const cs=allCats().map(c=>({c,n:live.filter(r=>r.category===c&&ownOk(r)&&ctryOk(r)).length})).filter(x=>x.n||x.c===cat);
    $('#slCat').innerHTML=`<option value="All">All categories</option>`+cs.map(x=>`<option value="${esc(x.c)}">${esc(x.c)} (${x.n})</option>`).join('');$('#slCat').value=cat;
@@ -450,7 +455,7 @@ async function remove(id){
   else{rows=rows.filter(r=>r.id!==id);persist();render()}
 }
 
-$('#fcat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+$('#fcat').innerHTML='<option value="">Choose category…</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
 const fillCtry=v=>{$('#fctry').innerHTML='<option value="">Choose country…</option>'+[...COUNTRIES,...(v&&!COUNTRIES.includes(v)?[v]:[])].sort(abc).map(c=>`<option>${esc(c)}</option>`).join('');$('#fctry').value=v||''};
 function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
@@ -461,7 +466,7 @@ function openDlg(r){
   const cl=[...seen.values()].sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
   if(r?.customer&&!cl.includes(r.customer)){const m=cl.find(c=>c.toLowerCase()===String(r.customer).trim().toLowerCase());if(m)r={...r,customer:m}}
   $('#fcust').innerHTML='<option value="">Choose customer…</option><option value="__new">+ Type a new customer name…</option>'+cl.map(c=>`<option>${esc(c)}</option>`).join('');
-  $('#fcust').value=r?.customer||'';custSync(false);f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
+  $('#fcust').value=r?.customer||'';custSync(false);f.category.value=r?r.category||'':(cat!=='All'?cat:'');f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])].sort(AZ);
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.due.value=r?.due||'';f.next.value=r?.next||'';f.status.value=r?.status||'Open';
@@ -527,6 +532,17 @@ $('#sqF').addEventListener('submit',e=>{e.preventDefault();$('#q').value=$('#sq'
 $('#slCat').onchange=e=>{cat=e.target.value;remember();render()};
 $('#slGrp').onchange=e=>{slGrp=e.target.value;remember();render()};
 $('#slOwn').onchange=e=>{owner=e.target.value;render()};
+$('#needs').addEventListener('click',async e=>{
+  if(e.target.id==='needO'){owner='Unassigned';cat='All';slGrp='category';remember();render();return}
+  if(e.target.id==='needC'){const r=rows.find(r=>r.status!=='Paid'&&(!r.category||!CATS.includes(r.category)));if(r)openDlg(r);return}
+  if(e.target.id==='bulkGo'){const who=$('#bulkO').value;if(!who){$('#bulkO').focus();return}
+    const L=lastSum.list.filter(r=>!r.owner);if(!L.length)return;
+    if(!confirm(`Make ${who} responsible for ${L.length} debtor${L.length===1?'':'s'} (${R(sum(L))})?`))return;
+    e.target.disabled=true;e.target.textContent='Assigning…';const ts=new Date().toISOString();
+    for(const r of L){await save({...r,owner:who,updated:ts});if(db)await new Promise(z=>setTimeout(z,120))}
+    if(cat!=='All'||ctry||$('#q').value||BANDS[slSort]){cat='All';ctry='';$('#q').value='';if(BANDS[slSort])slSort='big';remember()}
+    render();note(`${L.length} debtor${L.length===1?'':'s'} assigned to ${who}.`);const el=$('#needs');if(el.hidden||!el.innerHTML){el.hidden=false;el.className='needs ok';el.innerHTML=`<span class="grow"><b>Done.</b> ${L.length} debtor${L.length===1?'':'s'} assigned to ${esc(who)}.</span><button class="sm" data-o="">Close</button>`}}
+});
 $('#sqX').onclick=()=>{$('#sq').value='';$('#q').value='';render();$('#sq').focus()};
 
 const csv=()=>{const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':String(v??'');
@@ -582,7 +598,7 @@ $('#mUseM').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r){$('#mMob').va
 let toHist=[];try{toHist=JSON.parse(localStorage.getItem('udf-to')||'[]')}catch{}
 const fillToList=()=>{$('#toList').innerHTML=[...new Set([...toHist,...rows.map(r=>r.email).filter(Boolean)])].map(e=>`<option value="${esc(e)}">`).join('')};
 const rememberTo=a=>{toHist=[...new Set([...a,...toHist])].slice(0,30);try{localStorage.setItem('udf-to',JSON.stringify(toHist))}catch{}};
-const simple=on=>{$('#mBL').textContent=on?'Message (optional)':'Your message';$('#mToL').textContent=on?'Send to (one or more email addresses)':'To (anyone: a colleague, Bevin, the customer…)';$('#mf').classList.toggle('simple',on);$('#mAtt').hidden=!on;$('#mMore').hidden=!on;$('#mChips').hidden=true;['#mCc','#mS','#coName'].forEach(x=>$(x).closest('label').hidden=on);$('#mCopy').hidden=on&&!!mcp;$('#mPdf').closest('.pdfrow').hidden=on};
+const simple=on=>{$('#mBL').textContent=on?'Message (optional)':'Your message';$('#mToL').textContent=on?'Send to (one or more email addresses)':'To (anyone: a colleague, Bevan, the customer…)';$('#mf').classList.toggle('simple',on);$('#mAtt').hidden=!on;$('#mMore').hidden=!on;$('#mChips').hidden=true;['#mCc','#mS','#coName'].forEach(x=>$(x).closest('label').hidden=on);$('#mCopy').hidden=on&&!!mcp;$('#mPdf').closest('.pdfrow').hidden=on};
 const drawChips=()=>{const to=emails($('#mTo').value).map(x=>x.toLowerCase());const top=toHist.slice(0,6);$('#mChips').hidden=!top.length||!$('#mf').classList.contains('simple');
   $('#mChips').innerHTML=top.length?'<span>Recent:</span>'+top.map(e=>`<button type="button" class="sm${to.includes(e.toLowerCase())?' on':''}" data-to="${esc(e)}">${esc(e)}</button>`).join(''):''};
 $('#mChips').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const v=b.dataset.to,cur=emails($('#mTo').value);const has=cur.some(x=>x.toLowerCase()===v.toLowerCase());
