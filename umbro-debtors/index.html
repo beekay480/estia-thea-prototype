@@ -149,7 +149,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button></div></div><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -379,9 +379,10 @@ function render(){
 
   const az=[...scope].sort((a,b)=>String(a.customer).localeCompare(String(b.customer),'en',{sensitivity:'base'}));
   const fl=[cat!=='All'&&cat,owner,ctry,curF!=='All'&&(curF==='USD'?'USD only':'Rand only')].filter(Boolean);
-  $('#slH').innerHTML=`Debtors summary <span class="lbl">(${az.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
-  const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):az;
+  const big=slSort==='big'?[...scope].sort((a,b)=>eq(b)-eq(a)):slSort==='small'?az.filter(r=>eq(r)<10000).sort((a,b)=>eq(b)-eq(a)):az;
+  if(slSort==='small')fl.push('Under R 10,000');
+  $('#slH').innerHTML=`Debtors summary <span class="lbl">(${big.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   $('#slRows').innerHTML=big.map((r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`).join('')+
     '';
   {const z=sumC(big,'ZAR'),u=sumC(big,'USD'),zn=big.filter(r=>CUR(r)==='ZAR').length,un=big.length-zn;
