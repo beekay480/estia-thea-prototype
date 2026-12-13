@@ -87,6 +87,7 @@ button.link{all:unset;justify-self:start;color:var(--red);font-weight:600;font-s
 .chseg{grid-column:1/-1}.chseg button{min-height:40px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font:600 15px Archivo,sans-serif;text-decoration:none;border:1px solid #128c3e;background:#128c3e;color:#fff}
 a.btn[aria-disabled=true]{opacity:.5}
+.attc{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fafafa;padding:10px 12px}.attc .pdfi{background:var(--red);color:#fff;font:800 11px Archivo;padding:8px 6px;border-radius:2px}.attc .attx{flex:1;min-width:0;display:grid}.attc .attx b{overflow-wrap:anywhere}.attc .attx span{color:var(--mut);font-size:13px}.tochips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-4px}.tochips span{color:var(--mut);font-size:13px}.tochips button{font-size:13px;padding:4px 10px;min-height:0}.tochips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.mailf.simple textarea{min-height:96px;height:96px}@media(max-width:600px){.attc{flex-wrap:wrap}.attc .attx{flex:1 1 calc(100% - 60px)}.attc #mAttDl{width:100%}}
 .mailf textarea{min-height:240px;font-size:15px;line-height:1.45}
 #mStat a{color:var(--red);font-weight:700}
 #mStat.err{color:var(--red)}
@@ -149,7 +150,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Send PDF</button></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Email as PDF</button></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -228,12 +229,14 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <dialog id="mail"><form id="mf" class="mailf">
   <div class="mtop"><button type="button" class="sm back" id="mBack">&larr; Back to debtors</button></div>
   <h2 id="mT">Email customer</h2>
+  <div class="attc full" id="mAtt" hidden><span class="pdfi" aria-hidden="true">PDF</span><div class="attx"><b id="mAttN"></b><span id="mAttS"></span></div><button type="button" class="sm" id="mAttDl">Preview / download</button></div>
   <div class="seg chseg" role="group" aria-label="Send by"><button type="button" class="sm on" data-ch="email">Email</button><button type="button" class="sm" data-ch="wa">WhatsApp</button></div>
   <label class="full wa">Send to (any mobile number)<input id="mMob" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"><button type="button" class="link" id="mUseM" hidden></button></label>
-  <label class="full em">To (anyone: a colleague, Bevin, the customer…)<input id="mTo" type="text" inputmode="email" autocomplete="off" list="toList" placeholder="name@company.com"><button type="button" class="link" id="mUseE" hidden></button></label><datalist id="toList"></datalist>
+  <label class="full em"><span id="mToL">To (anyone: a colleague, Bevin, the customer…)</span><input id="mTo" type="text" inputmode="email" autocomplete="off" list="toList" placeholder="name@company.com"><button type="button" class="link" id="mUseE" hidden></button></label><datalist id="toList"></datalist><div class="tochips full" id="mChips" hidden></div>
+  <button type="button" class="link full" id="mMore" hidden>Change subject or add CC</button>
   <label class="full em">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
   <label class="full em">Subject<input id="mS"></label>
-  <label class="full em">Your message<textarea id="mB" rows="10" placeholder="Write your email here"></textarea></label>
+  <label class="full em"><span id="mBL">Your message</span><textarea id="mB" rows="10" placeholder="Write your email here"></textarea></label>
   <label class="full wa">Your WhatsApp message<textarea id="mW" rows="8" placeholder="Write your message here"></textarea></label>
   <label class="full">Add a ready-made message or account details (optional)<select id="mK"><option value="">None – just my own message</option><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option><option value="share">Account details for a colleague</option></select></label>
   <div class="pdfrow wa"><span class="note">WhatsApp can’t attach files from here. Download the PDF statement and attach it in the WhatsApp chat if needed.</span><button type="button" class="sm" id="mPdfDl2">Download PDF</button></div>
@@ -565,7 +568,16 @@ $('#mUseM').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r){$('#mMob').va
 let toHist=[];try{toHist=JSON.parse(localStorage.getItem('udf-to')||'[]')}catch{}
 const fillToList=()=>{$('#toList').innerHTML=[...new Set([...toHist,...rows.map(r=>r.email).filter(Boolean)])].map(e=>`<option value="${esc(e)}">`).join('')};
 const rememberTo=a=>{toHist=[...new Set([...a,...toHist])].slice(0,30);try{localStorage.setItem('udf-to',JSON.stringify(toHist))}catch{}};
+const simple=on=>{$('#mBL').textContent=on?'Message (optional)':'Your message';$('#mToL').textContent=on?'Send to (one or more email addresses)':'To (anyone: a colleague, Bevin, the customer…)';$('#mf').classList.toggle('simple',on);$('#mAtt').hidden=!on;$('#mMore').hidden=!on;$('#mChips').hidden=true;['#mCc','#mS','#coName'].forEach(x=>$(x).closest('label').hidden=on);$('#mCopy').hidden=on&&!!mcp;$('#mPdf').closest('.pdfrow').hidden=on};
+const drawChips=()=>{const to=emails($('#mTo').value).map(x=>x.toLowerCase());const top=toHist.slice(0,6);$('#mChips').hidden=!top.length||!$('#mf').classList.contains('simple');
+  $('#mChips').innerHTML=top.length?'<span>Recent:</span>'+top.map(e=>`<button type="button" class="sm${to.includes(e.toLowerCase())?' on':''}" data-to="${esc(e)}">${esc(e)}</button>`).join(''):''};
+$('#mChips').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const v=b.dataset.to,cur=emails($('#mTo').value);const has=cur.some(x=>x.toLowerCase()===v.toLowerCase());
+  $('#mTo').value=(has?cur.filter(x=>x.toLowerCase()!==v.toLowerCase()):[...cur,v]).join(', ');drawChips()});
+$('#mTo').addEventListener('input',()=>{if($('#mf').classList.contains('simple'))drawChips()});
+$('#mMore').onclick=()=>{['#mCc','#mS'].forEach(x=>$(x).closest('label').hidden=false);$('#mMore').hidden=true;$('#mS').focus()};
+$('#mAttDl').onclick=()=>downloadSummary();
 function openMail(r,ch){
+  simple(false);
   mailMode='one';$('#mPdfL').textContent='Attach PDF statement';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
   mailId=r.id;mailBusy=false;
   $('#mT').textContent=r.customer;$('#mTo').value='';$('#mCc').value='';$('#mMob').value='';$('#mS').value='';$('#mB').value='';$('#mW').value='';$('#mB').dataset.ub='';$('#mW').dataset.ub='';$('#mS').dataset.auto='1';$('#mB').dataset.auto='';useBtns(r);fillToList();$('#mX').classList.remove('pri');document.querySelector('.chseg').hidden=false;
@@ -579,6 +591,7 @@ $('#mPdfDl').onclick=()=>{if(mailMode==='summary')downloadSummary();else if(mail
 $('#coName').addEventListener('change',async e=>{company=e.target.value.trim();
   if(db){try{await db.doc('settings/company').set({name:company})}catch{}}else{try{localStorage.setItem('udf-co',company)}catch{}}});
 function openReportMail(){
+  simple(false);
   mailMode='report';$('#mPdfL').textContent='PDF report attached';mailId=null;mailBusy=false;useBtns(null);fillToList();$('#mX').classList.remove('pri');setCh('email');document.querySelector('.chseg').hidden=true;
   $('#mT').textContent='Email debtors report';$('#mTo').value='';$('#mCc').value='';
   $('#mK').closest('label').hidden=true;$('#mPdf').closest('.pdfrow').hidden=false;$('#mPdf').checked=true;$('#mPdf').disabled=true;$('#mChase').closest('label').hidden=true;
@@ -592,8 +605,11 @@ $('#repBtn').onclick=$('#repBtn2').onclick=openReportMail;
 function openSummaryMail(){
   openReportMail();mailMode='summary';$('#mPdfL').textContent='Debtors summary PDF attached';
   const L=lastSum.list,t=lastSum.fl.length?' – '+lastSum.fl.join(', '):'';
-  $('#mT').textContent='Send debtors summary';$('#mS').value=`Debtors summary${t} – ${fmtD(TODAY)}`;$('#mB').value='';$('#mB').placeholder='Write your email here';
-  $('#mStat').textContent=mcp?`The debtors summary PDF (${L.length} debtor${L.length===1?'':'s'}, ${R(sum(L))}) is attached. Nothing is sent from here: you review and send the draft from Gmail.`:'Gmail drafts work when this page is open in Claude. Use Download PDF and Copy email instead.';
+  simple(true);
+  $('#mT').textContent='Email this list as a PDF';$('#mS').value=`Debtors summary${t} – ${fmtD(TODAY)}`;$('#mB').value='';$('#mB').placeholder='Optional, e.g. Bevan, please chase these this week.';
+  $('#mAttN').textContent='Debtors summary'+(lastSum.fl.length?' – '+lastSum.fl.join(' · '):' – all debtors');$('#mAttS').textContent=`${L.length} debtor${L.length===1?'':'s'} · ${R(sum(L))} · ${summaryName()}`;
+  drawChips();
+  $('#mStat').textContent=mcp?'Creates a Gmail draft with the PDF attached. Nothing is sent until you press Send in Gmail.':'Gmail drafts work when this page is open in Claude. Use Preview / download and Copy email instead.';
   setTimeout(()=>$('#mTo').focus(),50);
 }
 $('#slSend').onclick=openSummaryMail;
@@ -668,7 +684,7 @@ async function reportDoc(){
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,203,{align:'right'})}
   return doc;
 }
-const summaryName=()=>`Debtors summary - ${TODAY}.pdf`;
+const summaryName=()=>`Debtors summary${lastSum.fl.length?' - '+lastSum.fl.join(', ').replace(/[\\/:*?"<>|]/g,''):''} - ${TODAY}.pdf`;
 async function summaryDoc(){
   const J=await jsPDFc();const doc=new J({unit:'mm',format:'a4'});const W=210,L=lastSum.list;
   pdfHead(doc,'Debtors summary',W);
@@ -799,7 +815,7 @@ const mStat=(t,err,link)=>{const el=$('#mStat');el.className='note full'+(err?' 
 $('#mGo').onclick=async()=>{
   if(mailBusy)return;
   const to=emails($('#mTo').value),cc=emails($('#mCc').value);
-  if(!to.length)return mStat('Enter the customer’s email address first.',true);
+  if(!to.length)return mStat(mailMode==='one'?'Enter the customer’s email address first.':'Enter who it’s going to, or tap a recent address.',true);
   const bad=[...to,...cc].filter(x=>!okEmail(x));if(bad.length)return mStat('Check this address: '+bad.join(', '),true);
   mailBusy=true;$('#mGo').disabled=true;$('#mGo').textContent='Creating draft…';
   try{
