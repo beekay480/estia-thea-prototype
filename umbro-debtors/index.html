@@ -47,7 +47,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-bottom:12px}.needs{border:1px solid #e3b341;background:#fff8e6;padding:10px 12px;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.needs b{font-weight:700}.needs .grow{flex:1 1 260px}.needs select{min-width:0;flex:0 1 180px}.needs.ok{border-color:#2e7d32;background:#eef7ee}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
+.sumbox{margin-bottom:12px}.needs{border:1px solid #e3b341;background:#fff8e6;padding:10px 12px;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.needs b{font-weight:700}.needs .grow{flex:1 1 260px}.needs select{min-width:0;flex:0 1 180px}.needs.asg{border-color:var(--line);background:#f6f6f6}.needs .tg{font-size:13px}.needs.ok{border-color:#2e7d32;background:#eef7ee}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}.sl .asgc{font-size:13px;margin-left:8px}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
 .sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
@@ -396,9 +396,10 @@ function render(){
   const bigO=grps?grps.flatMap(g=>g.a):big;
   {const noO=live.filter(r=>!r.owner),noC=live.filter(r=>!r.category||!CATS.includes(r.category));
    const el=$('#needs');let h='';
-   if(owner==='Unassigned'&&big.length){h=`<span class="grow"><b>Assign these ${big.length} debtor${big.length===1?'':'s'}</b> (${esc(R(sum(big)))}) to one person. Narrow the list first with category, a value band or search if they go to different people.</span><select id="bulkO" aria-label="Assign to"><option value="">Choose person…</option>${TEAM.map(o=>`<option>${esc(o)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Assign</button><button class="sm" data-o="">Done</button>`}
+   const asgN=big.filter(r=>r.owner).length;
+   if((owner==='Unassigned'||cat!=='All')&&big.length){h=`<span class="grow"><b>Assign ${cat!=='All'?'all '+esc(cat):'these debtors'}</b> (${big.length} · ${esc(R(sum(big)))}${owner==='Unassigned'?'':` · ${big.length-asgN} with no one`}) to</span><select id="bulkO" aria-label="Assign to"><option value="">Choose person…</option>${TEAM.map(o=>`<option>${esc(o)}</option>`).join('')}</select><button class="sm pri" id="bulkGo">Assign</button>${asgN?`<label class="tg"><input type="checkbox" id="bulkAll"> Also replace the ${asgN} that already have someone</label>`:''}<button class="sm" id="bulkX">Done</button>`;el.classList.toggle('asg',cat!=='All'&&!noO.some(r=>big.includes(r)))}
    else if(noO.length||noC.length){h=`<span class="grow">Every debtor needs a category and a responsible person. ${noO.length?`<b>${noO.length} with no responsible person</b> (${esc(R(sum(noO)))})`:''}${noO.length&&noC.length?' · ':''}${noC.length?`<b>${noC.length} with no category</b>`:''}</span>${noO.length?'<button class="sm pri" id="needO">Assign people</button>':''}${noC.length?'<button class="sm" id="needC">Fix categories</button>':''}`}
-   el.innerHTML=h;el.hidden=!h;el.classList.remove('ok')}
+   el.innerHTML=h;el.hidden=!h;el.classList.remove('ok');if(!h)el.classList.remove('asg')}
   lastSum={list:bigO,fl:[...fl],sort:slSort,grps,gby:slGrp};
   {const cs=allCats().map(c=>({c,n:live.filter(r=>r.category===c&&ownOk(r)&&ctryOk(r)).length})).filter(x=>x.n||x.c===cat);
    $('#slCat').innerHTML=`<option value="All">All categories</option>`+cs.map(x=>`<option value="${esc(x.c)}">${esc(x.c)} (${x.n})</option>`).join('');$('#slCat').value=cat;
@@ -408,7 +409,7 @@ function render(){
   $('#slH').innerHTML=`Debtors summary <span class="lbl">(${big.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   const rowH=(r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`;
   let ix=0;
-  $('#slRows').innerHTML=(grps?grps.map(g=>`<tr class="slg"><td class="ix"></td><td>${esc(g.c)} <span class="lbl">(${g.a.length})</span></td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="num">${esc(R(sum(g.a)))}</td></tr>`+g.a.map(r=>rowH(r,ix++)).join('')).join(''):big.map(rowH).join(''))+
+  $('#slRows').innerHTML=(grps?grps.map(g=>`<tr class="slg"><td class="ix"></td><td>${esc(g.c)} <span class="lbl">(${g.a.length})</span>${slGrp==='category'&&g.c!=='No category'?` <button type="button" class="link asgc" data-asgc="${esc(g.c)}">Assign</button>`:''}</td><td class="hm"></td><td class="hm"></td><td class="hm"></td><td class="num">${esc(R(sum(g.a)))}</td></tr>`+g.a.map(r=>rowH(r,ix++)).join('')).join(''):big.map(rowH).join(''))+
     (big.length?'':`<tr class="slnone"><td colspan="6">No debtors match${sqv?' “'+esc(sqv)+'”':''}.</td></tr>`);
   {const z=sumC(big,'ZAR'),u=sumC(big,'USD'),zn=big.filter(r=>CUR(r)==='ZAR').length,un=big.length-zn;
    $('#slTot').innerHTML=(u&&z?`<div class="l"><span>Rand balances (${zn})</span><b>${esc(R(z))}</b></div>`:'')+(u?`<div class="l"><span>US dollar balances (${un})</span><b>${esc(U(u))}<small>≈ ${esc(R(u*fx))} at R ${esc(fx)}</small></b></div>`:'')+
@@ -510,6 +511,7 @@ document.body.addEventListener('click',e=>{
   const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]'),ed=e.target.closest('[data-ed]'),fu=e.target.closest('[data-fu]'),v=e.target.closest('[data-v]');
   if(c){cat=cat===c.dataset.c&&c.classList.contains('brow')?'All':c.dataset.c;remember();render()}
   if(o){owner=owner===o.dataset.o?'':o.dataset.o;render()}
+  const ag=e.target.closest('[data-asgc]');if(ag){e.stopPropagation();cat=ag.dataset.asgc;if(owner==='Unassigned')owner='';remember();render();$('#needs').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>$('#bulkO')?.focus(),300);return}
   const ss=e.target.closest('[data-ss]');if(ss){slSort=ss.dataset.ss;remember();render();return}
   const k=e.target.closest('[data-k]');if(k){ctry=ctry===k.dataset.k?'':k.dataset.k;render()}
   if(v){view=v.dataset.v;remember();render()}
@@ -534,14 +536,16 @@ $('#slCat').onchange=e=>{cat=e.target.value;remember();render()};
 $('#slGrp').onchange=e=>{slGrp=e.target.value;remember();render()};
 $('#slOwn').onchange=e=>{owner=e.target.value;render()};
 $('#needs').addEventListener('click',async e=>{
+  if(e.target.id==='bulkX'){cat='All';if(owner==='Unassigned')owner='';remember();render();return}
   if(e.target.id==='needO'){owner='Unassigned';cat='All';slGrp='category';remember();render();return}
   if(e.target.id==='needC'){const r=rows.find(r=>r.status!=='Paid'&&(!r.category||!CATS.includes(r.category)));if(r)openDlg(r);return}
   if(e.target.id==='bulkGo'){const who=$('#bulkO').value;if(!who){$('#bulkO').focus();return}
-    const L=lastSum.list.filter(r=>!r.owner);if(!L.length)return;
-    if(!confirm(`Make ${who} responsible for ${L.length} debtor${L.length===1?'':'s'} (${R(sum(L))})?`))return;
+    const all=$('#bulkAll')?.checked,L=lastSum.list.filter(r=>all?r.owner!==who:!r.owner);
+    if(!L.length){note($('#bulkAll')?'They all have someone already. Tick “Also replace” to move them to '+who+'.':'Nothing to assign.');return}
+    const rep=[...new Set(L.map(r=>r.owner).filter(Boolean))];if(!confirm(`Make ${who} responsible for ${L.length} debtor${L.length===1?'':'s'} (${R(sum(L))})?${rep.length?`\n\nThis replaces ${rep.join(', ')} on ${L.filter(r=>r.owner).length} of them.`:''}`))return;
     e.target.disabled=true;e.target.textContent='Assigning…';const ts=new Date().toISOString();
     for(const r of L){await save({...r,owner:who,updated:ts});if(db)await new Promise(z=>setTimeout(z,120))}
-    if(cat!=='All'||ctry||$('#q').value||BANDS[slSort]){cat='All';ctry='';$('#q').value='';if(BANDS[slSort])slSort='big';remember()}
+    if(owner==='Unassigned'&&(cat!=='All'||ctry||$('#q').value||BANDS[slSort])){cat='All';ctry='';$('#q').value='';if(BANDS[slSort])slSort='big';remember()}
     render();note(`${L.length} debtor${L.length===1?'':'s'} assigned to ${who}.`);const el=$('#needs');if(el.hidden||!el.innerHTML){el.hidden=false;el.className='needs ok';el.innerHTML=`<span class="grow"><b>Done.</b> ${L.length} debtor${L.length===1?'':'s'} assigned to ${esc(who)}.</span><button class="sm" data-o="">Close</button>`}}
 });
 $('#sqX').onclick=()=>{$('#sq').value='';$('#q').value='';render();$('#sq').focus()};
