@@ -47,7 +47,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
-.sumbox{margin-bottom:12px}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow select{flex:0 1 280px;min-width:0}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}@media(max-width:600px){.catrow select{flex:1 1 100%}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
+.sumbox{margin-bottom:12px}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
 .sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
 .breaks h2{font:700 16px Archivo;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
@@ -150,7 +150,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <main class="band"><div class="wrap">
   <section id="summary" hidden aria-label="Summary">
-    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Email as PDF</button></div><div class="catrow"><select id="slCat" aria-label="Run debtors for category"></select><label class="tg"><input type="checkbox" id="slGrp"> Group by category with subtotals</label></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
+    <div class="box sumbox"><div class="slhead"><h2 id="slH">Debtors summary</h2><div class="seg" role="group" aria-label="Sort summary"><button class="sm" data-ss="az">A–Z</button><button class="sm" data-ss="big">Largest first</button><button class="sm" data-ss="small">Under R 10,000</button><button class="sm" data-ss="b10">R 10,000–20,000</button><button class="sm" data-ss="b20">R 20,000–100,000</button><button class="sm" data-ss="b100">Over R 100,000</button></div><button class="sm pri" id="slSend">Email as PDF</button></div><div class="catrow"><select id="slCat" aria-label="Run debtors for category"></select><select id="slOwn" aria-label="Run debtors for responsible person"></select><select id="slGrp" aria-label="Group with subtotals"><option value="">No grouping</option><option value="category">Group by category + subtotals</option><option value="owner">Group by person + subtotals</option></select></div><form class="sqrow" id="sqF" role="search"><input id="sq" type="search" placeholder="Search debtor, account code, person, country or contact" aria-label="Search debtors"><button class="sm" id="sqGo" type="submit">Search</button><button class="sm" id="sqX" type="button" hidden>Clear</button></form><div class="scroll"><table class="sl"><thead><tr><th class="ix">#</th><th>Debtor</th><th class="hm">Category</th><th class="hm">Responsible</th><th class="hm">Due</th><th class="num">Outstanding</th></tr></thead><tbody id="slRows"></tbody></table></div><div class="sltot" id="slTot"></div></div>
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
@@ -290,16 +290,17 @@ let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 
 let lastSum={list:[],fl:[],sort:'az'};
 const BANDS={small:['Under R 10,000',0,10000],b10:['R 10,000–20,000',10000,20000],b20:['R 20,000–100,000',20000,100000],b100:['Over R 100,000',100000,Infinity]};
-let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',slGrp=false,sortK='amount',view='boxes',editId=null;
-try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;slGrp=!!u.slGrp;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
+let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',slGrp='',sortK='amount',view='boxes',editId=null;
+try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;slGrp=u.slGrp===true?'category':(typeof u.slGrp==='string'?u.slGrp:'');$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
 const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,slGrp,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
 const CT=r=>r.country||'Country not set';const ctryOk=r=>!ctry||CT(r)===ctry;
 const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])].sort(AZ);
 
 const qm=(r,q)=>!q||[r.customer,r.owner,r.next,r.category,r.country,r.acct,r.cname,r.email,r.mobile,r.status].join(' ').toLowerCase().includes(q);
+const ownOk=r=>!owner||(r.owner||'Unassigned')===owner;
 function visible(){
   const q=$('#q').value.trim().toLowerCase(),paid=$('#showPaid').checked;
-  return rows.filter(r=>curOk(r)&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r)&&(paid||r.status!=='Paid')&&
+  return rows.filter(r=>curOk(r)&&(cat==='All'||r.category===cat)&&ownOk(r)&&ctryOk(r)&&(paid||r.status!=='Paid')&&
     qm(r,q));
 }
 function sorted(list){
@@ -343,9 +344,9 @@ function render(){
 
   const base=rows.filter(curOk);
   const live=base.filter(r=>r.status!=='Paid');
-  const scope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r));
+  const scope=live.filter(r=>(cat==='All'||r.category===cat)&&ownOk(r)&&ctryOk(r));
   const chase=scope.filter(isLate),prom=scope.filter(r=>r.status==='Promised'),disp=scope.filter(r=>r.status==='Disputed');
-  const paid=base.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r));
+  const paid=base.filter(r=>r.status==='Paid'&&(cat==='All'||r.category===cat)&&ownOk(r)&&ctryOk(r));
   const scopeName=[cat==='All'?'All categories':cat,owner,ctry].filter(Boolean).join(' · ');
   const zA=scope.filter(r=>CUR(r)==='ZAR'),uA=scope.filter(r=>CUR(r)==='USD'),pl=n=>`${n} account${n===1?'':'s'}`;
   const ae=document.activeElement&&document.activeElement.id==='fxIn';
@@ -358,13 +359,13 @@ function render(){
   const due30=pp.flatMap(r=>plan(r).filter(i=>!i.paid&&i.d<=L30).map(i=>(+i.a||0)*(CUR(r)==='USD'?fx:1))).reduce((a,b)=>a+b,0);
   const odN=pp.reduce((n,r)=>n+overdue(r).length,0);
   const custOpen=new Set(scope.map(r=>String(r.customer).trim().toLowerCase())).size;
-  const custAll=new Set(base.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)&&ctryOk(r)).map(r=>String(r.customer).trim().toLowerCase())).size;
+  const custAll=new Set(base.filter(r=>(cat==='All'||r.category===cat)&&ownOk(r)&&ctryOk(r)).map(r=>String(r.customer).trim().toLowerCase())).size;
   $('#kpis').innerHTML=`<div class="box"><span class="lbl">Customers owing</span><span class="fig">${custOpen}</span><div class="sm-note">${custAll} customer${custAll===1?'':'s'} in total, incl. paid</div></div><div class="box"><span class="lbl">On payment plans</span><span class="fig">${esc(R(sum(pp)))}</span><div class="sm-note">${pl(pp.length)} · ${esc(R(due30))} due in next 30 days${odN?` · <span class="late-t">${odN} instalment${odN>1?'s':''} overdue</span>`:''}</div></div><div class="box hot"><span class="lbl">To chase (${CHASE}+ days)</span><span class="fig">${esc(R(sum(chase)))}</span><div class="sm-note">${pl(chase.length)}${split(chase)?' · '+esc(split(chase)):''}</div></div>
    <div class="box"><span class="lbl">Promised to pay</span><span class="fig">${esc(R(sum(prom)))}</span><div class="sm-note">${pl(prom.length)}${split(prom)?' · '+esc(split(prom)):''}</div></div>
    <div class="box"><span class="lbl">Disputed</span><span class="fig">${esc(R(sum(disp)))}</span><div class="sm-note">${pl(disp.length)}${split(disp)?' · '+esc(split(disp)):''}</div></div>
    <div class="box"><span class="lbl">Collected (marked paid)</span><span class="fig">${esc(R(paid.reduce((s,r)=>s+eq(r),0)))}</span><div class="sm-note">${pl(paid.length)} · rand and USD together</div></div>`;
 
-  const byOwnerScope=live.filter(r=>(!owner||r.owner===owner)&&ctryOk(r));
+  const byOwnerScope=live.filter(r=>ownOk(r)&&ctryOk(r));
   const cats=allCats().map(c=>{const a=byOwnerScope.filter(r=>r.category===c);return{c,a}}).filter(x=>x.a.length).sort((x,y)=>sum(y.a)-sum(x.a));
   const cm=Math.max(1,...cats.map(x=>sum(x.a)));
   $('#bCat').innerHTML=cats.map(x=>brow(x.c,x.a,sum(x.a)/cm*100,cat===x.c,`data-c="${esc(x.c)}"`)).join('')+(cats.length?btot(cats.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
@@ -374,7 +375,7 @@ function render(){
   const om=Math.max(1,...ows.map(x=>sum(x.a)));
   $('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')+(ows.length?btot(ows.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
   $('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
-  const byCtryScope=live.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner));
+  const byCtryScope=live.filter(r=>(cat==='All'||r.category===cat)&&ownOk(r));
   const cts=[...new Set(byCtryScope.map(CT))].map(k=>({k,a:byCtryScope.filter(r=>CT(r)===k)})).sort((x,y)=>sum(y.a)-sum(x.a));
   const ctm=Math.max(1,...cts.map(x=>sum(x.a)));
   $('#bCtry').innerHTML=cts.map(x=>brow(x.k,x.a,sum(x.a)/ctm*100,ctry===x.k,`data-k="${esc(x.k)}"`)).join('')+(cts.length?btot(cts.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
@@ -389,11 +390,15 @@ function render(){
   document.querySelectorAll('[data-ss]').forEach(b=>b.classList.toggle('on',b.dataset.ss===slSort));
   const bd=BANDS[slSort];const big=slSort==='big'?[...az].sort((a,b)=>eq(b)-eq(a)):bd?az.filter(r=>eq(r)>=bd[1]&&eq(r)<bd[2]).sort((a,b)=>eq(b)-eq(a)):az;
   if(bd)fl.push(bd[0]);
-  const grps=slGrp?[...new Set(big.map(r=>r.category||'No category'))].sort(AZ).map(c=>({c,a:big.filter(r=>(r.category||'No category')===c)})):null;
+  const gk=slGrp==='owner'?(r=>r.owner||'Unassigned'):slGrp==='category'?(r=>r.category||'No category'):null;
+  const grps=gk?[...new Set(big.map(gk))].sort((a,b)=>(a==='Unassigned')-(b==='Unassigned')||AZ(a,b)).map(c=>({c,a:big.filter(r=>gk(r)===c)})):null;
   const bigO=grps?grps.flatMap(g=>g.a):big;
-  lastSum={list:bigO,fl:[...fl],sort:slSort,grps};
-  {const cs=allCats().map(c=>({c,n:live.filter(r=>r.category===c&&(!owner||r.owner===owner)&&ctryOk(r)).length})).filter(x=>x.n||x.c===cat);
-   $('#slCat').innerHTML=`<option value="All">All categories</option>`+cs.map(x=>`<option value="${esc(x.c)}">${esc(x.c)} (${x.n})</option>`).join('');$('#slCat').value=cat;$('#slGrp').checked=slGrp;$('#slGrp').disabled=cat!=='All';$('#slGrp').closest('label').style.opacity=cat!=='All'?.5:1}
+  lastSum={list:bigO,fl:[...fl],sort:slSort,grps,gby:slGrp};
+  {const cs=allCats().map(c=>({c,n:live.filter(r=>r.category===c&&ownOk(r)&&ctryOk(r)).length})).filter(x=>x.n||x.c===cat);
+   $('#slCat').innerHTML=`<option value="All">All categories</option>`+cs.map(x=>`<option value="${esc(x.c)}">${esc(x.c)} (${x.n})</option>`).join('');$('#slCat').value=cat;
+   const os=[...new Set(live.filter(r=>(cat==='All'||r.category===cat)&&ctryOk(r)).map(r=>r.owner||'Unassigned'))].sort((a,b)=>(a==='Unassigned')-(b==='Unassigned')||AZ(a,b));if(owner&&!os.includes(owner))os.push(owner);
+   $('#slOwn').innerHTML='<option value="">All people</option>'+os.map(o=>`<option value="${esc(o)}">${esc(o)} (${live.filter(r=>(cat==='All'||r.category===cat)&&ctryOk(r)&&(r.owner||'Unassigned')===o).length})</option>`).join('');$('#slOwn').value=owner;
+   $('#slGrp').value=slGrp}
   $('#slH').innerHTML=`Debtors summary <span class="lbl">(${big.length})${fl.length?' · '+esc(fl.join(' · ')):''}</span>`;
   const rowH=(r,i)=>`<tr data-ed="${esc(r.id)}"><td class="ix">${i+1}</td><td class="cn"><b>${esc(r.customer)}</b></td><td class="hm">${esc(r.category)}</td><td class="hm">${esc(r.owner||'Unassigned')}</td><td class="hm">${dueHTML(r)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b></td></tr>`;
   let ix=0;
@@ -405,8 +410,8 @@ function render(){
   $('#azH').innerHTML=`All customers A–Z <span class="lbl">${esc([cat!=='All'&&cat,owner,ctry].filter(Boolean).join(' · ')||'All categories')} (${az.length}) · click a row to edit</span>`;
   $('#azRows').innerHTML=az.map(r=>`<tr data-ed="${esc(r.id)}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?` <span class="lbl">≈ ${esc(R(eq(r)))}</span>`:''}</td><td>${esc(r.owner||'Unassigned')}</td><td>${dueHTML(r)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span></td></tr>`).join('')+
     `<tr class="ft"><td>Subtotal (${az.length})</td><td></td><td></td><td class="num">${esc(R(sum(az)))}${split(az)?`<div class="lbl" style="font-weight:400">${esc(split(az))}</div>`:''}</td><td></td><td></td><td></td></tr>`;
-  $('#chips').innerHTML=[['All',sum(live.filter(r=>!owner||r.owner===owner))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
-  $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
+  $('#chips').innerHTML=[['All',sum(live.filter(ownOk))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
+  $('#own').innerHTML='<option value="">Everyone responsible</option>'+[...owners,'Unassigned'].map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
   const cl=[...new Set(rows.map(r=>r.country).filter(Boolean))].sort(abc);
   $('#ctryF').innerHTML='<option value="">All countries</option>'+[...cl,...(rows.some(r=>!r.country)?['Country not set']:[])].map(c=>`<option${c===ctry?' selected':''}>${esc(c)}</option>`).join('');
   $('#srt').value=sortK;
@@ -520,7 +525,8 @@ $('#srt').addEventListener('input',e=>{sortK=e.target.value;remember();render()}
 $('#sq').addEventListener('input',()=>{$('#q').value=$('#sq').value;render()});
 $('#sqF').addEventListener('submit',e=>{e.preventDefault();$('#q').value=$('#sq').value;render();$('#sumbox,.sumbox')?.scrollIntoView({block:'start',behavior:'smooth'})});
 $('#slCat').onchange=e=>{cat=e.target.value;remember();render()};
-$('#slGrp').onchange=e=>{slGrp=e.target.checked;remember();render()};
+$('#slGrp').onchange=e=>{slGrp=e.target.value;remember();render()};
+$('#slOwn').onchange=e=>{owner=e.target.value;render()};
 $('#sqX').onclick=()=>{$('#sq').value='';$('#q').value='';render();$('#sq').focus()};
 
 const csv=()=>{const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':String(v??'');
@@ -614,8 +620,8 @@ function openSummaryMail(){
   openReportMail();mailMode='summary';$('#mPdfL').textContent='Debtors summary PDF attached';
   const L=lastSum.list,t=lastSum.fl.length?' – '+lastSum.fl.join(', '):'';
   simple(true);
-  $('#mT').textContent='Email this list as a PDF';$('#mS').value=`Debtors summary${lastSum.grps?' by category':''}${t} – ${fmtD(TODAY)}`;$('#mB').value='';$('#mB').placeholder='Optional, e.g. Bevan, please chase these this week.';
-  $('#mAttN').textContent='Debtors summary'+(lastSum.grps?' by category':'')+(lastSum.fl.length?' – '+lastSum.fl.join(' · '):' – all debtors');$('#mAttS').textContent=`${L.length} debtor${L.length===1?'':'s'} · ${R(sum(L))} · ${summaryName()}`;
+  $('#mT').textContent='Email this list as a PDF';$('#mS').value=`Debtors summary${(lastSum.gby==='owner'?' by responsible person':lastSum.grps?' by category':'')}${t} – ${fmtD(TODAY)}`;$('#mB').value='';$('#mB').placeholder='Optional, e.g. Bevan, please chase these this week.';
+  $('#mAttN').textContent='Debtors summary'+((lastSum.gby==='owner'?' by responsible person':lastSum.grps?' by category':''))+(lastSum.fl.length?' – '+lastSum.fl.join(' · '):' – all debtors');$('#mAttS').textContent=`${L.length} debtor${L.length===1?'':'s'} · ${R(sum(L))} · ${summaryName()}`;
   drawChips();
   $('#mStat').textContent=mcp?'Creates a Gmail draft with the PDF attached. Nothing is sent until you press Send in Gmail.':'Gmail drafts work when this page is open in Claude. Use Preview / download and Copy email instead.';
   setTimeout(()=>$('#mTo').focus(),50);
@@ -692,12 +698,12 @@ async function reportDoc(){
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(110);doc.text(`Page ${i} of ${n}`,W-14,203,{align:'right'})}
   return doc;
 }
-const summaryName=()=>`Debtors summary${lastSum.grps?' by category':''}${lastSum.fl.length?' - '+lastSum.fl.join(', ').replace(/[\\/:*?"<>|]/g,''):''} - ${TODAY}.pdf`;
+const summaryName=()=>`Debtors summary${(lastSum.gby==='owner'?' by responsible person':lastSum.grps?' by category':'')}${lastSum.fl.length?' - '+lastSum.fl.join(', ').replace(/[\\/:*?"<>|]/g,''):''} - ${TODAY}.pdf`;
 async function summaryDoc(){
   const J=await jsPDFc();const doc=new J({unit:'mm',format:'a4'});const W=210,L=lastSum.list;
-  pdfHead(doc,lastSum.grps?'Debtors by category':'Debtors summary',W);
+  pdfHead(doc,lastSum.gby==='owner'?'Debtors by person':lastSum.grps?'Debtors by category':'Debtors summary',W);
   let y=42;doc.setFontSize(9);doc.setTextColor(110);
-  doc.text(asc([...(lastSum.grps?['By category']:[]),lastSum.sort==='big'?'Largest first':BANDS[lastSum.sort]?BANDS[lastSum.sort][0]+', largest first':'A-Z',...lastSum.fl.filter(x=>!BANDS[lastSum.sort]||x!==BANDS[lastSum.sort][0])].join(' | ')+` | ${L.length} debtor${L.length===1?'':'s'}`+(sumC(L,'USD')?` | USD at R ${fx}${fxSet?'':' (placeholder rate)'}`:'')),14,y);doc.setTextColor(11);y+=8;
+  doc.text(asc([...(lastSum.grps?[lastSum.gby==='owner'?'By responsible person':'By category']:[]),lastSum.sort==='big'?'Largest first':BANDS[lastSum.sort]?BANDS[lastSum.sort][0]+', largest first':'A-Z',...lastSum.fl.filter(x=>!BANDS[lastSum.sort]||x!==BANDS[lastSum.sort][0])].join(' | ')+` | ${L.length} debtor${L.length===1?'':'s'}`+(sumC(L,'USD')?` | USD at R ${fx}${fxSet?'':' (placeholder rate)'}`:'')),14,y);doc.setTextColor(11);y+=8;
   const C=[['#',14],['Debtor',22],['Category',100],['Responsible',134],['Outstanding',196,'r']];
   const head=()=>{doc.setFontSize(8.5);doc.setTextColor(110);C.forEach(([t,x,a])=>doc.text(t,x,y,a?{align:'right'}:undefined));doc.setTextColor(11);y+=2;doc.setDrawColor(11);doc.setLineWidth(.5);doc.line(14,y,W-14,y);y+=5;doc.setFontSize(9.5)};
   head();
