@@ -79,7 +79,7 @@ label.tg input{min-height:auto;width:18px;height:18px}
 .card dt{color:var(--mut)}.card dd{margin:0}
 .card .nx{font-size:14px;background:var(--soft);padding:8px 10px}
 .card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
-.env{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+.env{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #mail[data-ch=wa] .em,#mail:not([data-ch=wa]) .wa{display:none!important}
 .chseg{grid-column:1/-1}.chseg button{min-height:40px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;font:600 15px Archivo,sans-serif;text-decoration:none;border:1px solid #128c3e;background:#128c3e;color:#fff}
@@ -224,7 +224,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <dialog id="mail"><form id="mf" class="mailf">
   <h2 id="mT">Email customer</h2>
   <div class="seg chseg" role="group" aria-label="Send by"><button type="button" class="sm on" data-ch="email">Email</button><button type="button" class="sm" data-ch="wa">WhatsApp</button></div>
-  <label>Message type<select id="mK"><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option></select></label>
+  <label>Message type<select id="mK"><option value="reminder">Friendly reminder</option><option value="overdue">Overdue notice</option><option value="plan">Payment plan reminder</option><option value="statement">Account summary</option><option value="share">Send to a colleague or someone else</option></select></label>
   <label class="wa">Mobile number<input id="mMob" type="tel" inputmode="tel" autocomplete="off" placeholder="+27 82 123 4567"></label>
   <label class="em">To<input id="mTo" type="text" inputmode="email" autocomplete="off" placeholder="accounts@customer.com"></label>
   <label class="full em">CC (optional, separate with commas)<input id="mCc" type="text" inputmode="email" autocomplete="off"></label>
@@ -310,11 +310,11 @@ function card(r){
    <dl>${r.cname||r.mobile?`<dt>Contact</dt><dd>${esc([r.cname,r.pos].filter(Boolean).join(', ')||'—')}${r.mobile?`<div class="lbl">${esc(r.mobile)}</div>`:''}</dd>`:''}<dt>Responsible</dt><dd>${esc(r.owner||'Unassigned')}</dd><dt>Due</dt><dd>${dueHTML(r)}</dd><dt>Last chased</dt><dd>${esc(fmtD(r.last))}${d!==null?` <span class="${late?'late-t':'lbl'}">· ${d} day${d===1?'':'s'}</span>`:''}${late&&d===null?' <span class="late-t">· chase</span>':''}</dd></dl>
    ${planHTML(r)}
    ${r.next?`<div class="nx">${esc(r.next)}</div>`:''}
-   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm env" data-ml="${esc(r.id)}" aria-label="Email or WhatsApp ${esc(r.customer)}" title="Email or WhatsApp"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg></button><button class="sm" data-pdf="${esc(r.id)}">PDF</button><button class="sm" data-ed="${esc(r.id)}">Edit</button></div>${r.emailed||r.waed?`<div class="lbl">${[r.emailed&&'Emailed '+fmtD(r.emailed),r.waed&&'WhatsApp '+fmtD(r.waed)].filter(Boolean).map(esc).join(' · ')}</div>`:''}</article>`;
+   <div class="acts">${r.status!=='Paid'?`<button class="sm ${late?'pri':''}" data-fu="${esc(r.id)}">Chased today</button>`:''}<button class="sm env" data-ml="${esc(r.id)}" data-mch="email" title="Email this account to anyone"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg> Email</button><button class="sm" data-ml="${esc(r.id)}" data-mch="wa">WhatsApp</button><button class="sm" data-pdf="${esc(r.id)}">PDF</button><button class="sm" data-ed="${esc(r.id)}">Edit</button></div>${r.emailed||r.waed?`<div class="lbl">${[r.emailed&&'Emailed '+fmtD(r.emailed),r.waed&&'WhatsApp '+fmtD(r.waed)].filter(Boolean).map(esc).join(' · ')}</div>`:''}</article>`;
 }
 function trow(r){
   const d=days(r.last),late=isLate(r);
-  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm env" data-ml="${esc(r.id)}" aria-label="Email or WhatsApp ${esc(r.customer)}" title="Email or WhatsApp"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg></button> <button class="sm" data-pdf="${esc(r.id)}">PDF</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
+  return `<tr class="${r.status==='Paid'?'paid':''}"><td><b>${esc(r.customer)}</b></td><td>${esc(r.country||'–')}</td><td>${esc(r.category)}</td><td class="num"><b>${esc(money(r.amount,CUR(r)))}</b>${CUR(r)==='USD'?`<div class="lbl">≈ ${esc(R(eq(r)))}</div>`:''}</td><td>${esc(r.owner)}</td><td>${dueHTML(r)}</td><td>${esc(fmtD(r.last))}</td><td class="num ${late?'late-t':''}">${d===null?'–':esc(d)}</td><td>${esc(r.next)}</td><td><span class="pill ${esc(String(r.status).replace(/\s/g,''))}">${esc(r.status)}</span>${nextInst(r)?`<div class="lbl ${overdue(r).length?'late-t':''}">Next ${esc(fmtD(nextInst(r).d))} · ${esc(money(nextInst(r).a,CUR(r)))}</div>`:''}</td><td class="num">${r.status!=='Paid'?`<button class="sm" data-fu="${esc(r.id)}">Chased today</button> `:''}<button class="sm env" data-ml="${esc(r.id)}" data-mch="email" title="Email this account to anyone"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="16" height="12" rx="1.5"/><path d="M1.5 1.8 9 7.6l7.5-5.8"/></svg> Email</button><button class="sm" data-ml="${esc(r.id)}" data-mch="wa">WhatsApp</button> <button class="sm" data-pdf="${esc(r.id)}">PDF</button> <button class="sm" data-ed="${esc(r.id)}">Edit</button></td></tr>`;
 }
 
 function render(){
@@ -466,7 +466,7 @@ document.body.addEventListener('click',e=>{
   if(v){view=v.dataset.v;remember();render()}
   const cf=e.target.closest('[data-cf]');if(cf){curF=cf.dataset.cf;render()}
   const pf=e.target.closest('[data-pdf]');if(pf){const r=rows.find(x=>x.id===pf.dataset.pdf);if(r)downloadStatement(r);return}
-  const ml=e.target.closest('[data-ml]');if(ml){const r=rows.find(x=>x.id===ml.dataset.ml);if(r)openMail(r);return}
+  const ml=e.target.closest('[data-ml]');if(ml){const r=rows.find(x=>x.id===ml.dataset.ml);if(r)openMail(r,ml.dataset.mch);return}
   if(ed)openDlg(rows.find(r=>r.id===ed.dataset.ed));
   if(fu){const r=rows.find(x=>x.id===fu.dataset.fu);if(r&&r.last!==TODAY)save({...r,last:TODAY,updated:new Date().toISOString()})}
 });
@@ -490,7 +490,10 @@ $('#dl').onclick=async()=>{try{await dl.save({filename:`umbro-debtors-${TODAY}.c
 let mcp=null,mailId=null,mailBusy=false,mailMode='one',company='';
 const emails=v=>String(v||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
 const okEmail=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x);
+function shareTxt(r){const c=CUR(r),p=plan(r),d=days(r.last);
+  return `Customer: ${r.customer}\nCountry: ${r.country||'Not set'}\nCategory: ${r.category}\nAmount outstanding: ${money(r.amount,c)}${c==='USD'?` (≈ ${R(eq(r))} at R ${fx})`:''}\nDue date: ${dueOf(r)?fmtD(dueOf(r)):'Not set'}\nStatus: ${r.status}\nPerson responsible: ${r.owner||'Unassigned'}\nLast chased: ${fmtD(r.last)}${d!==null?` (${d} days ago)`:''}${r.cname||r.mobile||r.email?`\nContact: ${[r.cname,r.pos,r.mobile,r.email].filter(Boolean).join(', ')}`:''}${r.next?`\nNext action: ${r.next}`:''}${p.length?'\n\nPayment plan:\n'+p.map(i=>`- ${fmtD(i.d)}: ${money(i.a,c)}${i.paid?' (received)':i.d<TODAY?' (overdue)':''}`).join('\n'):''}`}
 function tmpl(r,k){
+  if(k==='share')return[`Debtor update: ${r.customer} – ${money(r.amount,CUR(r))}`,`Hi,\n\nPlease see the current position on the ${r.customer} account below.\n\n${shareTxt(r)}\n\nKind regards`];
   const c=CUR(r),amt=money(r.amount,c),due=dueOf(r),who=r.cname||(r.customer+' accounts team'),me=r.owner||'Accounts';
   const p=plan(r),od=r.status!=='Paid'&&due&&due<TODAY;
   const close=`\n\nIf payment has already been made, please send us the proof of payment so we can update our records. If there is a query on the account, please reply to this email and we will resolve it with you.\n\nKind regards,\n${me}`;
@@ -501,6 +504,7 @@ function tmpl(r,k){
   return[`Payment reminder: ${r.customer} – ${amt}`,`Dear ${who},\n\nThis is a friendly reminder that the ${r.customer} account shows an outstanding balance of ${amt}${due?`, due on ${fmtD(due)}`:''}.\n\nWe would appreciate it if you could arrange payment${due&&!od?' by the due date':' at your earliest convenience'} and let us know once it has been made.${close}`];
 }
 function tmplWA(r,k){
+  if(k==='share')return `Debtor update – ${r.customer}\n\n${shareTxt(r)}`;
   const c=CUR(r),amt=money(r.amount,c),due=dueOf(r),hi=r.cname?('Hi '+r.cname.split(' ')[0]):'Hi',me=r.owner||'Accounts',nx=nextInst(r),odi=overdue(r);
   const end=`\n\nIf you've already paid, please send the proof of payment. Thank you.\n${me}`;
   if(k==='overdue')return `${hi}, the ${r.customer} account has ${amt} overdue${due?` (due ${fmtD(due)})`:''}. Please arrange payment urgently and let me know the payment date.${end}`;
@@ -516,17 +520,17 @@ document.querySelector('.chseg').addEventListener('click',e=>{const b=e.target.c
 ['#mMob','#mW'].forEach(x=>$(x).addEventListener('input',syncWa));
 $('#mWa').addEventListener('click',e=>{const n=waNum($('#mMob').value);if(!n){e.preventDefault();mStat('Enter the mobile number with country code, e.g. +27 82 123 4567 or +266 5812 3456.',true);return}
   mStat('WhatsApp opened in a new tab or app. Press send there.');const r=rows.find(x=>x.id===mailId);
-  if(r)save({...r,mobile:r.mobile||$('#mMob').value.trim(),waed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()})});
+  if(r&&$('#mK').value!=='share')save({...r,mobile:r.mobile||$('#mMob').value.trim(),waed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()})});
 $('#mPdfDl2').onclick=()=>{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)};
-function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const k=$('#mK').value,[sub,body]=tmpl(r,k);$('#mS').value=sub;$('#mB').value=body;$('#mW').value=tmplWA(r,k);syncWa()}
-function openMail(r){
+function fillMail(){const r=rows.find(x=>x.id===mailId);if(!r)return;const k=$('#mK').value,[sub,body]=tmpl(r,k);if(k==='share'){if($('#mTo').value===(r.email||''))$('#mTo').value='';if($('#mMob').value===(r.mobile||''))$('#mMob').value='';$('#mChase').checked=false;$('#mPdf').checked=true}else{if(!$('#mTo').value)$('#mTo').value=r.email||'';if(!$('#mMob').value)$('#mMob').value=r.mobile||''}$('#mS').value=sub;$('#mB').value=body;$('#mW').value=tmplWA(r,k);syncWa()}
+function openMail(r,ch){
   mailMode='one';$('#mK').closest('label').hidden=false;$('#mPdf').closest('.pdfrow').hidden=false;$('#mChase').closest('label').hidden=false;
   mailId=r.id;mailBusy=false;
   $('#mT').textContent='Contact '+r.customer;$('#mTo').value=r.email||'';$('#mCc').value='';$('#mMob').value=r.mobile||'';document.querySelector('.chseg').hidden=false;
   $('#mK').value=r.status==='Payment plan'?'plan':(isLate(r)||(dueOf(r)&&dueOf(r)<TODAY))?'overdue':'reminder';
-  fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
+  $('#mChase').checked=true;$('#mPdf').checked=true;fillMail();$('#mStat').textContent=mcp?'Nothing is sent from here: you review and send the draft from Gmail.':'Gmail drafts work when this page is open in Claude. Use Copy email to paste it into your email instead.';$('#mStat').className='note full';
   $('#mPdf').disabled=false;$('#coName').value=company;
-  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';setCh(!r.email&&r.mobile?'wa':'email');$('#mail').showModal();
+  $('#mGo').hidden=!mcp;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';setCh(ch||(!r.email&&r.mobile?'wa':'email'));$('#mail').showModal();
 }
 $('#mK').addEventListener('input',fillMail);
 $('#mPdfDl').onclick=()=>{if(mailMode==='report')downloadReport();else{const r=rows.find(x=>x.id===mailId);if(r)downloadStatement(r)}};
@@ -734,7 +738,7 @@ $('#mGo').onclick=async()=>{
     mStat('Draft created in your Gmail. Review and send it from there.',false,url);
     $('#mGo').textContent='Draft created';
     const r=mailMode==='report'?null:rows.find(x=>x.id===mailId);
-    if(r)save({...r,email:r.email||to.join(', '),emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
+    if(r&&$('#mK').value!=='share')save({...r,email:r.email||to.join(', '),emailed:TODAY,last:$('#mChase').checked?TODAY:r.last,updated:new Date().toISOString()});
   }catch(e){
     mailBusy=false;$('#mGo').disabled=false;$('#mGo').textContent='Create Gmail draft';
     const c=e&&e.code;
