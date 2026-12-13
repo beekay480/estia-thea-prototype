@@ -46,7 +46,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .brow .s,.btot .s{font-size:12px;color:var(--mut);margin-top:3px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
-.breaks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.breaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .sumbox{margin-bottom:12px}.needs{border:1px solid #e3b341;background:#fff8e6;padding:10px 12px;margin:6px 0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}.needs b{font-weight:700}.needs .grow{flex:1 1 260px}.needs select{min-width:0;flex:0 1 180px}.needs.asg{border-color:var(--line);background:#f6f6f6}.needs .tg{font-size:13px}.needs.ok{border-color:#2e7d32;background:#eef7ee}.catrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0}.catrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.catrow select{min-width:0;width:100%}.sl tr.slg td{background:#f3f3f3;font-weight:700;border-top:2px solid var(--ink);padding-top:8px;padding-bottom:8px}.sl tr.slg .lbl{font-weight:400}.sl .asgc{font-size:13px;margin-left:8px}@media(max-width:600px){.catrow{grid-template-columns:1fr 1fr}.catrow #slGrp{grid-column:1/-1}}.sqrow{display:flex;gap:6px;margin:4px 0 8px}.sqrow input{flex:1 1 auto;min-width:0}.sqrow button{height:auto;align-self:stretch;padding-inline:14px}.slnone td{color:var(--mut);padding:14px 4px}.slhead .seg{flex-wrap:wrap}.slhead .seg button{white-space:nowrap}@media(max-width:600px){.slhead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.slhead .seg button{margin:0}#slSend{width:100%}}.slhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}.slhead h2{margin:0 auto 0 0}
 .sltot{border-top:2px solid var(--ink);margin-top:2px;padding-top:10px;display:grid;gap:4px;max-width:520px;margin-left:auto}.sltot .l{display:flex;justify-content:space-between;gap:16px;font-size:15px}.sltot .l span{color:var(--mut)}.sltot .l b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.sltot .l small{display:block;font-weight:400;color:var(--mut);font-size:12px}.sltot .big{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}.sltot .big span{color:var(--ink)}.sumbox h2{font:700 16px Archivo;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sl td,.sl th{padding:6px 8px;white-space:nowrap}.sl td.cn{white-space:normal}.sl tr.ft td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;font-size:17px}.sl tr[data-ed]{cursor:pointer}.sl tr[data-ed]:hover td{background:var(--soft)}.sl .ix{color:var(--mut);width:2.5em;font-variant-numeric:tabular-nums}.sl .mc{display:none}
@@ -154,7 +154,6 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <div class="kpis r1" id="kpis1"></div><div class="kpis" id="kpis"></div>
     <div class="breaks">
       <div class="box"><h2>By category <span class="lbl" id="clrCat"></span></h2><div id="bCat"></div></div>
-      <div class="box"><h2>By person responsible <span class="lbl" id="clrOwn"></span></h2><div id="bOwn"></div></div>
       <div class="box"><h2>By country <span class="lbl" id="clrCtry"></span></h2><div id="bCtry"></div></div>
       <div class="box"><h2>Days since last follow-up</h2><div id="bAge"></div></div>
     </div>
@@ -292,8 +291,8 @@ let curF='All';const curOk=r=>curF==='All'||CUR(r)===curF;
 let lastSum={list:[],fl:[],sort:'az'};
 const BANDS={small:['Under R 10,000',0,10000],b10:['R 10,000–20,000',10000,20000],b20:['R 20,000–100,000',20000,100000],b100:['Over R 100,000',100000,Infinity]};
 let rows=[],db=null,dl=null,loaded=false,cat='All',owner='',ctry='',slSort='az',slGrp='',sortK='amount',view='boxes',editId=null;
-try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;slGrp=u.slGrp===true?'category':(typeof u.slGrp==='string'?u.slGrp:'');$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
-const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,slGrp,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
+try{const u=JSON.parse(localStorage.getItem('udf-ui3')||'{}');cat=u.cat||cat;sortK=u.sortK||sortK;view=u.view||view;slSort=u.slSort||slSort;$('#grp').value=typeof u.grpBy==='string'?u.grpBy:'category';$('#showPaid').checked=!!u.paid}catch{}
+const remember=()=>{try{localStorage.setItem('udf-ui3',JSON.stringify({cat,sortK,view,slSort,grpBy:$('#grp').value,paid:$('#showPaid').checked}))}catch{}};
 const CT=r=>r.country||'Country not set';const ctryOk=r=>!ctry||CT(r)===ctry;
 const allCats=()=>[...new Set([...CATS,...rows.map(r=>r.category).filter(Boolean)])].sort(AZ);
 
@@ -374,8 +373,8 @@ function render(){
   const byCatScope=live.filter(r=>(cat==='All'||r.category===cat)&&ctryOk(r));
   const ows=[...new Set(byCatScope.map(r=>r.owner||'Unassigned'))].map(o=>({o,a:byCatScope.filter(r=>(r.owner||'Unassigned')===o)})).sort((x,y)=>sum(y.a)-sum(x.a));
   const om=Math.max(1,...ows.map(x=>sum(x.a)));
-  $('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')+(ows.length?btot(ows.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
-  $('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
+  if($('#bOwn'))$('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')+(ows.length?btot(ows.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
+  if($('#clrOwn'))$('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
   const byCtryScope=live.filter(r=>(cat==='All'||r.category===cat)&&ownOk(r));
   const cts=[...new Set(byCtryScope.map(CT))].map(k=>({k,a:byCtryScope.filter(r=>CT(r)===k)})).sort((x,y)=>sum(y.a)-sum(x.a));
   const ctm=Math.max(1,...cts.map(x=>sum(x.a)));
