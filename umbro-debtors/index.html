@@ -31,7 +31,7 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .box{background:var(--card);border:1px solid var(--line);padding:16px 18px}
 .lbl{font-size:14px;color:var(--mut)}
 .fig{display:block;font:800 clamp(18px,1.75vw,26px)/1.1 Archivo;font-stretch:100%;white-space:nowrap;margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 .kpis.r1{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));margin-bottom:12px}
 .kpis .lead{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kpis .lead .lbl{color:inherit;opacity:.7}.kpis .lead .fig{font-size:clamp(32px,4.4vw,52px)}
@@ -39,7 +39,8 @@ button.sm{min-height:36px;padding:0 10px;font-size:14px}
 .sm-note{font-size:13px;color:var(--mut);margin-top:2px}
 .fxbox input{width:100%;margin-top:6px;font-weight:700;font-size:20px}
 .fxbox.unset{border-top:4px solid var(--red)}
-.brow .s{font-size:12px;color:var(--mut);margin-top:3px}
+.btot{border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}.btot .t{display:flex;justify-content:space-between;gap:10px;font-weight:800}.btot .t b{white-space:nowrap}
+.brow .s,.btot .s{font-size:12px;color:var(--mut);margin-top:3px}
 .card .eq{font-size:13px;color:var(--mut);margin-top:-4px}
 .lead .sm-note{color:inherit;opacity:.7}
 .breaks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -112,6 +113,7 @@ dialog .full{grid-column:1/-1}
 dialog .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
 dialog .row .del{margin-right:auto;border-color:var(--red);color:var(--red)}
 pre,.scroll{overflow-x:auto}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){.kpis,.kpis.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .lead{grid-column:1/-1}.breaks{grid-template-columns:1fr 1fr}.breaks .box:first-child{grid-column:1/-1}}
 @media(max-width:600px){.breaks{grid-template-columns:1fr}dialog form{grid-template-columns:1fr}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -169,7 +171,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="full">Customer name<input name="customer" required></label>
   <label>Category<select name="category" id="fcat"></select></label>
   <label>Person responsible<select name="owner" id="fown" required></select></label>
-  <label>Amount outstanding<input name="amount" type="number" min="0" step="0.01" required></label>
+  <label>Amount outstanding<input name="amount" class="amt-in" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 1,250,000" required></label>
   <label>Currency<select name="cur"><option value="ZAR">Rand (R)</option><option value="USD">US dollar (US$)</option></select></label>
   <label>Last follow-up<input name="last" type="date"></label>
   <label class="full">Next action<input name="next" placeholder="e.g. Call finance manager, request proof of payment"></label>
@@ -182,11 +184,15 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 {
 const CATS=['Federations','Clubs','Retail','Distributors','Schools & academies','Corporate'];
 const CHASE=7;
-const TEAM=['Devin','Bevin','Byron','BK','Damaleen'];
+const TEAM=['Devin','Bevin','Byron','BK','Damaleen','Elton'];
 const teamName=v=>{v=String(v||'').trim();return TEAM.find(t=>t.toLowerCase()===v.toLowerCase())||v};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R=n=>'R '+Math.round(+n||0).toLocaleString('en-ZA');
+const R=n=>'R '+Math.round(+n||0).toLocaleString('en-US');
+const num=v=>parseFloat(String(v??'').replace(/[^\d.]/g,''))||0;
+const grp=v=>{v=String(v??'').replace(/[^\d.]/g,'');const [i,...d]=v.split('.');const g=(i||'').replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',');return d.length?g+'.'+d.join('').slice(0,2):g};
+function liveGroup(el){const pos=el.selectionStart??el.value.length,before=el.value.slice(0,pos).replace(/[^\d.]/g,'').length;el.value=grp(el.value);let n=0,i=0;while(i<el.value.length&&n<before){if(/[\d.]/.test(el.value[i]))n++;i++}try{el.setSelectionRange(i,i)}catch{}}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.amt-in'))liveGroup(e.target)},true);
 const pad=n=>String(n).padStart(2,'0');
 const now=new Date();const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
@@ -221,6 +227,7 @@ function sorted(list){
   const v=r=>sortK==='days'?(days(r.last)??1e6):sortK==='amount'?eq(r):String(r[sortK]||'').toLowerCase();
   return [...list].sort((a,b)=>{const x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*dir});
 }
+const btot=a=>`<div class="btot"><div class="t"><span>Subtotal <span class="lbl">· ${a.length} account${a.length===1?'':'s'}</span></span><b>${esc(R(sum(a)))}</b></div>${split(a)?`<div class="s">${esc(split(a))}</div>`:''}</div>`;
 const brow=(label,a,pct,on,attr,red)=>{const sp=split(a);return `<button class="brow ${on?'on':''} ${red?'r':''}" ${attr}><div class="t"><span>${esc(label)} <span class="lbl">· ${a.length}</span></span><b>${esc(R(sum(a)))}</b></div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${sp?`<div class="s">${esc(sp)}</div>`:''}</button>`};
 
 function planHTML(r){
@@ -268,7 +275,9 @@ function render(){
   const in30=new Date(pd(TODAY));in30.setDate(in30.getDate()+30);const L30=`${in30.getFullYear()}-${pad(in30.getMonth()+1)}-${pad(in30.getDate())}`;
   const due30=pp.flatMap(r=>plan(r).filter(i=>!i.paid&&i.d<=L30).map(i=>(+i.a||0)*(CUR(r)==='USD'?fx:1))).reduce((a,b)=>a+b,0);
   const odN=pp.reduce((n,r)=>n+overdue(r).length,0);
-  $('#kpis').innerHTML=`<div class="box"><span class="lbl">On payment plans</span><span class="fig">${esc(R(sum(pp)))}</span><div class="sm-note">${pl(pp.length)} · ${esc(R(due30))} due in next 30 days${odN?` · <span class="late-t">${odN} instalment${odN>1?'s':''} overdue</span>`:''}</div></div><div class="box hot"><span class="lbl">To chase (${CHASE}+ days)</span><span class="fig">${esc(R(sum(chase)))}</span><div class="sm-note">${pl(chase.length)}${split(chase)?' · '+esc(split(chase)):''}</div></div>
+  const custOpen=new Set(scope.map(r=>String(r.customer).trim().toLowerCase())).size;
+  const custAll=new Set(base.filter(r=>(cat==='All'||r.category===cat)&&(!owner||r.owner===owner)).map(r=>String(r.customer).trim().toLowerCase())).size;
+  $('#kpis').innerHTML=`<div class="box"><span class="lbl">Customers owing</span><span class="fig">${custOpen}</span><div class="sm-note">${custAll} customer${custAll===1?'':'s'} in total, incl. paid</div></div><div class="box"><span class="lbl">On payment plans</span><span class="fig">${esc(R(sum(pp)))}</span><div class="sm-note">${pl(pp.length)} · ${esc(R(due30))} due in next 30 days${odN?` · <span class="late-t">${odN} instalment${odN>1?'s':''} overdue</span>`:''}</div></div><div class="box hot"><span class="lbl">To chase (${CHASE}+ days)</span><span class="fig">${esc(R(sum(chase)))}</span><div class="sm-note">${pl(chase.length)}${split(chase)?' · '+esc(split(chase)):''}</div></div>
    <div class="box"><span class="lbl">Promised to pay</span><span class="fig">${esc(R(sum(prom)))}</span><div class="sm-note">${pl(prom.length)}${split(prom)?' · '+esc(split(prom)):''}</div></div>
    <div class="box"><span class="lbl">Disputed</span><span class="fig">${esc(R(sum(disp)))}</span><div class="sm-note">${pl(disp.length)}${split(disp)?' · '+esc(split(disp)):''}</div></div>
    <div class="box"><span class="lbl">Collected (marked paid)</span><span class="fig">${esc(R(paid.reduce((s,r)=>s+eq(r),0)))}</span><div class="sm-note">${pl(paid.length)} · rand and USD together</div></div>`;
@@ -276,16 +285,16 @@ function render(){
   const byOwnerScope=live.filter(r=>!owner||r.owner===owner);
   const cats=allCats().map(c=>{const a=byOwnerScope.filter(r=>r.category===c);return{c,a}}).filter(x=>x.a.length).sort((x,y)=>sum(y.a)-sum(x.a));
   const cm=Math.max(1,...cats.map(x=>sum(x.a)));
-  $('#bCat').innerHTML=cats.map(x=>brow(x.c,x.a,sum(x.a)/cm*100,cat===x.c,`data-c="${esc(x.c)}"`)).join('')||'<p class="note">No open balances.</p>';
+  $('#bCat').innerHTML=cats.map(x=>brow(x.c,x.a,sum(x.a)/cm*100,cat===x.c,`data-c="${esc(x.c)}"`)).join('')+(cats.length?btot(cats.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
   $('#clrCat').innerHTML=cat!=='All'?'<button class="sm" data-c="All">Show all</button>':'';
   const byCatScope=live.filter(r=>cat==='All'||r.category===cat);
   const ows=[...new Set(byCatScope.map(r=>r.owner||'Unassigned'))].map(o=>({o,a:byCatScope.filter(r=>(r.owner||'Unassigned')===o)})).sort((x,y)=>sum(y.a)-sum(x.a));
   const om=Math.max(1,...ows.map(x=>sum(x.a)));
-  $('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')||'<p class="note">No open balances.</p>';
+  $('#bOwn').innerHTML=ows.map(x=>brow(x.o,x.a,sum(x.a)/om*100,owner===x.o,`data-o="${esc(x.o)}"`)).join('')+(ows.length?btot(ows.flatMap(x=>x.a)):'')||'<p class="note">No open balances.</p>';
   $('#clrOwn').innerHTML=owner?'<button class="sm" data-o="">Show all</button>':'';
   const bands=[['0–6 days',0,6],['7–13 days',7,13],['14–29 days',14,29],['30+ days or never',30,1e9]].map(([l,a,b])=>{const xs=scope.filter(r=>{const d=days(r.last)??1e6;return d>=a&&d<=b});return{l,xs,red:a>=CHASE}});
   const am=Math.max(1,...bands.map(b=>sum(b.xs)));
-  $('#bAge').innerHTML=bands.map(b=>brow(b.l,b.xs,sum(b.xs)/am*100,false,'tabindex="-1" style="cursor:default"',b.red)).join('');
+  $('#bAge').innerHTML=bands.map(b=>brow(b.l,b.xs,sum(b.xs)/am*100,false,'tabindex="-1" style="cursor:default"',b.red)).join('')+btot(bands.flatMap(b=>b.xs));
 
   $('#chips').innerHTML=[['All',sum(live.filter(r=>!owner||r.owner===owner))],...cats.map(x=>[x.c,sum(x.a)])].map(([c,t])=>`<button class="chip ${cat===c?'on':''}" data-c="${esc(c)}" aria-pressed="${cat===c}">${esc(c==='All'?'All categories':c)} · ${esc(R(t))}</button>`).join('');
   $('#own').innerHTML='<option value="">Everyone responsible</option>'+owners.map(o=>`<option${o===owner?' selected':''}>${esc(o)}</option>`).join('');
@@ -330,7 +339,7 @@ function openDlg(r){
   editId=r?r.id:null;const f=$('#frm');
   $('#dlgT').textContent=r?'Edit debtor':'Add debtor';$('#del').hidden=!r;$('#del').textContent='Delete';
   if(r&&![...$('#fcat').options].some(o=>o.value===r.category))$('#fcat').insertAdjacentHTML('beforeend',`<option>${esc(r.category)}</option>`);
-  f.customer.value=r?.customer||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount??'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
+  f.customer.value=r?.customer||'';f.category.value=r?.category||(cat!=='All'?cat:CATS[0]);f.amount.value=r?.amount!=null?grp(r.amount):'';f.cur.value=r?CUR(r):(curF==='USD'?'USD':'ZAR');
   const opts=[...TEAM,...(r?.owner&&!TEAM.includes(r.owner)?[r.owner]:[])];
   $('#fown').innerHTML='<option value="">Choose person…</option>'+opts.map(o=>`<option>${esc(o)}</option>`).join('');
   f.owner.value=r?.owner||owner||'';f.last.value=r?r.last||'':TODAY;f.next.value=r?.next||'';f.status.value=r?.status||'Open';
@@ -339,22 +348,22 @@ function openDlg(r){
 }
 function addInst(i){
   const d=document.createElement('div');d.className='inst';
-  d.innerHTML=`<input type="date" class="pd2" aria-label="Instalment date"><input type="number" class="pa2" min="0" step="0.01" placeholder="Amount" aria-label="Instalment amount"><label><input type="checkbox" class="pp2"> Paid</label><button type="button" class="sm" data-rm>Remove</button>`;
-  d.querySelector('.pd2').value=i?.d||'';d.querySelector('.pa2').value=i?.a??'';d.querySelector('.pp2').checked=!!i?.paid;
+  d.innerHTML=`<input type="date" class="pd2" aria-label="Instalment date"><input type="text" inputmode="decimal" class="pa2 amt-in" placeholder="e.g. 50,000" aria-label="Instalment amount"><label><input type="checkbox" class="pp2"> Paid</label><button type="button" class="sm" data-rm>Remove</button>`;
+  d.querySelector('.pd2').value=i?.d||'';d.querySelector('.pa2').value=i?.a!=null?grp(i.a):'';d.querySelector('.pp2').checked=!!i?.paid;
   $('#planRows').append(d);
 }
-function readPlan(){return [...document.querySelectorAll('#planRows .inst')].map(x=>({d:x.querySelector('.pd2').value,a:+x.querySelector('.pa2').value||0,paid:x.querySelector('.pp2').checked})).filter(i=>pd(i.d)&&i.a>0)}
+function readPlan(){return [...document.querySelectorAll('#planRows .inst')].map(x=>({d:x.querySelector('.pd2').value,a:num(x.querySelector('.pa2').value),paid:x.querySelector('.pp2').checked})).filter(i=>pd(i.d)&&i.a>0)}
 function syncPlan(){
   const f=$('#frm'),on=f.status.value==='Payment plan';$('#planBox').hidden=!on;if(!on)return;
   if(!document.querySelector('#planRows .inst'))addInst();
-  const p=readPlan(),c=f.cur.value,tot=p.reduce((s,i)=>s+i.a,0),rem=p.filter(i=>!i.paid).reduce((s,i)=>s+i.a,0),bal=+f.amount.value||0;
+  const p=readPlan(),c=f.cur.value,tot=p.reduce((s,i)=>s+i.a,0),rem=p.filter(i=>!i.paid).reduce((s,i)=>s+i.a,0),bal=num(f.amount.value);
   $('#planSum').textContent=p.length?`Scheduled ${money(tot,c)} · still to come ${money(rem,c)}${bal&&Math.abs(rem-bal)>0.5?`. Outstanding is entered as ${money(bal,c)}: update it if instalments have been received`:''}`:'Add a date and amount for each instalment.';
 }
 $('#planBox').addEventListener('input',syncPlan);
 $('#planBox').addEventListener('click',e=>{if(e.target.id==='addInst'){addInst();syncPlan()}const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();syncPlan()}});
 ['status','amount','cur'].forEach(n=>$('#frm')[n].addEventListener('input',syncPlan));
 $('#frm').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  save({id:editId||newId(),customer:f.customer.value.trim(),category:f.category.value,amount:+f.amount.value||0,cur:f.cur.value,owner:f.owner.value.trim(),
+  save({id:editId||newId(),customer:f.customer.value.trim(),category:f.category.value,amount:num(f.amount.value),cur:f.cur.value,owner:f.owner.value.trim(),
     last:f.last.value,next:f.next.value.trim(),status:f.status.value,plan:f.status.value==='Payment plan'?readPlan():[],updated:new Date().toISOString()});
   $('#dlg').close()});
 $('#cancel').onclick=()=>$('#dlg').close();
